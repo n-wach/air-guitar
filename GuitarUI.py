@@ -71,15 +71,24 @@ class AnimateScene(Screen):
         #creates an Animation object, animation (see API for further details, like how differerent parameters specify what sort of animaion to be carried out)
         #the += adds subsequent animations to the original object, "animation," to be carried out sequentially
         print("animate left")
+        #animtion 1: go to position x=0, y=0 from current starting position defined in kivy, for duration 2 seconds
         animation = Animation(x=0, y=0, duration=2)
         print("animate down")
+        #animation 2: over 0.01 seconds, shrink down to size zero
         animation += Animation(size=(0, 0), duration=0.01)
 
         print("animate right")
-        #animation += Animation(x=self.the_label.center_x*2, y=self.the_label.center_y, duration=0.1)
+        #animation 3: over 0.01 seconds, go to position halfway across the window screen in the x direction, zero in y direction
         animation += Animation(x=self.getWindowWidth()/2, y=0, duration=0.01)
         print("animate big")
+        #animatino 4: over 0.01 seconds, animate back to original size (the one originally defined in the kivy)
         animation += Animation(size=(10, 1000), duration=0.01)
+
+        #
+        #
+        #note: all these animations will be carried out on the rectangle label, and animations 2, 3, and 4 are nearly instantaneous so it looks like rectangles are just scrolling, instead of a single rectangle quickly shifting back and forth, when really it's only a single object being animated many times
+        #
+        #
 
         #when the animation completes, the method "animation_complete" will be carried out, which is defined above. It "binds" this method to the animation object
         animation.bind(on_complete = self.animation_complete)
