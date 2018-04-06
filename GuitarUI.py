@@ -46,7 +46,7 @@ class AnimateScene(Screen):
         if AnimateScene.JingleBells.state == 'stop' and AnimateScene.animationState == False:  #start the animmation
             AnimateScene.JingleBells.play()
             self.toggle.text = 'Stop'
-            animationState = True
+            AnimateScene.animationState = True
             Clock.schedule_once(self.animate)
             Clock.schedule_once(self.animate, 2.1)
             print("started")
