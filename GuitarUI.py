@@ -22,39 +22,42 @@ class SongSelectionScene(Screen):
     pass
 
 class AnimateScene(Screen):
-    JingleBells = SoundLoader.load('/home/pi/Downloads/jingle_bells.mp3')  #JingleBells is a ClassAttribute, owned by the class itself and the same for all instances (like a static field in Java) so it needs to be accessed through the ClassName = AnimateScene
-
-    def playJingleBells(self):
-        if AnimateScene.JingleBells.state == 'stop':
-            AnimateScene.JingleBells.play()
-        else:
-            AnimateScene.JingleBells.stop()
-
-    def stops(self):
-        AnimateScene.JingleBells.stop()
-
-    def togglePlayJingleBella(self):
-        if AnimateScene.JingleBells.state == 'stop':
-            AnimateScene.JingleBells.play()
-        else:
-            AnimateScene.JingleBells.stop()
-        return AnimateScene.JingleBells.state
-
     #the_label_1 and triangle are of type ObjectProperty, which means they are of any object type, therefore they can be assigned to any object of any kind later in the code
     #in these cases, in the kivy code, the_label_1 and triangle is assigned to be different labels in the kivy. See the kivy for more instructions
     the_label_1 = ObjectProperty(None)
     triangle = ObjectProperty(None)
+    toggle = ObjectProperty(None)
 
     #r, g, b are variables of type NumericProperty, which means they can later be assigned to any integer or float. Right now, they're originally all set to 0
     r = NumericProperty(0)
     g = NumericProperty(0)
     b = NumericProperty(0)
 
-    def start(self):
-        #Clock events that only occur once (e.g. unscheduled events) The animation will carry out at 0 seconds, then again at 2.1 seconds
-        self.playJingleBells()
-        Clock.schedule_once(self.animate)
-        Clock.schedule_once(self.animate, 2.1)
+    JText = StringProperty(None)
+
+    JingleBells = SoundLoader.load('/home/pi/Downloads/jingle_bells.mp3')  #JingleBells is a ClassAttribute, owned by the class itself and the same for all instances (like a static field in Java) so it needs to be accessed through the ClassName = AnimateScene
+    animationState = False
+
+
+    def doNothing(self):
+        pass
+
+    def playJingleBells(self):
+        if AnimateScene.JingleBells.state == 'stop' and AnimateScene.animationState == False:  #start the animmation
+            AnimateScene.JingleBells.play()
+            self.toggle.text = 'Stop'
+            animationState = True
+            Clock.schedule_once(self.animate)
+            Clock.schedule_once(self.animate, 2.1)
+            print("started")
+        else:    #stop the animation if it's in the middle of running
+            AnimateScene.JingleBells.stop()
+            self.toggle.text = 'Start'
+            Clock.unschedule(self.animate)
+            print("stopped")
+            AnimateScene.animationState = False
+
+        return AnimateScene.JingleBells.state
 
     #the following access the width and height of the current screen using the width and height properties of the Window object. These methods are used in the Kivy and below in other Python methods for positioning
     def getWindowWidth(self):
@@ -64,6 +67,9 @@ class AnimateScene(Screen):
         return Window.height
 
     def animation_complete(self, *args):
+        animationState = False
+        AnimateScene.JingleBells.stop()
+        self.toggle.text = 'Start'
         #for each variable r, g, b, assign it to a random float between 0.0 and 1.1, inclusive. r, g, and b will later be referenced in the kivy as color parameters for the triangle. So this method actually changes the color of the triangle each time an animation is complete (see below on_complete=animation_complete)
         self.r = random.uniform(0.0, 1.0)
         self.g = random.uniform(0.0, 1.0)
@@ -86,11 +92,8 @@ class AnimateScene(Screen):
         print("animate big")
         #animation 4: over 0.01 seconds, animate back to original size (the one originally defined in the kivy)
         animation += Animation(size=(10, self.getWindowHeight()), duration=0.01)
-
-        #
         #
         #note: all these animations will be carried out on the rectangle label, and animations 2, 3, and 4 are nearly instantaneous so it looks like rectangles are just scrolling, instead of a single rectangle quickly shifting back and forth, when really it's only a single object being animated many times
-        #
         #
 
         #when the animation completes, the method "animation_complete" will be carried out, which is defined above. It "binds" this method to the animation object
@@ -109,6 +112,12 @@ Builder.load_string("""
     name: 'song_selection'
     FloatLayout:
         size_hint: None, None  #Needed to be able to define define height and width of widgets
+        Label:
+            size_hint: None,None
+            size: 100, 50
+            center_x: root.center_x
+            center_y: root.center_y / 8
+            text: 'Song Selection'
         Button:
             size_hint: None,None
             text: 'Jingle Bells'
@@ -129,14 +138,10 @@ Builder.load_string("""
     #assign the ObjectProperty triangle defined above in the Python to the id _triangle, which belongs to the triangular label a few lines down
     triangle: _triangle
 
+    toggle: _toggle
+
     FloatLayout:
         size_hint: None, None  #Needed to be able to define define height and width of widgets
-        Label:
-            size_hint: None,None
-            size: 100, 50
-            center_x: root.center_x
-            center_y: root.center_y / 8
-            text: 'Song Selection'
         Label:
             #assign the id _the_label_1 to this label
             id: _the_label_1
@@ -153,13 +158,14 @@ Builder.load_string("""
                 Rectangle
                     pos: _the_label_1.pos
                     size: _the_label_1.size
-        ToggleButton:
-            text: '+++'
+        Button:
+            id: _toggle
+            text: 'Start'
             size: 50, 50
             center_x: root.center_x/5
             center_y: root.center_y/5
         #start the animation by pressing the button
-            on_release: root.start()
+            on_release: root.playJingleBells()
 
         Label:
             #assign the id _triangle to this label
@@ -196,3 +202,13 @@ sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to scr
 sm.add_widget(AnimateScene(name='animate'))
 if __name__ == '__main__':
     GuitarUI().run()
+
+
+
+
+
+    #
+    # if AnimateScene.JingleBells.state == 'stop':
+    #     AnimateScene.JingleBells.play()
+    # else:
+    #     AnimateScene.JingleBells.stop()
