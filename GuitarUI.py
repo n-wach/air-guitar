@@ -18,25 +18,27 @@ sm = ScreenManager()
 Window.clearcolor = (.95, .95, .95, 1) #background white
 
 #ignore this for now it doesn't work. This is supposed to play a song
-class MainScene(Screen):
-    M = SoundLoader.load('/home/hosein/Music/Man.mp3')
-    def playSound(self):
-        if MainScene.M.state == 'stop':
-            MainScene.M.play()
-        else:
-            MainScene.M.stop()
-
-    def stops(self):
-        MainScene.M.stop()
-
-    def doNothing(self):
-        print("do nothing")
-
-    def toggle(self):
-        MainScene.M.state = 'play' if self.M.state == 'stop' else 'play'
-        return MainScene.M.state
+class SongSelectionScene(Screen):
+    pass
 
 class AnimateScene(Screen):
+    JingleBells = SoundLoader.load('/home/pi/Downloads/jingle_bells.mp3')  #JingleBells is a ClassAttribute, owned by the class itself and the same for all instances (like a static field in Java) so it needs to be accessed through the ClassName = AnimateScene
+
+    def playJingleBells(self):
+        if AnimateScene.JingleBells.state == 'stop':
+            AnimateScene.JingleBells.play()
+        else:
+            AnimateScene.JingleBells.stop()
+
+    def stops(self):
+        AnimateScene.JingleBells.stop()
+
+    def togglePlayJingleBella(self):
+        if AnimateScene.JingleBells.state == 'stop':
+            AnimateScene.JingleBells.play()
+        else:
+            AnimateScene.JingleBells.stop()
+        return AnimateScene.JingleBells.state
 
     #the_label_1 and triangle are of type ObjectProperty, which means they are of any object type, therefore they can be assigned to any object of any kind later in the code
     #in these cases, in the kivy code, the_label_1 and triangle is assigned to be different labels in the kivy. See the kivy for more instructions
@@ -50,6 +52,7 @@ class AnimateScene(Screen):
 
     def start(self):
         #Clock events that only occur once (e.g. unscheduled events) The animation will carry out at 0 seconds, then again at 2.1 seconds
+        self.playJingleBells()
         Clock.schedule_once(self.animate)
         Clock.schedule_once(self.animate, 2.1)
 
@@ -82,7 +85,7 @@ class AnimateScene(Screen):
         animation += Animation(x=self.getWindowWidth(), y=0, duration=0.01)
         print("animate big")
         #animation 4: over 0.01 seconds, animate back to original size (the one originally defined in the kivy)
-        animation += Animation(size=(10, 1000), duration=0.01)
+        animation += Animation(size=(10, self.getWindowHeight()), duration=0.01)
 
         #
         #
@@ -102,8 +105,8 @@ class AnimateScene(Screen):
 
 Builder.load_string("""
 #ignore for now
-<MainScene>:
-    name: 'menu'
+<SongSelectionScene>:
+    name: 'song_selection'
     FloatLayout:
         size_hint: None, None  #Needed to be able to define define height and width of widgets
         Button:
@@ -114,7 +117,6 @@ Builder.load_string("""
             background_color: .1,.1,.1,1
             center: root.center_x, root.center_y
             on_release:
-                #root.playSound()
                 root.manager.transition.direction = 'left'
                 root.manager.current = 'animate'
 
@@ -130,10 +132,16 @@ Builder.load_string("""
     FloatLayout:
         size_hint: None, None  #Needed to be able to define define height and width of widgets
         Label:
+            size_hint: None,None
+            size: 100, 50
+            center_x: root.center_x
+            center_y: root.center_y / 8
+            text: 'Song Selection'
+        Label:
             #assign the id _the_label_1 to this label
             id: _the_label_1
             size_hint: None,None
-            size: 10, 1000
+            size: 10, root.getWindowHeight()
             center_x: root.center_x*2
             center_y: root.center_y
             #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
@@ -145,7 +153,7 @@ Builder.load_string("""
                 Rectangle
                     pos: _the_label_1.pos
                     size: _the_label_1.size
-        Button:
+        ToggleButton:
             text: '+++'
             size: 50, 50
             center_x: root.center_x/5
@@ -184,7 +192,7 @@ class GuitarUI(App):
         return sm
 
 '''add the scenes defined above to the UI and then run the UI'''
-sm.add_widget(MainScene(name='menu')) # adds MainScene to screenmanager
+sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
 sm.add_widget(AnimateScene(name='animate'))
 if __name__ == '__main__':
     GuitarUI().run()
