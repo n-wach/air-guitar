@@ -34,10 +34,6 @@ class AnimateScene(Screen):
     g = NumericProperty(0)
     b = NumericProperty(0)
 
-    JText = StringProperty(None)
-    rgb = StringProperty()
-
-
       #JingleBells is a ClassAttribute, owned by the class itself and the same for all instances (like a static field in Java) so it needs to be accessed through the ClassName = AnimateScene
     animationState = False
 
@@ -56,11 +52,6 @@ class AnimateScene(Screen):
 
     def doNothing(self):
         pass
-
-    def finish(self, dt):
-        AnimateScene.animationState == False
-        self.toggle.text = 'Start'
-
 
     def playJingleBells(self):
         self.animate()
@@ -81,11 +72,15 @@ class AnimateScene(Screen):
         self.g = random.uniform(0.0, 1.0)
         self.b = random.uniform(0.0, 1.0)
 
+    def start(self):
+        if(self.index >= len(self.beats)):
+            self.index = 0
+        self.runNextFrame()
+
     def runNextFrame(self, *args):
+
         if(self.index == 1):
             self.audioFile.play()
-        #self.canvas.clear()
-        #AnimateScene.rgb = [AnimateScene.r, AnimateScene.g, AnimateScene.b]
         print("DONE")
         self.r = random.uniform(0.0, 1.0)
         self.g = random.uniform(0.0, 1.0)
@@ -108,6 +103,9 @@ class AnimateScene(Screen):
 
             self.index += 1
 
+        def exit(self):
+            pass
+
 
 Builder.load_string("""
 <SongSelectionScene>:
@@ -120,6 +118,10 @@ Builder.load_string("""
             center_x: root.center_x
             center_y: root.center_y / 8
             text: 'Song Selection'
+            color: 1, 1, 1, 0
+            canvas:
+                Color:
+                    rgba: 1, 0, 0, 1
         Button:  #to jingle bells scene
             size_hint: None,None
             text: 'Jingle Bells'
@@ -150,7 +152,7 @@ Builder.load_string("""
             canvas:
                 #gives the label a red color
                 Color:
-                    rgba: 1,0,0,1
+                    rgba: 0,0.5,0.75,1
                 #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
                 Rectangle
                     pos: _beat_1.pos
@@ -163,7 +165,7 @@ Builder.load_string("""
             center_x: root.center_x/5
             center_y: root.center_y/5
         #start the animation by pressing the button
-            on_release: root.runNextFrame()
+            on_release: root.start()
         Label:
             #assign the id _triangle to this label
             id: _triangle
