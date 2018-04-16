@@ -47,10 +47,12 @@ class AnimateScene(Screen):
     #
     # def __init__(self):
     #     pass
-    def __init__(self, name, beats, bpm, pathToSong):
+    def __init__(self, name, beats, bpm, pathToSong, **kwargs):
+        self.name = name
         self.beats = beats
         self.bpm = bpm
         self.audioFile = SoundLoader.load(pathToSong)     #'/home/pi/Downloads/jingle_bells.mp3'
+        super(Screen, self).__init__(**kwargs)
 
     def doNothing(self):
         pass
@@ -80,8 +82,8 @@ class AnimateScene(Screen):
         self.b = random.uniform(0.0, 1.0)
 
     def runNextFrame(self, *args):
-        if(index == 1):
-            AnimateScene.audioFile.play()
+        if(self.index == 1):
+            self.audioFile.play()
         #self.canvas.clear()
         #AnimateScene.rgb = [AnimateScene.r, AnimateScene.g, AnimateScene.b]
         print("DONE")
@@ -89,8 +91,8 @@ class AnimateScene(Screen):
         self.g = random.uniform(0.0, 1.0)
         self.b = random.uniform(0.0, 1.0)
 
-        if(self.index < len(AnimateScene.beats)):
-            beatTime = 1/(self.bpm * AnimateScene.beats[self.index])
+        if(self.index < len(self.beats)):
+            beatTime = 1/(self.bpm * self.beats[self.index])
             animation = Animation(x=self.getWindowWidth()/2, y=0, duration=beatTime)
             animation += Animation(size=(0, 0), duration=0.0)
             animation += Animation(x=self.getWindowWidth(), y=0, duration=0.0)
@@ -129,7 +131,7 @@ Builder.load_string("""
                 root.manager.transition.direction = 'left'
                 root.manager.current = 'jingleBells'
 <AnimateScene>:
-    name = 'jingleBells'
+    #name = 'jingleBells'
     #assign the ObjectProperty beat_1 defined above in the Python to the id _beat_1, which belongs to the rectangular label a few lines down. You can do this because variables of type ObjectProperty can refer to any object
     beat_1: _beat_1
     #assign the ObjectProperty triangle defined above in the Python to the id _triangle, which belongs to the triangular label a few lines down
