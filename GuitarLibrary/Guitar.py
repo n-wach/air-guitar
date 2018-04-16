@@ -2,28 +2,30 @@ import Stepper
 import Chord
 
 class Guitar:
-	
-	fooChord = Chord.Chord((1,1) (2,2))
-	
-	#implement list of chords able to be played
-	chordList = [fooChord]
+	global chordList
 	
 	
 	def __init__(self, **kwargs):
-		self.carriageMoverStepper = Stepper.Stepper(kwargs.get("carriageStepperPort", 0))
+		self.carriageMoverStepper = Stepper.Stepper(port = kwargs.get("carriageStepperPort", 0))
+		self.chordList = []
+		self.chordList.append(kwargs.get("chords", None))
+	
 	
 	def playChord(self, chord):
+		pass
 		#needs implementation
-	
+		
 	def sendChordToPlayArduino(self, chord):
 		pass
-		#implementation of calling an event on Arduino here
+	
 	
 	def moveCarriage(self, chordBeingPlayed):
 		self.carriageMoverStepper.goTo(chordBeingPlayed.getCarriagePosition())
-		
+	
+	
 	def homeGuitar(self):
 		self.carriageMoverStepperGoUntilPress(1,0, 1000)
+		self.carriageMoverStepper.hardStop()
 		self.carriageMoverStepper.setAsHome()
 	
 	
