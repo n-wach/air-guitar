@@ -20,7 +20,11 @@ Window.clearcolor = (.95, .95, .95, 1) #background white
 
 #ignore this for now it doesn't work. This is supposed to play a song
 class SongSelectionScene(Screen):
-    pass
+    def getWindowWidth(self):
+        return Window.width
+
+    def getWindowHeight(self):
+        return Window.height
 
 class AnimateScene(Screen):
     #beat_1 and triangle are of type ObjectProperty, which means they are of any object type, therefore they can be assigned to any object of any kind later in the code
@@ -34,23 +38,18 @@ class AnimateScene(Screen):
     g = NumericProperty(0)
     b = NumericProperty(0)
 
-      #JingleBells is a ClassAttribute, owned by the class itself and the same for all instances (like a static field in Java) so it needs to be accessed through the ClassName = AnimateScene
     animationState = False
-
     index = 0
+    animation = Animation()
 
-
-    #
-    # def __init__(self):
-    #     pass
     def __init__(self, name, beats, bpm, pathToSong, **kwargs):
         self.name = name
         self.beats = beats
         self.bpm = bpm
-        self.audioFile = SoundLoader.load(pathToSong)     #'/home/pi/Downloads/jingle_bells.mp3'
+        self.audioFile = SoundLoader.load(pathToSong)
         super(Screen, self).__init__(**kwargs)
 
-    def doNothing(self):
+    def doNothing(self, *args):
         pass
 
     def playJingleBells(self):
@@ -73,38 +72,42 @@ class AnimateScene(Screen):
         self.b = random.uniform(0.0, 1.0)
 
     def start(self):
-        if(self.index >= len(self.beats)):
+        if(self.index >= len(self.beats) or self.animationState == False):
             self.index = 0
         self.runNextFrame()
 
     def runNextFrame(self, *args):
-
-        if(self.index == 1):
+        self.animationState = True
+        if(self.index == 0):
             self.audioFile.play()
+        if(self.index >= len(self.beats)):
+            self.animationState = False
         print("DONE")
         self.r = random.uniform(0.0, 1.0)
         self.g = random.uniform(0.0, 1.0)
         self.b = random.uniform(0.0, 1.0)
 
         if(self.index < len(self.beats)):
-            beatTime = 1/(self.bpm * self.beats[self.index])
-            animation = Animation(x=self.getWindowWidth()/2, y=0, duration=beatTime)
-            animation += Animation(size=(0, 0), duration=0.0)
-            animation += Animation(x=self.getWindowWidth(), y=0, duration=0.0)
-            animation += Animation(size=(10, self.getWindowHeight()), duration=0.0)
+            self.beatTime = 1/(self.bpm * self.beats[self.index])
+            self.animation = Animation(x=self.getWindowWidth()/2, y=0, duration=self.beatTime)
+            self.animation += Animation(size=(0, 0), duration=0.0)
+            self.animation += Animation(x=self.getWindowWidth(), y=0, duration=0.0)
+            self.animation += Animation(size=(10, self.getWindowHeight()), duration=0.0)
 
-            animation.start(self.beat_1)
+            self.animation.start(self.beat_1)
             print("start animation before sleep")
             #time.sleep(5)
             print("start animation after sleep")
             #self.runNextFrame()
-            animation.bind(on_complete = self.runNextFrame)
+            self.animation.bind(on_complete = self.runNextFrame)
             #Clock.schedule_once(self.runNextFrame, beatTime)
 
             self.index += 1
 
-        def exit(self):
-            pass
+    def stopSong(self):
+        self.animationState = False
+        self.audioFile.stop()
+        self.animation.cancel(self.beat_1)
 
 
 Builder.load_string("""
@@ -113,27 +116,60 @@ Builder.load_string("""
     FloatLayout:
         size_hint: None, None  #Needed to be able to define define height and width of widgets
         Label:
+            id: selection
             size_hint: None,None
-            size: 100, 50
+            size: 400, 100
             center_x: root.center_x
-            center_y: root.center_y / 8
+            center_y: root.center_y * 1.8
+            font_size: 75
             text: 'Song Selection'
-            color: 1, 1, 1, 0
-            canvas:
-                Color:
-                    rgba: 1, 0, 0, 1
+            color: 0.5, 0, 1, 1
+
         Button:  #to jingle bells scene
             size_hint: None,None
             text: 'Jingle Bells'
             font_size: 40
             size: 250, 60
-            background_color: .1,.1,.1,1
-            center: root.center_x, root.center_y
+            background_color: 0.5, 0.95, 0, 1
+            center: root.center_x, root.center_y * (4/3)
             on_release:
                 root.manager.transition.direction = 'left'
                 root.manager.current = 'jingleBells'
+
+        Button:  #to twinkle twinkle little star scene
+            size_hint: None,None
+            text: 'Twinkle, Twinkle Little Star'
+            font_size: 40
+            size: 500, 60
+            background_color: 0.4, 0.3, 0.5, 1
+            center: root.center_x, root.center_y / 1.5
+            on_release:
+                root.manager.transition.direction = 'left'
+                root.manager.current = 'twinkleStar'
+
+        Button:  #to we wish you a merry christmas scene
+            size_hint: None,None
+            text: 'We Wish You A Merry Christmas'
+            font_size: 40
+            size: 650, 60
+            background_color: 1, 0, 0.8, 1
+            center: root.center_x, root.center_y / 3
+            on_release:
+                root.manager.transition.direction = 'left'
+                root.manager.current = 'merryChristmas'
+
+        Button:  #to greensleves scene
+            size_hint: None,None
+            text: 'Greensleves'
+            font_size: 40
+            size: 250, 60
+            background_color: 0, 1, 0, 0.6
+            center: root.center_x, root.center_y
+            on_release:
+                root.manager.transition.direction = 'left'
+                root.manager.current = 'greensleves'
+
 <AnimateScene>:
-    #name = 'jingleBells'
     #assign the ObjectProperty beat_1 defined above in the Python to the id _beat_1, which belongs to the rectangular label a few lines down. You can do this because variables of type ObjectProperty can refer to any object
     beat_1: _beat_1
     #assign the ObjectProperty triangle defined above in the Python to the id _triangle, which belongs to the triangular label a few lines down
@@ -161,16 +197,31 @@ Builder.load_string("""
         Button:
             id: _toggle
             text: 'Start'
-            size: 50, 50
+            font_size: 40
+            size: root.getWindowWidth()/20, root.getWindowWidth()/40
             center_x: root.center_x/5
             center_y: root.center_y/5
+            background_color: 0, 0, 0, 1
         #start the animation by pressing the button
             on_release: root.start()
+
+        Button:
+            text: 'Exit'
+            font_size: 40
+            size: root.getWindowWidth()/20, root.getWindowWidth()/40
+            center_x: root.center_x/5
+            center_y: root.center_y/1.5
+            background_color: 0, 0, 0, 1
+        #start the animation by pressing the button
+            on_release:
+                root.stopSong()
+                root.manager.transition.direction = 'right'
+                root.manager.current = 'song_selection'
+
         Label:
             #assign the id _triangle to this label
             id: _triangle
             size_hint: None,None
-            size: 50, 50
             center_x: root.center_x
             center_y: root.center_y
             #use canvas to "re-draw" the label as a solid triangle, giving it color and fill which it wouldn't normally have
@@ -196,14 +247,62 @@ class GuitarUI(App):
 '''add the scenes defined above to the UI and then run the UI'''
 jingleBellsBeats = [1/60, 1/60, 1/120,
         1/60, 1/60, 1/120,
-        1/60, 1/60, 1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/120, 1/120,
         1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
-        1/120]
+        1/120,
+        1/60, 1/60, 1/120,
+        1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/120, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120]
+twinkleBeats = [1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120]
+merryChristmasBeats = [1/60,
+        1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/60,
+        1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/60,
+        1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/30, 1/30,
+        1/60, 1/60, 1/60, 1/120,
+        1/160,
+        1/60, 1/60, 1/60, 1/120, 1/60,
+        1/60, 1/60, 1/60, 1/120, 1/60,
+        1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/30, 1/30,
+        1/60, 1/60, 1/60, 1/120]
+greenslevesBeats = [1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/120,
 
-jingleBellsPathToSong = 'jingle_bells.mp3'
+        1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/90, 1/30, 1/60, 1/90, 1/30, 1/60,
+        1/180, 1/180,
+
+        1/180, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/180,
+
+        1/180, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/90, 1/30, 1/60, 1/90, 1/30, 1/60,
+        1/180, 1/180
+        ]
+
+jingleBellsPathToSong = 'jingle_bells.mid'
+twinkleStarPathToSong = 'twinkle_twinkle.mid'
+merryChristmasPathToSong = 'merry_christmas.mp3'
+greenslevesPathToSong = 'greensleves.mid'
 
 sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
-sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 120, pathToSong = jingleBellsPathToSong))
+sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 132, pathToSong = jingleBellsPathToSong))
+sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, pathToSong = twinkleStarPathToSong))
+sm.add_widget(AnimateScene(name='merryChristmas', beats = merryChristmasBeats, bpm = 116, pathToSong = merryChristmasPathToSong))
+sm.add_widget(AnimateScene(name='greensleves', beats = greenslevesBeats, bpm = 120, pathToSong = greenslevesPathToSong))
 
 
 
