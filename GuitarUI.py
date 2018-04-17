@@ -302,7 +302,7 @@ sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to scr
 sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 132, pathToSong = jingleBellsPathToSong))
 sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, pathToSong = twinkleStarPathToSong))
 sm.add_widget(AnimateScene(name='merryChristmas', beats = merryChristmasBeats, bpm = 116, pathToSong = merryChristmasPathToSong))
-sm.add_widget(AnimateScene(name='greensleves', beats = greenslevesBeats, bpm = 120, pathToSong = greenslevesPathToSong))
+sm.add_widget(AnimateScene(name='greensleves', beats = greenslevesBeats, bpm = 132, pathToSong = greenslevesPathToSong))
 
 
 
