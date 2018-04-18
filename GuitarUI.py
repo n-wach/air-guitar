@@ -13,7 +13,7 @@ from kivy.event import EventDispatcher
 from kivy.animation import Animation
 from kivy.clock import Clock
 from functools import partial #passing in parameters to clock callback,
-import random, time
+import random, time, threading
 
 sm = ScreenManager()
 Window.clearcolor = (.95, .95, .95, 1) #background white
@@ -72,19 +72,24 @@ class AnimateScene(Screen):
         self.b = random.uniform(0.0, 1.0)
 
     def start(self):
-        if(self.index == 0):
-            self.animation = Animation(duration=0.4)
-            self.audioFile.play()
-            self.animation.start(self.beat_1)
-            self.animation.bind(on_complete = self.runNextFrame)
-        elif(self.index >= len(self.beats) or self.animationState == False):
+        # if(self.index == 0):
+        #     self.animation = Animation(duration=0.2)
+        #     #self.audioFile.play()
+        #     self.animation.start(self.beat_1)
+        #     self.animation.bind(on_complete = self.runNextFrame)
+        if(self.index >= len(self.beats) or self.animationState == False):
             self.index = 0
-            self.playNext()
+            #self.audioFile.play()
+            self.runNextFrame()
+
+    def playSound(self, *args):
+        self.audioFile.play()
 
     def runNextFrame(self, *args):
         self.animationState = True
         if(self.index == 0):
-            self.audioFile.play()
+            t = threading.Timer(0.18, self.playSound)
+            t.start()
         if(self.index >= len(self.beats)):
             self.animationState = False
         print("DONE")
@@ -314,3 +319,40 @@ sm.add_widget(AnimateScene(name='greensleves', beats = greenslevesBeats, bpm = 1
 
 if __name__ == '__main__':
     GuitarUI().run()
+
+
+
+
+
+# def start(self):
+#     if(self.index >= len(self.beats) or self.animationState == False):
+#         self.index = 0
+#     self.runNextFrame()
+#
+# def runNextFrame(self, *args):
+#     self.animationState = True
+#     if(self.index == 0):
+#         self.audioFile.play()
+#     if(self.index >= len(self.beats)):
+#         self.animationState = False
+#     print("DONE")
+#     self.r = random.uniform(0.0, 1.0)
+#     self.g = random.uniform(0.0, 1.0)
+#     self.b = random.uniform(0.0, 1.0)
+#
+#     if(self.index < len(self.beats)):
+#         self.beatTime = 1/(self.bpm * self.beats[self.index])
+#         self.animation = Animation(x=self.getWindowWidth()/2, y=0, duration=self.beatTime)
+#         self.animation += Animation(size=(0, 0), duration=0.0)
+#         self.animation += Animation(x=self.getWindowWidth(), y=0, duration=0.0)
+#         self.animation += Animation(size=(10, self.getWindowHeight()), duration=0.0)
+#
+#         self.animation.start(self.beat_1)
+#         print("start animation before sleep")
+#         #time.sleep(5)
+#         print("start animation after sleep")
+#         #self.runNextFrame()
+#         self.animation.bind(on_complete = self.runNextFrame)
+#         #Clock.schedule_once(self.runNextFrame, beatTime)
+#
+#         self.index += 1
