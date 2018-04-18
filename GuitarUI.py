@@ -40,7 +40,7 @@ class AnimateScene(Screen):
 
     animationState = False
     index = 0
-    animation = Animation()
+    #animation = Animation()
 
     def __init__(self, name, beats, bpm, pathToSong, **kwargs):
         self.name = name
@@ -72,9 +72,14 @@ class AnimateScene(Screen):
         self.b = random.uniform(0.0, 1.0)
 
     def start(self):
-        if(self.index >= len(self.beats) or self.animationState == False):
+        if(self.index == 0):
+            self.animation = Animation(duration=0.4)
+            self.audioFile.play()
+            self.animation.start(self.beat_1)
+            self.animation.bind(on_complete = self.runNextFrame)
+        elif(self.index >= len(self.beats) or self.animationState == False):
             self.index = 0
-        self.runNextFrame()
+            self.playNext()
 
     def runNextFrame(self, *args):
         self.animationState = True
@@ -141,7 +146,7 @@ Builder.load_string("""
             text: 'Twinkle, Twinkle Little Star'
             font_size: 40
             size: 500, 60
-            background_color: 0.4, 0.3, 0.5, 1
+            background_color: 0.4, 0, 0.5, 0.8
             center: root.center_x, root.center_y / 1.5
             on_release:
                 root.manager.transition.direction = 'left'
@@ -265,7 +270,7 @@ merryChristmasBeats = [1/60,
         1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/60,
         1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/30, 1/30,
         1/60, 1/60, 1/60, 1/120,
-        1/160,
+        1/60,
         1/60, 1/60, 1/60, 1/120, 1/60,
         1/60, 1/60, 1/60, 1/120, 1/60,
         1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/30, 1/30,
