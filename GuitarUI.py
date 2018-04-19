@@ -63,14 +63,6 @@ class AnimateScene(Screen):
     def getWindowHeight(self):
         return Window.height
 
-    def animation_complete(self):
-        # AnimateScene.JingleBells.stop()
-        self.toggle.text = 'Start'
-        #for each variable r, g, b, assign it to a random float between 0.0 and 1.1, inclusive. r, g, and b will later be referenced in the kivy as color parameters for the triangle. So this method actually changes the color of the triangle each time an animation is complete (see below on_complete=animation_complete)
-        self.r = random.uniform(0.0, 1.0)
-        self.g = random.uniform(0.0, 1.0)
-        self.b = random.uniform(0.0, 1.0)
-
     def start(self):
         # if(self.index == 0):
         #     self.animation = Animation(duration=0.2)
@@ -88,7 +80,7 @@ class AnimateScene(Screen):
     def runNextFrame(self, *args):
         self.animationState = True
         if(self.index == 0):
-            t = threading.Timer(0.18, self.playSound)
+            t = threading.Timer(0.25, self.playSound)
             t.start()
         if(self.index >= len(self.beats)):
             self.animationState = False
@@ -115,9 +107,11 @@ class AnimateScene(Screen):
             self.index += 1
 
     def stopSong(self):
-        self.animationState = False
-        self.audioFile.stop()
-        self.animation.cancel(self.beat_1)
+        if(self.animationState == True or self.audioFile.state == 'play'):
+            self.animation.cancel(self.beat_1)
+            self.animationState = False
+            self.audioFile.stop()
+
 
 
 Builder.load_string("""
@@ -255,7 +249,8 @@ class GuitarUI(App):
         return sm
 
 '''add the scenes defined above to the UI and then run the UI'''
-jingleBellsBeats = [1/60, 1/60, 1/120,
+jingleBellsBeats = [1/60,
+        1/60, 1/60, 1/120,
         1/60, 1/60, 1/120,
         1/60, 1/60, 1/60, 1/60, 1/120, 1/120,
         1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
@@ -264,23 +259,25 @@ jingleBellsBeats = [1/60, 1/60, 1/120,
         1/60, 1/60, 1/120,
         1/60, 1/60, 1/60, 1/60, 1/120, 1/120,
         1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120]
-twinkleBeats = [1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+twinkleBeats = [1/60,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
         1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
         1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
         1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
         1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
         1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120]
 merryChristmasBeats = [1/60,
+        1/60,
         1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/60,
         1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/60,
         1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/30, 1/30,
-        1/60, 1/60, 1/60, 1/120,
-        1/60,
+        1/60, 1/60, 1/60, 1/120, 1/60,
         1/60, 1/60, 1/60, 1/120, 1/60,
         1/60, 1/60, 1/60, 1/120, 1/60,
         1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/30, 1/30,
         1/60, 1/60, 1/60, 1/120]
 greenslevesBeats = [1/60,
+        1/60,
         1/120, 1/60, 1/90, 1/30, 1/60,
         1/120, 1/60, 1/90, 1/30, 1/60,
         1/120, 1/60, 1/90, 1/30, 1/60,
@@ -311,8 +308,8 @@ greenslevesPathToSong = 'greensleves.mid'
 sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
 sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 132, pathToSong = jingleBellsPathToSong))
 sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, pathToSong = twinkleStarPathToSong))
-sm.add_widget(AnimateScene(name='merryChristmas', beats = merryChristmasBeats, bpm = 116, pathToSong = merryChristmasPathToSong))
-sm.add_widget(AnimateScene(name='greensleves', beats = greenslevesBeats, bpm = 132, pathToSong = greenslevesPathToSong))
+sm.add_widget(AnimateScene(name='merryChristmas', beats = merryChristmasBeats, bpm = 113, pathToSong = merryChristmasPathToSong))
+sm.add_widget(AnimateScene(name='greensleves', beats = greenslevesBeats, bpm = 131.25, pathToSong = greenslevesPathToSong))
 
 
 
