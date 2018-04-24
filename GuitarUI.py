@@ -14,7 +14,7 @@ from kivy.animation import Animation
 from kivy.clock import Clock
 from datetime import datetime
 from functools import partial #passing in parameters to clock callback,
-import random, time, threading, os, codecs
+import random, time, threading, os
 
 
 sm = ScreenManager()
@@ -41,9 +41,9 @@ class AnimateScene(Screen):
     b = NumericProperty(0)
 
     animationState = False
-    loadFileTime = 0
     start_time = 0
     index = 0
+    pathSize = 0
 
     fileName = ""
     #animation = Animation()
@@ -55,9 +55,8 @@ class AnimateScene(Screen):
         self.bpm = bpm
         self.pathToSong = pathToSong
         self.fileName = pathToSong
-        self.start_time = time.time()
         self.audioFile = SoundLoader.load(pathToSong)
-        self.loadFileTime = self.start_time - time.time()
+        self.pathSize = os.path.getsize(self.pathToSong)
         super(Screen, self).__init__(**kwargs)
 
     def doNothing(self, *args):
@@ -99,11 +98,12 @@ class AnimateScene(Screen):
 
     def runNextFrame(self, *args):
         self.animationState = True
-        self.pathSize = os.path.getsize(self.pathToSong)
         print(self.pathSize)
         if(self.index == 0):
-            t = threading.Timer(self.loadFileTime, self.playSound())
+            print(self.index)
+            t = threading.Timer(self.pathSize * 0.0000009, self.playSound)
             t.start()
+            print("started")
         if(self.index >= len(self.beats)):
             self.animationState = False
         print("DONE")
@@ -330,7 +330,7 @@ greenslevesPathToSong = 'greensleves.mid'
 sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
 sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 132, pathToSong = jingleBellsPathToSong, fileName = 'jingle_bells'))
 sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
-sm.add_widget(AnimateScene(name='merryChristmas', beats = merryChristmasBeats, bpm = 113, pathToSong = merryChristmasPathToSong, fileName = 'merry_christmas'))
+sm.add_widget(AnimateScene(name='merryChristmas', beats = merryChristmasBeats, bpm = 112, pathToSong = merryChristmasPathToSong, fileName = 'merry_christmas'))
 sm.add_widget(AnimateScene(name='greensleeves', beats = greenslevesBeats, bpm = 131.25, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))
 
 
