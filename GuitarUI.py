@@ -153,36 +153,36 @@ Builder.load_string("""
 
         Button:  #to jingle bells scene
             size_hint: None,None
-            text: 'Jingle Bells'
+            text: 'Incubus Drive'
             font_size: 40
             size: 250, 60
             background_color: 0.5, 0.95, 0, 1
             center: root.center_x, root.center_y * (4/3)
             on_release:
                 root.manager.transition.direction = 'left'
-                root.manager.current = 'jingleBells'
+                root.manager.current = 'incubusDrive'
 
         Button:  #to twinkle twinkle little star scene
             size_hint: None,None
-            text: 'Twinkle, Twinkle Little Star'
+            text: 'Be Somebody'
             font_size: 40
             size: 500, 60
             background_color: 0.4, 0, 0.5, 0.8
             center: root.center_x, root.center_y / 1.5
             on_release:
                 root.manager.transition.direction = 'left'
-                root.manager.current = 'twinkleStar'
+                root.manager.current = 'beSomebody'
 
         Button:  #to we wish you a merry christmas scene
             size_hint: None,None
-            text: 'We Wish You A Merry Christmas'
+            text: 'Smells Like Teen Spirit'
             font_size: 40
             size: 650, 60
             background_color: 1, 0, 0.8, 1
             center: root.center_x, root.center_y / 3
             on_release:
                 root.manager.transition.direction = 'left'
-                root.manager.current = 'merryChristmas'
+                root.manager.current = 'teenSpirit'
 
         Button:  #to greensleves scene
             size_hint: None,None
@@ -322,7 +322,7 @@ greenslevesBeats = [1/60,
         1/180, 1/180
         ]
 
-    teenSpiritBeats = [1/60,  #4:06
+teenSpiritBeats = [1/60,  #4:06
         1/60, 1/60, 1/120, 1/120, 1/60,
         1/60, 1/60, 1/120, 1/120, 1/60,
         1/60, 1/60, 1/120, 1/120, 1/60,
@@ -356,36 +356,43 @@ greenslevesBeats = [1/60,
 
         1/240]
 
-        beSomebodyBeats = [1/60,  #3:08
-            1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-            1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-            1/180, 1/30, 1/30,
-            1/90, 1/90, 1/60,
+beSomebodyBeats = [1/60,  #3:08
+        1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
+        1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
+        1/180, 1/30, 1/30,
+        1/90, 1/90, 1/60,
 
-            1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-            1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-            1/180, 1/30, 1/30,
-            1/90, 1/90, 1/60,
+        1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
+        1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
+        1/180, 1/30, 1/30,
+        1/90, 1/90, 1/60,
 
-            1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-            1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-            1/180, 1/30, 1/30,
-            1/90, 1/90, 1/60,
+        1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
+        1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
+        1/180, 1/30, 1/30,
+        1/90, 1/90, 1/60,
 
-            1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-            1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-            1/180, 1/30, 1/30,
-            1/90, 1/90, 1/60,
+        1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
+        1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
+        1/180, 1/30, 1/30,
+        1/90, 1/90, 1/60,
 
-            1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-            1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-            1/240]
+        1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
+        1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
+        1/240]
 
-            incubusDriveBeats = [1/60,
-            1/30, 1/30, 1/45, 1/15, 1/15, 1/15, 1/30, 1/30, 1/15, 1/15
-            1/30, 1/30, 1/45, 1/15, 1/15, 1/15, 1/30, 1/30, 1/15, 1/15]
+incubusDriveBeats = [1/60,
+        1/30, 1/30, 1/45, 1/15, 1/15, 1/15, 1/30, 1/30, 1/15, 1/15,
+        1/30, 1/30, 1/45, 1/15, 1/15, 1/15, 1/30, 1/30, 1/15, 1/15,
+        1/30, 1/30, 1/45, 1/15, 1/15, 1/15, 1/30, 1/30, 1/15, 1/15,
+        1/30, 1/30, 1/45, 1/15, 1/15, 1/15, 1/30, 1/30, 1/15, 1/15,
+        1/30, 1/30, 1/45, 1/15, 1/15, 1/15, 1/30, 1/30, 1/15, 1/15,
+        1/30, 1/30, 1/45, 1/15, 1/15, 1/15, 1/30, 1/30, 1/15, 1/15,
+        1/30, 1/30, 1/45, 1/15, 1/15, 1/15, 1/30, 1/30, 1/15, 1/15,
+        1/30, 1/30, 1/45, 1/15, 1/15, 1/15, 1/30, 1/30, 1/15, 1/15,
+        1/30, 1/30, 1/45, 1/15, 1/30, 1/30,
+        1/240]
 
-    ]
 
 jingleBellsPathToSong = 'jingle_bells.mid'
 twinkleStarPathToSong = 'twinkle_twinkle.mid'
@@ -397,6 +404,9 @@ sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 1
 sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
 sm.add_widget(AnimateScene(name='merryChristmas', beats = merryChristmasBeats, bpm = 112, pathToSong = merryChristmasPathToSong, fileName = 'merry_christmas'))
 sm.add_widget(AnimateScene(name='greensleeves', beats = greenslevesBeats, bpm = 131.25, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))
+sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
+sm.add_widget(AnimateScene(name='beSomebody', beats = beSomebodyBeats, bpm = 112, pathToSong = merryChristmasPathToSong, fileName = 'merry_christmas'))
+sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 131.25, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))
 
 
 
