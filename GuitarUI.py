@@ -48,12 +48,13 @@ class AnimateScene(Screen):
     B5g = NumericProperty(0)
     E6g = NumericProperty(0)
 
-    colorString = [E1g, A2g, D3g, G4g, B5g, E6g]
+    colorString = [0, 0, 0, 0, 0, 0]
 
     animationState = False
     start_time = 0
     index = 0
     pathSize = 0
+    tupletNum = 0
 
     fileName = ""
     #animation = Animation()
@@ -87,11 +88,6 @@ class AnimateScene(Screen):
         return Window.height
 
     def start(self):
-        # if(self.index == 0):
-        #     self.animation = Animation(duration=0.2)
-        #     #self.audioFile.play()
-        #     self.animation.start(self.beat_1)
-        #     self.animation.bind(on_complete = self.runNextFrame)
         if(self.index >= len(self.beats) or self.animationState == False):
             self.index = 0
             #self.audioFile.play()
@@ -124,10 +120,19 @@ class AnimateScene(Screen):
         self.g = random.uniform(0.0, 1.0)
         self.b = random.uniform(0.0, 1.0)
 
-        for tuplet in self.beats:
-            for i in range(0, len(tuplet[1])):
-                self.colorString[i] = tuplet[1][i]
+        tuplet = self.beats[self.tupletNum]
+        for i in range(0, len(tuplet[1])):
+            self.colorString[i] = tuplet[1][i]
 
+        self.E1g = self.colorString[0]
+        self.A2g = self.colorString[1]
+        self.D3g = self.colorString[2]
+        self.G4g = self.colorString[3]
+        self.B5g = self.colorString[4]
+        self.E6g = self.colorString[5]
+
+        print(self.colorString)
+        print(self.tupletNum)
         if(self.index < len(self.beats)):
             self.beatTime = 1/(self.bpm * self.beats[self.index][0])
             self.animation = Animation(x=self.getWindowWidth()/2, y=0, duration=self.beatTime)
@@ -136,12 +141,11 @@ class AnimateScene(Screen):
             self.animation += Animation(size=(10, self.getWindowHeight()), duration=0.0)
 
             self.animation.start(self.beat_1)
-
-
             self.animation.bind(on_complete = self.runNextFrame)
 
-
             self.index += 1
+            self.tupletNum += 1
+
 
     def stopSong(self):
         if(self.animationState == True or self.audioFile.state == 'play'):
