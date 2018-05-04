@@ -125,16 +125,8 @@ class AnimateScene(Screen):
         self.b = random.uniform(0.0, 1.0)
 
         for tuplet in self.beats:
-            for i in range(0, len(tuplet)):
-                if(tuplet[i] == 1):
-                    self.colorString[i] = 1
-                    print(tuplet[i])
-                else:
-                    self.colorString[i] = 0
-                    print(tuplet[i])
-                    #print("set to zero")
-
-
+            for i in range(0, len(tuplet[1])):
+                self.colorString[i] = tuplet[1][i]
 
         if(self.index < len(self.beats)):
             self.beatTime = 1/(self.bpm * self.beats[self.index][0])
@@ -455,6 +447,7 @@ Ab = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0]   # start at stepper second position (so e
 Db = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
 
 #simple chords for softwre -- what should light up
+placeHolder = [0, 0, 0, 0, 0, 0]
 uF = [1, 1, 1, 0, 0, 0] #stepper position 1
 uBb = [0, 1, 1, 1, 0, 0]#stepper position 1
 uD5 = [0, 1, 1, 0, 0, 0] #perfect 5th, stepper position 1
@@ -463,7 +456,7 @@ uDb = [0, 1, 1, 1, 0, 0]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 3
 
 
 
-teenSpiritBeats = [(1/60, None),  #4:06
+teenSpiritBeats = [(1/60, placeHolder),  #4:06
         # 1/60, 1/60, 1/120, 1/120, 1/60,
         # 1/60, 1/60, 1/120, 1/120, 1/60,
         # 1/60, 1/60, 1/120, 1/120, 1/60,
