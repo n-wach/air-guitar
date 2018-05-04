@@ -40,6 +40,16 @@ class AnimateScene(Screen):
     g = NumericProperty(0)
     b = NumericProperty(0)
 
+
+    E1g = NumericProperty(0)
+    A2g = NumericProperty(0)
+    D3g = NumericProperty(0)
+    G4g = NumericProperty(0)
+    B5g = NumericProperty(0)
+    E6g = NumericProperty(0)
+
+    colorString = [E1g, A2g, D3g, G4g, B5g, E6g]
+
     animationState = False
     start_time = 0
     index = 0
@@ -64,6 +74,9 @@ class AnimateScene(Screen):
 
     def playJingleBells(self):
         self.animate()
+
+    def hardware(self):
+        pass
 
 
     #the following access the width and height of the current screen using the width and height properties of the Window object. These methods are used in the Kivy and below in other Python methods for positioning
@@ -98,33 +111,43 @@ class AnimateScene(Screen):
 
     def runNextFrame(self, *args):
         self.animationState = True
-        print(self.pathSize)
+        #print(self.pathSize)
         if(self.index == 0):
-            print(self.index)
+            #print(self.index)
             t = threading.Timer(self.pathSize * 0.0000009, self.playSound)
             t.start()
-            print("started")
+            #print("started")
         if(self.index >= len(self.beats)):
             self.animationState = False
-        print("DONE")
+        #print("DONE")
         self.r = random.uniform(0.0, 1.0)
         self.g = random.uniform(0.0, 1.0)
         self.b = random.uniform(0.0, 1.0)
 
+        for tuplet in self.beats:
+            for i in range(0, len(tuplet)):
+                if(tuplet[i] == 1):
+                    self.colorString[i] = 1
+                    print(tuplet[i])
+                else:
+                    self.colorString[i] = 0
+                    print(tuplet[i])
+                    #print("set to zero")
+
+
+
         if(self.index < len(self.beats)):
-            self.beatTime = 1/(self.bpm * self.beats[self.index])
+            self.beatTime = 1/(self.bpm * self.beats[self.index][0])
             self.animation = Animation(x=self.getWindowWidth()/2, y=0, duration=self.beatTime)
             self.animation += Animation(size=(0, 0), duration=0.0)
             self.animation += Animation(x=self.getWindowWidth(), y=0, duration=0.0)
             self.animation += Animation(size=(10, self.getWindowHeight()), duration=0.0)
 
             self.animation.start(self.beat_1)
-            print("start animation before sleep")
-            #time.sleep(5)
-            print("start animation after sleep")
-            #self.runNextFrame()
+
+
             self.animation.bind(on_complete = self.runNextFrame)
-            #Clock.schedule_once(self.runNextFrame, beatTime)
+
 
             self.index += 1
 
@@ -219,6 +242,104 @@ Builder.load_string("""
                 Rectangle
                     pos: _beat_1.pos
                     size: _beat_1.size
+        Label:
+            #assign the id _beat_1 to this label
+            id: E1
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x
+            center_y: 3 * root.center_y / 6
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                Color:
+                    rgba: 0, root.E1g, 0, 1
+                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
+                Rectangle
+                    pos: E1.pos
+                    size: E1.size
+        Label:
+            #assign the id _beat_1 to this label
+            id: A2
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x
+            center_y: 4 * root.center_y / 6
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                Color:
+                    rgba: 0, root.A2g, 0, 1
+                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
+                Rectangle
+                    pos: A2.pos
+                    size: A2.size
+
+        Label:
+            #assign the id _beat_1 to this label
+            id: D3
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x
+            center_y: 5 * root.center_y / 6
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                #gives the label a red color
+                Color:
+                    rgba: 0, root.D3g, 0, 1
+                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
+                Rectangle
+                    pos: D3.pos
+                    size: D3.size
+
+        Label:
+            #assign the id _beat_1 to this label
+            id: G4
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x
+            center_y: 6 * root.center_y / 6
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                #gives the label a red color
+                Color:
+                    rgba: 0, root.G4g, 0, 1
+                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
+                Rectangle
+                    pos: G4.pos
+                    size: G4.size
+
+        Label:
+            #assign the id _beat_1 to this label
+            id: B5
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x
+            center_y: 7 * root.center_y / 6
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                #gives the label a red color
+                Color:
+                    rgba: 0, root.B5g, 0, 1
+                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
+                Rectangle
+                    pos: B5.pos
+                    size: B5.size
+
+        Label:
+            #assign the id _beat_1 to this label
+            id: E6
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x
+            center_y: 8 * root.center_y / 6
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                #gives the label a red color
+                Color:
+                    rgba: 0, root.E6g, 0, 1
+                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
+                Rectangle
+                    pos: E6.pos
+                    size: E6.size
 
         Button:
             id: _toggle
@@ -321,7 +442,28 @@ greenslevesBeats = [1/60,
         1/90, 1/30, 1/60, 1/90, 1/30, 1/60,
         1/180, 1/180]
 
-teenSpiritBeats = [1/60,  #4:06
+
+
+
+
+#chords for hardware
+#[# of pistons to pass in earlier rows + nth piston in that row (based on the string, 1-6 from low to high E)]
+F = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0] #stepper position 1
+Bb = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0]#stepper position 1
+DA5 = [0, 0 + 0, 0 + 0, 0, 0, 0] #perfect 5th, stepper position 1
+Ab = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
+Db = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
+
+#simple chords for softwre -- what should light up
+uF = [1, 1, 1, 0, 0, 0] #stepper position 1
+uBb = [0, 1, 1, 1, 0, 0]#stepper position 1
+uD5 = [0, 1, 1, 0, 0, 0] #perfect 5th, stepper position 1
+uAb = [1, 1, 1, 0, 0, 0]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
+uDb = [0, 1, 1, 1, 0, 0]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
+
+
+
+teenSpiritBeats = [(1/60, None),  #4:06
         # 1/60, 1/60, 1/120, 1/120, 1/60,
         # 1/60, 1/60, 1/120, 1/120, 1/60,
         # 1/60, 1/60, 1/120, 1/120, 1/60,
@@ -331,31 +473,38 @@ teenSpiritBeats = [1/60,  #4:06
         # 1/60, 1/60, 1/120, 1/120, 1/60,
         # 1/60, 1/60, 1/120, 1/120, 1/60,    #another section I think it might be too long
 
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
-        1/45, 1/15, 1/30, 1/15, 1/15, 1/15, 1/15, 1/30, 1/15, 1/15, 1/30,
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
 
-        1/60, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-        1/60, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-        1/60, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-        1/60, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-        1/60, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-        1/60, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-        1/60, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
-        1/60, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
 
-        1/240]
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
 
-teenSpiritChordsPerBeat = ['F', 'F', 'F', 'x']
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
+
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
+
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
+
+        (1/60, uF), (1/30, uF), (1/30, uF), (1/30, uBb), (1/30, uBb), (1/30, uBb), (1/30, uD5),
+        (1/60, uAb), (1/30, uAb), (1/30, uAb), (1/30, uDb), (1/30, uDb), (1/30, uDb), (1/30, uD5),
+
+        (1/60, uF), (1/30, uF), (1/30, uF), (1/30, uBb), (1/30, uBb), (1/30, uBb), (1/30, uD5),
+        (1/60, uAb), (1/30, uAb), (1/30, uAb), (1/30, uDb), (1/30, uDb), (1/30, uDb), (1/30, uD5),
+
+        (1/60, uF), (1/30, uF), (1/30, uF), (1/30, uBb), (1/30, uBb), (1/30, uBb), (1/30, uD5),
+        (1/60, uAb), (1/30, uAb), (1/30, uAb), (1/30, uDb), (1/30, uDb), (1/30, uDb), (1/30, uD5),
+
+        (1/60, uF), (1/30, uF), (1/30, uF), (1/30, uBb), (1/30, uBb), (1/30, uBb), (1/30, uD5),
+        (1/60, uAb), (1/30, uAb), (1/30, uAb), (1/30, uDb), (1/30, uDb), (1/30, uDb), (1/30, uD5),
+
+        (1/240, uF)]
+
 beSomebodyBeats = [1/60,  #3:08
         1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
         1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
@@ -415,40 +564,3 @@ sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 131
 
 if __name__ == '__main__':
     GuitarUI().run()
-
-
-
-
-
-# def start(self):
-#     if(self.index >= len(self.beats) or self.animationState == False):
-#         self.index = 0
-#     self.runNextFrame()
-#
-# def runNextFrame(self, *args):
-#     self.animationState = True
-#     if(self.index == 0):
-#         self.audioFile.play()
-#     if(self.index >= len(self.beats)):
-#         self.animationState = False
-#     print("DONE")
-#     self.r = random.uniform(0.0, 1.0)
-#     self.g = random.uniform(0.0, 1.0)
-#     self.b = random.uniform(0.0, 1.0)
-#
-#     if(self.index < len(self.beats)):
-#         self.beatTime = 1/(self.bpm * self.beats[self.index])
-#         self.animation = Animation(x=self.getWindowWidth()/2, y=0, duration=self.beatTime)
-#         self.animation += Animation(size=(0, 0), duration=0.0)
-#         self.animation += Animation(x=self.getWindowWidth(), y=0, duration=0.0)
-#         self.animation += Animation(size=(10, self.getWindowHeight()), duration=0.0)
-#
-#         self.animation.start(self.beat_1)
-#         print("start animation before sleep")
-#         #time.sleep(5)
-#         print("start animation after sleep")
-#         #self.runNextFrame()
-#         self.animation.bind(on_complete = self.runNextFrame)
-#         #Clock.schedule_once(self.runNextFrame, beatTime)
-#
-#         self.index += 1
