@@ -48,7 +48,15 @@ class AnimateScene(Screen):
     B5g = NumericProperty(0)
     E6g = NumericProperty(0)
 
-    colorString = [0, 0, 0, 0, 0, 0]
+    E1text = StringProperty('')
+    A2text = StringProperty('')
+    D3text = StringProperty('')
+    G4text = StringProperty('')
+    B5text = StringProperty('')
+    E6text = StringProperty('')
+
+    textArray = ['', '', '', '', '', '']
+    colorArray = [0, 0, 0, 0, 0, 0]
 
     animationState = False
     start_time = 0
@@ -120,19 +128,33 @@ class AnimateScene(Screen):
         self.g = random.uniform(0.0, 1.0)
         self.b = random.uniform(0.0, 1.0)
 
-        tuplet = self.beats[self.tupletNum]
-        for i in range(0, len(tuplet[1])):
-            self.colorString[i] = tuplet[1][i]
+        if(self.tupletNum < len(self.beats)):
+            tuplet = self.beats[self.tupletNum]
+            for i in range(0, len(tuplet[1])):
+                if(tuplet[1][i] >= 0):
+                    self.colorArray[i] = 1
+                    self.textArray[i] = str(tuplet[1][i])
+                else:
+                    self.colorArray[i] = 0
+                    self.textArray[i] = ''
 
-        self.E1g = self.colorString[0]
-        self.A2g = self.colorString[1]
-        self.D3g = self.colorString[2]
-        self.G4g = self.colorString[3]
-        self.B5g = self.colorString[4]
-        self.E6g = self.colorString[5]
+        self.E1g = self.colorArray[0]
+        self.A2g = self.colorArray[1]
+        self.D3g = self.colorArray[2]
+        self.G4g = self.colorArray[3]
+        self.B5g = self.colorArray[4]
+        self.E6g = self.colorArray[5]
 
-        print(self.colorString)
+        self.E1text = self.textArray[0]
+        self.A2text = self.textArray[1]
+        self.D3text = self.textArray[2]
+        self.G4text = self.textArray[3]
+        self.B5text = self.textArray[4]
+        self.E6text = self.textArray[5]
+
+        print(self.colorArray)
         print(self.tupletNum)
+
         if(self.index < len(self.beats)):
             self.beatTime = 1/(self.bpm * self.beats[self.index][0])
             self.animation = Animation(x=self.getWindowWidth()/2, y=0, duration=self.beatTime)
@@ -220,6 +242,14 @@ Builder.load_string("""
     #assign the ObjectProperty triangle defined above in the Python to the id _triangle, which belongs to the triangular label a few lines down
     triangle: _triangle
     toggle: _toggle
+
+    # E1text: _E1text
+    # A2text: _A2text
+    # D3text: _D3text
+    # G4text: _G4text
+    # B5text: _B5text
+    # E6text: _E6text
+
     FloatLayout:
         size_hint: None, None  #Needed to be able to define define height and width of widgets
         Label:
@@ -240,102 +270,220 @@ Builder.load_string("""
                     size: _beat_1.size
         Label:
             #assign the id _beat_1 to this label
-            id: E1
+            id: _E1
             size_hint: None,None
             size: 200, 3
-            center_x: root.center_x
-            center_y: 3 * root.center_y / 6
+            center_x: root.center_x / 2
+            center_y: 3 * root.center_y / 7 + root.center_y / 2
             #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
             canvas:
                 Color:
                     rgba: 0, root.E1g, 0, 1
                 #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
                 Rectangle
-                    pos: E1.pos
-                    size: E1.size
+                    pos: _E1.pos
+                    size: _E1.size
         Label:
             #assign the id _beat_1 to this label
-            id: A2
+            id: _A2
             size_hint: None,None
             size: 200, 3
-            center_x: root.center_x
-            center_y: 4 * root.center_y / 6
+            center_x: root.center_x / 2
+            center_y: 4 * root.center_y / 7 + root.center_y / 2
             #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
             canvas:
                 Color:
                     rgba: 0, root.A2g, 0, 1
                 #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
                 Rectangle
-                    pos: A2.pos
-                    size: A2.size
+                    pos: _A2.pos
+                    size: _A2.size
 
         Label:
             #assign the id _beat_1 to this label
-            id: D3
+            id: _D3
             size_hint: None,None
             size: 200, 3
-            center_x: root.center_x
-            center_y: 5 * root.center_y / 6
+            center_x: root.center_x / 2
+            center_y: 5 * root.center_y / 7  + root.center_y / 2
             #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
             canvas:
-                #gives the label a red color
                 Color:
                     rgba: 0, root.D3g, 0, 1
-                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
                 Rectangle
-                    pos: D3.pos
-                    size: D3.size
+                    pos: _D3.pos
+                    size: _D3.size
 
         Label:
             #assign the id _beat_1 to this label
-            id: G4
+            id: _G4
             size_hint: None,None
             size: 200, 3
-            center_x: root.center_x
-            center_y: 6 * root.center_y / 6
+            center_x: root.center_x / 2
+            center_y: 6 * root.center_y / 7  + root.center_y / 2
             #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
             canvas:
-                #gives the label a red color
                 Color:
                     rgba: 0, root.G4g, 0, 1
-                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
                 Rectangle
-                    pos: G4.pos
-                    size: G4.size
+                    pos: _G4.pos
+                    size: _G4.size
 
         Label:
             #assign the id _beat_1 to this label
-            id: B5
+            id: _B5
             size_hint: None,None
             size: 200, 3
-            center_x: root.center_x
-            center_y: 7 * root.center_y / 6
+            center_x: root.center_x / 2
+            center_y: 7 * root.center_y / 7  + root.center_y / 2
             #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
             canvas:
-                #gives the label a red color
                 Color:
                     rgba: 0, root.B5g, 0, 1
-                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
                 Rectangle
-                    pos: B5.pos
-                    size: B5.size
+                    pos: _B5.pos
+                    size: _B5.size
 
         Label:
-            #assign the id _beat_1 to this label
-            id: E6
+            id: _E6
             size_hint: None,None
             size: 200, 3
-            center_x: root.center_x
-            center_y: 8 * root.center_y / 6
+            center_x: root.center_x / 2
+            center_y: 8 * root.center_y / 7 + root.center_y / 2
             #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
             canvas:
-                #gives the label a red color
                 Color:
                     rgba: 0, root.E6g, 0, 1
-                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
                 Rectangle
-                    pos: E6.pos
-                    size: E6.size
+                    pos: _E6.pos
+                    size: _E6.size
+
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'E'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 3 * root.center_y / 7 + root.center_y / 2
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'A'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 4 * root.center_y / 7 + root.center_y / 2
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'D'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 5 * root.center_y / 7 + root.center_y / 2
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'G'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 6 * root.center_y / 7 + root.center_y / 2
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'B'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 7 * root.center_y / 7 + root.center_y / 2
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'E'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 8 * root.center_y / 7 + root.center_y / 2
+
+
+
+
+
+        Label:
+            id: _E1text
+            size_hint: None,None
+            size: 50, 50
+            text: root.E1text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 3 * root.center_y / 7 + root.center_y / 2
+
+        Label:
+            id: _A2text
+            size_hint: None,None
+            size: 50, 50
+            text: root.A2text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 4 * root.center_y / 7 + root.center_y / 2
+        Label:
+            id: _D3text
+            size_hint: None,None
+            size: 50, 50
+            text: root.D3text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 5 * root.center_y / 7 + root.center_y / 2
+        Label:
+            id: _G4text
+            size_hint: None,None
+            size: 50, 50
+            text: root.G4text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 6 * root.center_y / 7 + root.center_y / 2
+        Label:
+            id: _B5text
+            size_hint: None,None
+            size: 50, 50
+            text: root.B5text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 7 * root.center_y / 7 + root.center_y / 2
+        Label:
+            id: _E6text
+            size_hint: None,None
+            size: 50, 50
+            text: root.E6text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 8 * root.center_y / 7 + root.center_y / 2
+
+
+        Label:
+            id: tabBars
+            size_hint: None,None
+            size: 3, 5 * root.center_y / 7
+            center_x: root.center_x
+            center_y: root.center_y
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                Color:
+                    rgba: 0, root.B5g, 0, 1
+                Rectangle
+                    pos: root.center_x / 2 - 100, 3 * root.center_y / 7 + root.center_y / 2
+                    size: tabBars.size
+                Rectangle
+                    pos: root.center_x / 2 + 100, 3 * root.center_y / 7 + root.center_y / 2
+                    size: tabBars.size
 
         Button:
             id: _toggle
@@ -451,12 +599,12 @@ Ab = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0]   # start at stepper second position (so e
 Db = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
 
 #simple chords for softwre -- what should light up
-placeHolder = [0, 0, 0, 0, 0, 0]
-uF = [1, 1, 1, 0, 0, 0] #stepper position 1
-uBb = [0, 1, 1, 1, 0, 0]#stepper position 1
-uD5 = [0, 1, 1, 0, 0, 0] #perfect 5th, stepper position 1
-uAb = [1, 1, 1, 0, 0, 0]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
-uDb = [0, 1, 1, 1, 0, 0]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
+placeHolder = [-1, -1, -1, -1, -1, -1]
+uF = [1, 3, 3, -1, -1, -1] #stepper position 1
+uBb = [-1, 1, 3, 3, -1, -1]#stepper position 1
+uD5 = [-1, 0, 0, -1, -1, -1] #perfect 5th, stepper position 1
+uAb = [4, 6, 6, -1, -1, -1]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
+uDb = [-1, 4, 6, 6, -1, -1]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
 
 
 
