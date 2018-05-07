@@ -205,7 +205,7 @@ Builder.load_string("""
 
         Button:  #to twinkle twinkle little star scene
             size_hint: None,None
-            text: 'Be Somebody'
+            text: 'Use Somebody'
             font_size: 40
             size: 500, 60
             background_color: 0.4, 0, 0.5, 0.8
@@ -693,6 +693,7 @@ twinkleStarPathToSong = 'twinkle_twinkle.mid'
 merryChristmasPathToSong = 'merry_christmas.mp3'
 greenslevesPathToSong = 'greensleves.mid'
 teenSpiritPathToSong = 'teen_spirit.mp3'
+useSomebodyPathToSong = 'use_somebody.wav'
 
 sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
 sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 132, pathToSong = jingleBellsPathToSong, fileName = 'jingle_bells'))
@@ -700,7 +701,7 @@ sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, 
 sm.add_widget(AnimateScene(name='merryChristmas', beats = merryChristmasBeats, bpm = 112, pathToSong = merryChristmasPathToSong, fileName = 'merry_christmas'))
 sm.add_widget(AnimateScene(name='greensleeves', beats = greenslevesBeats, bpm = 131.25, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))
 sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
-sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyBeats, bpm = 112, pathToSong = merryChristmasPathToSong, fileName = 'merry_christmas'))
+sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyBeats, bpm = 112, pathToSong = useSomebodyPathToSong, fileName = 'use_somebody'))
 sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 131.25, pathToSong = teenSpiritPathToSong, fileName = 'greensleves'))
 #teen spirit bpm 131.25
 
