@@ -131,12 +131,12 @@ class AnimateScene(Screen):
         if(self.tupletNum < len(self.beats)):
             tuplet = self.beats[self.tupletNum]
             for i in range(0, len(tuplet[1])):
-                if(tuplet[1][i] > 0):
+                if(tuplet[1][i] >= 0):
                     self.colorArray[i] = 1
                     self.textArray[i] = str(tuplet[1][i])
                 else:
                     self.colorArray[i] = 0
-                    self.textArray[i] = '0'
+                    self.textArray[i] = ''
 
         self.E1g = self.colorArray[0]
         self.A2g = self.colorArray[1]
@@ -593,12 +593,13 @@ Db = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0]#stepper position 2, in reality is [0, 18 +
 
 #simple chords for softwre -- what should light up
 placeHolder = [-1, -1, -1, -1, -1, -1]
-uF = [1, 3, 3, 0, 0, 0] #stepper position 1
-uBb = [-1, 1, 3, 3, 0, 0]#stepper position 1
-uD5 = [0, 0, 0, 0, 0, 0] #perfect 5th, stepper position 1 [/, 0, 0, /, /, /]
-uAb = [4, 6, 6, 0, 0, 0]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
-uDb = [0, 4, 6, 6, 0, 0]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
-uC = []
+uF = [1, 3, 3, -1, -1, -1] #stepper position 1
+uBb = [-1, 1, 3, 3, -1, -1]#stepper position 1
+uD5 = [-1, 0, 0, -1, -1, -1] #perfect 5th, stepper position 1
+uAb = [4, 6, 6, -1, -1, -1]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
+uDb = [-1, 4, 6, 6, -1, -1]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
+uC = [-1, 3, 2, -1, 1, -1]
+ue = [-1, 2, 2, -1, -1, -1]
 
 
 teenSpiritBeats = [(1/60, placeHolder),  #4:06
