@@ -131,12 +131,12 @@ class AnimateScene(Screen):
         if(self.tupletNum < len(self.beats)):
             tuplet = self.beats[self.tupletNum]
             for i in range(0, len(tuplet[1])):
-                if(tuplet[1][i] >= 0):
+                if(tuplet[1][i] > 0):
                     self.colorArray[i] = 1
                     self.textArray[i] = str(tuplet[1][i])
                 else:
                     self.colorArray[i] = 0
-                    self.textArray[i] = ''
+                    self.textArray[i] = '0'
 
         self.E1g = self.colorArray[0]
         self.A2g = self.colorArray[1]
@@ -212,7 +212,7 @@ Builder.load_string("""
             center: root.center_x, root.center_y / 1.5
             on_release:
                 root.manager.transition.direction = 'left'
-                root.manager.current = 'beSomebody'
+                root.manager.current = 'useSomebody'
 
         Button:  #to we wish you a merry christmas scene
             size_hint: None,None
@@ -242,13 +242,6 @@ Builder.load_string("""
     #assign the ObjectProperty triangle defined above in the Python to the id _triangle, which belongs to the triangular label a few lines down
     triangle: _triangle
     toggle: _toggle
-
-    # E1text: _E1text
-    # A2text: _A2text
-    # D3text: _D3text
-    # G4text: _G4text
-    # B5text: _B5text
-    # E6text: _E6text
 
     FloatLayout:
         size_hint: None, None  #Needed to be able to define define height and width of widgets
@@ -600,12 +593,12 @@ Db = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0]#stepper position 2, in reality is [0, 18 +
 
 #simple chords for softwre -- what should light up
 placeHolder = [-1, -1, -1, -1, -1, -1]
-uF = [1, 3, 3, -1, -1, -1] #stepper position 1
-uBb = [-1, 1, 3, 3, -1, -1]#stepper position 1
-uD5 = [-1, 0, 0, -1, -1, -1] #perfect 5th, stepper position 1
-uAb = [4, 6, 6, -1, -1, -1]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
-uDb = [-1, 4, 6, 6, -1, -1]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
-
+uF = [1, 3, 3, 0, 0, 0] #stepper position 1
+uBb = [-1, 1, 3, 3, 0, 0]#stepper position 1
+uD5 = [0, 0, 0, 0, 0, 0] #perfect 5th, stepper position 1 [/, 0, 0, /, /, /]
+uAb = [4, 6, 6, 0, 0, 0]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
+uDb = [0, 4, 6, 6, 0, 0]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
+uC = []
 
 
 teenSpiritBeats = [(1/60, placeHolder),  #4:06
@@ -650,7 +643,7 @@ teenSpiritBeats = [(1/60, placeHolder),  #4:06
 
         (1/240, uF)]
 
-beSomebodyBeats = [1/60,  #3:08
+useSomebodyBeats = [1/60,  #3:08
         1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
         1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30, 1/30,
         1/180, 1/30, 1/30,
@@ -694,6 +687,7 @@ jingleBellsPathToSong = 'jingle_bells.mid'
 twinkleStarPathToSong = 'twinkle_twinkle.mid'
 merryChristmasPathToSong = 'merry_christmas.mp3'
 greenslevesPathToSong = 'greensleves.mid'
+teenSpiritPathToSong = 'teen_spirit.mp3'
 
 sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
 sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 132, pathToSong = jingleBellsPathToSong, fileName = 'jingle_bells'))
@@ -701,9 +695,9 @@ sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, 
 sm.add_widget(AnimateScene(name='merryChristmas', beats = merryChristmasBeats, bpm = 112, pathToSong = merryChristmasPathToSong, fileName = 'merry_christmas'))
 sm.add_widget(AnimateScene(name='greensleeves', beats = greenslevesBeats, bpm = 131.25, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))
 sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
-sm.add_widget(AnimateScene(name='beSomebody', beats = beSomebodyBeats, bpm = 112, pathToSong = merryChristmasPathToSong, fileName = 'merry_christmas'))
-sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 131.25, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))
-
+sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyBeats, bpm = 112, pathToSong = merryChristmasPathToSong, fileName = 'merry_christmas'))
+sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 131.25, pathToSong = teenSpiritPathToSong, fileName = 'greensleves'))
+#teen spirit bpm 131.25
 
 
 
