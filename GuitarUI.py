@@ -12,19 +12,26 @@ from kivy.base import EventLoopBase
 from kivy.event import EventDispatcher
 from kivy.animation import Animation
 from kivy.clock import Clock
-import random
+from datetime import datetime
+from functools import partial #passing in parameters to clock callback,
+import random, time, threading, os
+
 
 sm = ScreenManager()
 Window.clearcolor = (.95, .95, .95, 1) #background white
 
 #ignore this for now it doesn't work. This is supposed to play a song
 class SongSelectionScene(Screen):
-    pass
+    def getWindowWidth(self):
+        return Window.width
+
+    def getWindowHeight(self):
+        return Window.height
 
 class AnimateScene(Screen):
-    #the_label_1 and triangle are of type ObjectProperty, which means they are of any object type, therefore they can be assigned to any object of any kind later in the code
-    #in these cases, in the kivy code, the_label_1 and triangle is assigned to be different labels in the kivy. See the kivy for more instructions
-    the_label_1 = ObjectProperty(None)
+    #beat_1 and triangle are of type ObjectProperty, which means they are of any object type, therefore they can be assigned to any object of any kind later in the code
+    #in these cases, in the kivy code, beat_1 and triangle is assigned to be different labels in the kivy. See the kivy for more instructions
+    beat_1 = ObjectProperty(None)
     triangle = ObjectProperty(None)
     toggle = ObjectProperty(None)
 
@@ -33,31 +40,53 @@ class AnimateScene(Screen):
     g = NumericProperty(0)
     b = NumericProperty(0)
 
-    JText = StringProperty(None)
 
-    JingleBells = SoundLoader.load('/home/pi/Downloads/jingle_bells.mp3')  #JingleBells is a ClassAttribute, owned by the class itself and the same for all instances (like a static field in Java) so it needs to be accessed through the ClassName = AnimateScene
+    E1g = NumericProperty(0)
+    A2g = NumericProperty(0)
+    D3g = NumericProperty(0)
+    G4g = NumericProperty(0)
+    B5g = NumericProperty(0)
+    E6g = NumericProperty(0)
+
+    E1text = StringProperty('')
+    A2text = StringProperty('')
+    D3text = StringProperty('')
+    G4text = StringProperty('')
+    B5text = StringProperty('')
+    E6text = StringProperty('')
+
+    textArray = ['', '', '', '', '', '']
+    colorArray = [0, 0, 0, 0, 0, 0]
+
     animationState = False
+    start_time = 0
+    index = 0
+    pathSize = 0
+    tupletNum = 0
+
+    fileName = ""
+    #animation = Animation()
 
 
-    def doNothing(self):
+    def __init__(self, name, beats, bpm, pathToSong, fileName, **kwargs):
+        self.name = name
+        self.beats = beats
+        self.bpm = bpm
+        self.pathToSong = pathToSong
+        self.fileName = pathToSong
+        self.audioFile = SoundLoader.load(pathToSong)
+        self.pathSize = os.path.getsize(self.pathToSong)
+        super(Screen, self).__init__(**kwargs)
+
+    def doNothing(self, *args):
         pass
 
     def playJingleBells(self):
-        if AnimateScene.JingleBells.state == 'stop' and AnimateScene.animationState == False:  #start the animmation
-            AnimateScene.JingleBells.play()
-            self.toggle.text = 'Stop'
-            AnimateScene.animationState = True
-            Clock.schedule_once(self.animate)
-            Clock.schedule_once(self.animate, 2.1)
-            print("started")
-        else:    #stop the animation if it's in the middle of running
-            AnimateScene.JingleBells.stop()
-            self.toggle.text = 'Start'
-            Clock.unschedule(self.animate)
-            print("stopped")
-            AnimateScene.animationState = False
+        self.animate()
 
-        return AnimateScene.JingleBells.state
+    def hardware(self):
+        pass
+
 
     #the following access the width and height of the current screen using the width and height properties of the Window object. These methods are used in the Kivy and below in other Python methods for positioning
     def getWindowWidth(self):
@@ -66,85 +95,159 @@ class AnimateScene(Screen):
     def getWindowHeight(self):
         return Window.height
 
-    def animation_complete(self, *args):
-        animationState = False
-        AnimateScene.JingleBells.stop()
-        self.toggle.text = 'Start'
-        #for each variable r, g, b, assign it to a random float between 0.0 and 1.1, inclusive. r, g, and b will later be referenced in the kivy as color parameters for the triangle. So this method actually changes the color of the triangle each time an animation is complete (see below on_complete=animation_complete)
+    def start(self):
+        if(self.index >= len(self.beats) or self.animationState == False):
+            self.index = 0
+            #self.audioFile.play()
+            self.runNextFrame()
+
+    # def loadFile(self, filename):
+    #     with codecs.open(filename, 'rb',  'utf-8') as f:
+    #         return f.readlines()
+
+    # def loadFileTime(self):
+    #     start_time = time.time()
+    #     temp = SoundLoader.load(self.pathToSong)
+    #     return time.time() - start_time
+
+    def playSound(self, *args):
+        self.audioFile.play()
+
+    def runNextFrame(self, *args):
+        self.animationState = True
+        #print(self.pathSize)
+        if(self.index == 0):
+            #print(self.index)
+            t = threading.Timer(self.pathSize * 0.0000009, self.playSound)
+            t.start()
+            #print("started")
+        if(self.index >= len(self.beats)):
+            self.animationState = False
+        #print("DONE")
         self.r = random.uniform(0.0, 1.0)
         self.g = random.uniform(0.0, 1.0)
         self.b = random.uniform(0.0, 1.0)
 
-    #you need the dt parameter I think because the animate() function is the one being scheduled by the Clock in the start() function above after a certain time interval (the one at 2.1 seconds) so for this reason the dt seems to be necessary. Or rather, I get an error message when I don't include it
-    def animate(self, dt):
-        #creates an Animation object, animation (see API for further details, like how differerent parameters specify what sort of animaion to be carried out)
-        #the += adds subsequent animations to the original object, "animation," to be carried out sequentially
-        print("animate left")
-        #animtion 1: go to position x=0, y=0 from current starting position defined in kivy, for duration 2 seconds
-        animation = Animation(x=self.getWindowWidth()/2, y=0, duration=2)
-        print("animate down")
-        #animation 2: over 0.01 seconds, shrink down to size zero
-        animation += Animation(size=(0, 0), duration=0.01)
+        if(self.tupletNum < len(self.beats)):
+            tuplet = self.beats[self.tupletNum]
+            for i in range(0, len(tuplet[1])):
+                if(tuplet[1][i] >= 0):
+                    self.colorArray[i] = 1
+                    self.textArray[i] = str(tuplet[1][i])
+                else:
+                    self.colorArray[i] = 0
+                    self.textArray[i] = ''
 
-        print("animate right")
-        #animation 3: over 0.01 seconds, go to position halfway across the window screen in the x direction, zero in y direction
-        animation += Animation(x=self.getWindowWidth(), y=0, duration=0.01)
-        print("animate big")
-        #animation 4: over 0.01 seconds, animate back to original size (the one originally defined in the kivy)
-        animation += Animation(size=(10, self.getWindowHeight()), duration=0.01)
-        #
-        #note: all these animations will be carried out on the rectangle label, and animations 2, 3, and 4 are nearly instantaneous so it looks like rectangles are just scrolling, instead of a single rectangle quickly shifting back and forth, when really it's only a single object being animated many times
-        #
+        self.E1g = self.colorArray[0]
+        self.A2g = self.colorArray[1]
+        self.D3g = self.colorArray[2]
+        self.G4g = self.colorArray[3]
+        self.B5g = self.colorArray[4]
+        self.E6g = self.colorArray[5]
 
-        #when the animation completes, the method "animation_complete" will be carried out, which is defined above. It "binds" this method to the animation object
-        animation.bind(on_complete = self.animation_complete)
+        self.E1text = self.textArray[0]
+        self.A2text = self.textArray[1]
+        self.D3text = self.textArray[2]
+        self.G4text = self.textArray[3]
+        self.B5text = self.textArray[4]
+        self.E6text = self.textArray[5]
 
-        #start the animation, applying it to the object "the_label_1"
-        animation.start(self.the_label_1)
-        print("animation done!")
+        #print(self.colorArray)
+        #print(self.tupletNum)
 
+        if(self.index < len(self.beats)):
+            self.beatTime = 1/(self.bpm * self.beats[self.index][0])
+            self.animation = Animation(x=self.getWindowWidth()/2, y=0, duration=self.beatTime)
+            self.animation += Animation(size=(0, 0), duration=0.0)
+            self.animation += Animation(x=self.getWindowWidth(), y=0, duration=0.0)
+            self.animation += Animation(size=(10, self.getWindowHeight()), duration=0.0)
+            print(self.beatTime)
+            self.animation.start(self.beat_1)
+            self.animation.bind(on_complete = self.runNextFrame)
+
+            self.index += 1
+            self.tupletNum += 1
+
+
+    def stopSong(self):
+        if(self.animationState == True or self.audioFile.state == 'play'):
+            self.animation.cancel(self.beat_1)
+            self.animationState = False
+            self.audioFile.stop()
 
 
 
 Builder.load_string("""
-#ignore for now
 <SongSelectionScene>:
     name: 'song_selection'
     FloatLayout:
         size_hint: None, None  #Needed to be able to define define height and width of widgets
         Label:
+            id: selection
             size_hint: None,None
-            size: 100, 50
+            size: 400, 100
             center_x: root.center_x
-            center_y: root.center_y / 8
+            center_y: root.center_y * 1.8
+            font_size: 75
             text: 'Song Selection'
-        Button:
+            color: 0.5, 0, 1, 1
+
+        Button:  #to jingle bells scene
             size_hint: None,None
-            text: 'Jingle Bells'
+            text: 'Incubus Drive'
             font_size: 40
             size: 250, 60
-            background_color: .1,.1,.1,1
+            background_color: 0.5, 0.95, 0, 1
+            center: root.center_x, root.center_y * (4/3)
+            on_release:
+                root.manager.transition.direction = 'left'
+                root.manager.current = 'incubusDrive'
+
+        Button:  #to twinkle twinkle little star scene
+            size_hint: None,None
+            text: 'Use Somebody'
+            font_size: 40
+            size: 500, 60
+            background_color: 0.4, 0, 0.5, 0.8
+            center: root.center_x, root.center_y / 1.5
+            on_release:
+                root.manager.transition.direction = 'left'
+                root.manager.current = 'useSomebody'
+
+        Button:  #to we wish you a merry christmas scene
+            size_hint: None,None
+            text: 'Smells Like Teen Spirit'
+            font_size: 40
+            size: 650, 60
+            background_color: 1, 0, 0.8, 1
+            center: root.center_x, root.center_y / 3
+            on_release:
+                root.manager.transition.direction = 'left'
+                root.manager.current = 'teenSpirit'
+
+        Button:  #to greensleves scene
+            size_hint: None,None
+            text: 'Greensleeves'
+            font_size: 40
+            size: 250, 60
+            background_color: 0, 1, 0, 0.6
             center: root.center_x, root.center_y
             on_release:
                 root.manager.transition.direction = 'left'
-                root.manager.current = 'animate'
+                root.manager.current = 'greensleeves'
 
 <AnimateScene>:
-    name: 'animate'
-
-    #assign the ObjectProperty the_label_1 defined above in the Python to the id _the_label_1, which belongs to the rectangular label a few lines down. You can do this because variables of type ObjectProperty can refer to any object
-    the_label_1: _the_label_1
-
+    #assign the ObjectProperty beat_1 defined above in the Python to the id _beat_1, which belongs to the rectangular label a few lines down. You can do this because variables of type ObjectProperty can refer to any object
+    beat_1: _beat_1
     #assign the ObjectProperty triangle defined above in the Python to the id _triangle, which belongs to the triangular label a few lines down
     triangle: _triangle
-
     toggle: _toggle
 
     FloatLayout:
         size_hint: None, None  #Needed to be able to define define height and width of widgets
         Label:
-            #assign the id _the_label_1 to this label
-            id: _the_label_1
+            #assign the id _beat_1 to this label
+            id: _beat_1
             size_hint: None,None
             size: 10, root.getWindowHeight()
             center_x: root.center_x*2
@@ -153,28 +256,258 @@ Builder.load_string("""
             canvas:
                 #gives the label a red color
                 Color:
-                    rgba: 1,0,0,1
-                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _the_label_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _the_label_1's properties directly from canvas without the id)
+                    rgba: 0,0.5,0.75,1
+                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
                 Rectangle
-                    pos: _the_label_1.pos
-                    size: _the_label_1.size
+                    pos: _beat_1.pos
+                    size: _beat_1.size
+        Label:
+            #assign the id _beat_1 to this label
+            id: _E1
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x / 2
+            center_y: 3 * root.center_y / 7 + root.center_y / 2
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                Color:
+                    rgba: 0, root.E1g, 0, 1
+                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
+                Rectangle
+                    pos: _E1.pos
+                    size: _E1.size
+        Label:
+            #assign the id _beat_1 to this label
+            id: _A2
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x / 2
+            center_y: 4 * root.center_y / 7 + root.center_y / 2
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                Color:
+                    rgba: 0, root.A2g, 0, 1
+                #re-draws the label, custom, to be a rectangle of the size and position defined right above canvas. It does this b referencing the label's id, _beat_1, which you can think of being "a level above the canvas" (like how the canvas is another layer of definion because it's indented more, etc, so you can access _beat_1's properties directly from canvas without the id)
+                Rectangle
+                    pos: _A2.pos
+                    size: _A2.size
+
+        Label:
+            #assign the id _beat_1 to this label
+            id: _D3
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x / 2
+            center_y: 5 * root.center_y / 7  + root.center_y / 2
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                Color:
+                    rgba: 0, root.D3g, 0, 1
+                Rectangle
+                    pos: _D3.pos
+                    size: _D3.size
+
+        Label:
+            #assign the id _beat_1 to this label
+            id: _G4
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x / 2
+            center_y: 6 * root.center_y / 7  + root.center_y / 2
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                Color:
+                    rgba: 0, root.G4g, 0, 1
+                Rectangle
+                    pos: _G4.pos
+                    size: _G4.size
+
+        Label:
+            #assign the id _beat_1 to this label
+            id: _B5
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x / 2
+            center_y: 7 * root.center_y / 7  + root.center_y / 2
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                Color:
+                    rgba: 0, root.B5g, 0, 1
+                Rectangle
+                    pos: _B5.pos
+                    size: _B5.size
+
+        Label:
+            id: _E6
+            size_hint: None,None
+            size: 200, 3
+            center_x: root.center_x / 2
+            center_y: 8 * root.center_y / 7 + root.center_y / 2
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                Color:
+                    rgba: 0, root.E6g, 0, 1
+                Rectangle
+                    pos: _E6.pos
+                    size: _E6.size
+
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'E'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 3 * root.center_y / 7 + root.center_y / 2
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'A'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 4 * root.center_y / 7 + root.center_y / 2
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'D'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 5 * root.center_y / 7 + root.center_y / 2
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'G'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 6 * root.center_y / 7 + root.center_y / 2
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'B'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 7 * root.center_y / 7 + root.center_y / 2
+        Label:
+            size_hint: None,None
+            size: 50, 50
+            text: 'E'
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 4.4
+            center_y: 8 * root.center_y / 7 + root.center_y / 2
+
+
+
+
+
+        Label:
+            id: _E1text
+            size_hint: None,None
+            size: 50, 50
+            text: root.E1text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 3 * root.center_y / 7 + root.center_y / 2
+
+        Label:
+            id: _A2text
+            size_hint: None,None
+            size: 50, 50
+            text: root.A2text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 4 * root.center_y / 7 + root.center_y / 2
+        Label:
+            id: _D3text
+            size_hint: None,None
+            size: 50, 50
+            text: root.D3text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 5 * root.center_y / 7 + root.center_y / 2
+        Label:
+            id: _G4text
+            size_hint: None,None
+            size: 50, 50
+            text: root.G4text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 6 * root.center_y / 7 + root.center_y / 2
+        Label:
+            id: _B5text
+            size_hint: None,None
+            size: 50, 50
+            text: root.B5text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 7 * root.center_y / 7 + root.center_y / 2
+        Label:
+            id: _E6text
+            size_hint: None,None
+            size: 50, 50
+            text: root.E6text
+            color: 0, 0, 0, 1
+            font_size: 25
+            center_x: root.center_x / 2
+            center_y: 8 * root.center_y / 7 + root.center_y / 2
+
+
+        Label:
+            id: tabBars
+            size_hint: None,None
+            size: 3, 5 * root.center_y / 7
+            center_x: root.center_x
+            center_y: root.center_y
+            #use canvas to "re-draw" the label as a solid rectangle, giving it color and fill which it wouldn't normally have
+            canvas:
+                Color:
+                    rgba: 0, 0, 0, 1
+                Rectangle
+                    pos: root.center_x / 2 - 100, 3 * root.center_y / 7 + root.center_y / 2
+                    size: tabBars.size
+                Rectangle
+                    pos: root.center_x / 2 + 100, 3 * root.center_y / 7 + root.center_y / 2
+                    size: tabBars.size
+
         Button:
             id: _toggle
             text: 'Start'
-            size: 50, 50
+            font_size: 40
+            size: root.getWindowWidth()/20, root.getWindowWidth()/40
             center_x: root.center_x/5
             center_y: root.center_y/5
+            background_color: 0, 0, 0, 1
         #start the animation by pressing the button
-            on_release: root.playJingleBells()
+            on_release: root.start()
+
+        Button:
+            text: 'Exit'
+            font_size: 40
+            size: root.getWindowWidth()/20, root.getWindowWidth()/40
+            center_x: root.center_x/5
+            center_y: root.center_y/1.5
+            background_color: 0, 0, 0, 1
+        #start the animation by pressing the button
+            on_release:
+                root.stopSong()
+                root.manager.transition.direction = 'right'
+                root.manager.current = 'song_selection'
 
         Label:
             #assign the id _triangle to this label
             id: _triangle
             size_hint: None,None
-            size: 50, 50
             center_x: root.center_x
             center_y: root.center_y
-
             #use canvas to "re-draw" the label as a solid triangle, giving it color and fill which it wouldn't normally have
             canvas:
                 Color:
@@ -183,12 +516,10 @@ Builder.load_string("""
                 #the reason this is done is so the color of the triangle can be changed dynamically, whenever the animation of the scrolling rectangles (as you'll see in the GUI) is complete
                 #so once the rectangles disappear halfway across the page, where the triangle is placed, it's like the triangle changes color whenever it's hit by a rectangle
                     rgba: root.r, root.g, root.b, 1
-
                 Triangle
                 #re-draws the label, custom, to be a triangle. It draws the triangle by supplying the coordinates (x, y) of all 3 points of the triangle. It does this b referencing the label's id, _triangle.
                 #the points are drawn referencing the window width and height, which are done through accessing the properties of the Window object. This is done above in the Python, in the methods getWindowWidth() and getWindowHeight() which are accessed here using root
                     points: [root.getWindowWidth() / 2 - root.getWindowWidth() / 10, 0, root.getWindowWidth() / 2 + root.getWindowWidth() / 10, 0, root.getWindowWidth() / 2 , root.getWindowHeight() / 10]
-
 """)
 
 
@@ -198,17 +529,185 @@ class GuitarUI(App):
         return sm
 
 '''add the scenes defined above to the UI and then run the UI'''
+jingleBellsBeats = [1/60,
+        1/60, 1/60, 1/120,
+        1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/120, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+        1/120,
+        1/60, 1/60, 1/120,
+        1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/120, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120]
+twinkleBeats = [1/60,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120,
+        1/60, 1/60, 1/60, 1/60, 1/60, 1/60, 1/120]
+merryChristmasBeats = [1/60,
+        1/60,
+        1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/60,
+        1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/60,
+        1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/30, 1/30,
+        1/60, 1/60, 1/60, 1/120, 1/60,
+        1/60, 1/60, 1/60, 1/120, 1/60,
+        1/60, 1/60, 1/60, 1/120, 1/60,
+        1/60, 1/30, 1/30, 1/30, 1/30, 1/60, 1/60, 1/30, 1/30,
+        1/60, 1/60, 1/60]
+greenslevesBeats = [1/60,
+        1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/120,
+
+        1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/90, 1/30, 1/60, 1/90, 1/30, 1/60,
+        1/180, 1/180,
+
+        1/180, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/180,
+
+        1/180, 1/90, 1/30, 1/60,
+        1/120, 1/60, 1/90, 1/30, 1/60,
+        1/90, 1/30, 1/60, 1/90, 1/30, 1/60,
+        1/180, 1/180]
+
+
+
+
+
+#chords for hardware
+#[# of pistons to pass in earlier rows + nth piston in that row (based on the string, 1-6 from low to high E)]
+F = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0] #stepper position 1
+Bb = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0]#stepper position 1
+DA5 = [0, 0 + 0, 0 + 0, 0, 0, 0] #perfect 5th, stepper position 1
+Ab = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
+Db = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
+
+#simple chords for softwre -- what should light up
+placeHolder = [-1, -1, -1, -1, -1, -1]
+uF = [1, 3, 3, -1, -1, -1] #stepper position 1
+uBb = [-1, 1, 3, 3, -1, -1]#stepper position 1
+uD5 = [-1, 0, 0, -1, -1, -1] #perfect 5th, stepper position 1
+uAb = [4, 6, 6, -1, -1, -1]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
+uDb = [-1, 4, 6, 6, -1, -1]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
+uC = [-1, 3, 2, -1, 1, -1]
+ue = [-1, 2, 2, -1, -1, -1]
+ua = [-1, -1, 2, 2, 1, -1]
+ue7 = [-1, 2, -1, -1, -1, -1]
+uC7 = [-1, 3, 2, -1, -1, -1]
+uA7 = [-1, -1, 2, -1, 2, -1]
+uCsing = [-1, -1, -1, 5, -1, -1]
+uFsing = [-1, -1, -1, -1, 6, -1]
+
+
+teenSpiritBeats = [(1/60, placeHolder),  #4:06
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
+
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
+
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
+
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
+
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
+
+        (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
+        (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
+
+        (1/60, uF), (1/30, uF), (1/30, uF), (1/30, uBb), (1/30, uBb), (1/30, uBb), (1/30, uD5),
+        (1/60, uAb), (1/30, uAb), (1/30, uAb), (1/30, uDb), (1/30, uDb), (1/30, uDb), (1/30, uD5),
+
+        (1/60, uF), (1/30, uF), (1/30, uF), (1/30, uBb), (1/30, uBb), (1/30, uBb), (1/30, uD5),
+        (1/60, uAb), (1/30, uAb), (1/30, uAb), (1/30, uDb), (1/30, uDb), (1/30, uDb), (1/30, uD5),
+
+        (1/60, uF), (1/30, uF), (1/30, uF), (1/30, uBb), (1/30, uBb), (1/30, uBb), (1/30, uD5),
+        (1/60, uAb), (1/30, uAb), (1/30, uAb), (1/30, uDb), (1/30, uDb), (1/30, uDb), (1/30, uD5),
+
+        (1/60, uF), (1/30, uF), (1/30, uF), (1/30, uBb), (1/30, uBb), (1/30, uBb), (1/30, uD5),
+        (1/60, uAb), (1/30, uAb), (1/30, uAb), (1/30, uDb), (1/30, uDb), (1/30, uDb), (1/30, uD5),
+
+        (1/240, uF)]
+
+useSomebodyBeats = [(1/60, placeHolder),  #3:08
+        (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC),
+        (1/30, ue), (1/30, ue), (1/30, ue), (1/30, ue), (1/30, ue), (1/30, ue), (1/30, ue), (1/30, ue),
+        (1/180, uF), (1/30, uF), (1/30, uF),
+        (1/90, uF), (1/90, uF), (1/60, uF),
+
+        (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC),
+        (1/30, ue), (1/30, ue), (1/30, ue), (1/30, ue), (1/30, ue), (1/30, ue), (1/30, ue), (1/30, ue),
+        (1/180, uF), (1/30, uF), (1/30, uF),
+        (1/90, uF), (1/90, uF), (1/60, uF),
+
+        (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua),
+        (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC),
+        (1/180, uF), (1/30, uF), (1/30, uF),
+        (1/90, uF), (1/90, uF), (1/60, uF),
+
+        (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua),
+        (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC),
+        (1/180, uF), (1/30, uF), (1/30, uF),
+        (1/90, uF), (1/90, uF), (1/60, uF),
+
+        (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua), (1/30, ua),
+        (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC), (1/30, uC),
+        (1/240, uF)]
+
+incubusDriveBeats = [(1/60, placeHolder),
+        (1/30, ue), (1/30, ue), (1/45, ue), (1/15, ue), (1/15, ue), (1/15, ue), (1/30, ue), (1/30, ue7), (1/15, ue7), (1/15, ue7),
+        (1/30, uC7), (1/30, uC7), (1/45, uC7), (1/15, uC7), (1/15, uC7), (1/15, uC7), (1/30, uC7), (1/30, uA7), (1/15, uA7), (1/15, uA7),
+        (1/30, ue), (1/30, ue), (1/45, ue), (1/15, ue), (1/15, ue), (1/15, ue), (1/30, ue), (1/30, ue7), (1/15, ue7), (1/15, ue7),
+        (1/30, uC7), (1/30, uC7), (1/45, uC7), (1/15, uC7), (1/15, uC7), (1/15, uC7), (1/30, uC7), (1/30, uA7), (1/15, uA7), (1/15, uA7),
+        (1/30, ue), (1/30, ue), (1/45, ue), (1/15, ue), (1/15, ue), (1/15, ue), (1/30, ue), (1/30, ue7), (1/15, ue7), (1/15, ue7),
+        (1/30, uC7), (1/30, uC7), (1/45, uC7), (1/15, uC7), (1/15, uC7), (1/15, uC7), (1/30, uC7), (1/30, uA7), (1/15, uA7), (1/15, uA7),
+        (1/30, ue), (1/30, ue), (1/45, ue), (1/15, ue), (1/15, ue), (1/15, ue), (1/30, ue), (1/30, ue7), (1/15, ue7), (1/15, ue7),
+        (1/30, uC7), (1/30, uC7), (1/45, uC7), (1/15, uC7), (1/15, uC7), (1/15, uC7), (1/30, uC7), (1/30, uA7), (1/15, uA7), (1/15, uA7),
+        (1/30, uC7), (1/30, uC7), (1/45, uC7), (1/15, uC7), (1/30, uC7), (1/30, uC7),
+        (1/240, uA7)]
+
+
+
+
+jingleBellsPathToSong = 'jingle_bells.mid'
+twinkleStarPathToSong = 'twinkle_twinkle.mid'
+merryChristmasPathToSong = 'merry_christmas.mp3'
+greenslevesPathToSong = 'greensleves.mid'
+teenSpiritPathToSong = 'teen_spirit.wav'
+useSomebodyPathToSong = 'use_somebody.wav'
+
 sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
-sm.add_widget(AnimateScene(name='animate'))
+sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 132, pathToSong = jingleBellsPathToSong, fileName = 'jingle_bells'))
+sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
+sm.add_widget(AnimateScene(name='merryChristmas', beats = merryChristmasBeats, bpm = 112, pathToSong = merryChristmasPathToSong, fileName = 'merry_christmas'))
+sm.add_widget(AnimateScene(name='greensleeves', beats = greenslevesBeats, bpm = 131.25, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))
+sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
+sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyBeats, bpm = 112, pathToSong = useSomebodyPathToSong, fileName = 'use_somebody'))
+sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 131.25, pathToSong = teenSpiritPathToSong, fileName = 'greensleves'))
+#teen spirit bpm 131.25
+
+
+
 if __name__ == '__main__':
     GuitarUI().run()
-
-
-
-
-
-    #
-    # if AnimateScene.JingleBells.state == 'stop':
-    #     AnimateScene.JingleBells.play()
-    # else:
-    #     AnimateScene.JingleBells.stop()
