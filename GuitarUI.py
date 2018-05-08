@@ -152,8 +152,8 @@ class AnimateScene(Screen):
         self.B5text = self.textArray[4]
         self.E6text = self.textArray[5]
 
-        print(self.colorArray)
-        print(self.tupletNum)
+        #print(self.colorArray)
+        #print(self.tupletNum)
 
         if(self.index < len(self.beats)):
             self.beatTime = 1/(self.bpm * self.beats[self.index][0])
@@ -161,7 +161,7 @@ class AnimateScene(Screen):
             self.animation += Animation(size=(0, 0), duration=0.0)
             self.animation += Animation(x=self.getWindowWidth(), y=0, duration=0.0)
             self.animation += Animation(size=(10, self.getWindowHeight()), duration=0.0)
-
+            print(self.beatTime)
             self.animation.start(self.beat_1)
             self.animation.bind(on_complete = self.runNextFrame)
 
@@ -604,18 +604,20 @@ ua = [-1, -1, 2, 2, 1, -1]
 ue7 = [-1, 2, -1, -1, -1, -1]
 uC7 = [-1, 3, 2, -1, -1, -1]
 uA7 = [-1, -1, 2, -1, 2, -1]
+uCsing = [-1, -1, -1, 5, -1, -1]
+uFsing = [-1, -1, -1, -1, 6, -1]
 
 
 teenSpiritBeats = [(1/60, placeHolder),  #4:06
-        # 1/60, 1/60, 1/120, 1/120, 1/60,
-        # 1/60, 1/60, 1/120, 1/120, 1/60,
-        # 1/60, 1/60, 1/120, 1/120, 1/60,
-        # 1/60, 1/60, 1/120, 1/120, 1/60,
-        # 1/60, 1/60, 1/120, 1/120, 1/60,
-        # 1/60, 1/60, 1/120, 1/120, 1/60,
-        # 1/60, 1/60, 1/120, 1/120, 1/60,
-        # 1/60, 1/60, 1/120, 1/120, 1/60,    #another section I think it might be too long
-
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        (1/60, uCsing), (1/60, uFsing), (1/30, uCsing), (1/30, uCsing), (1/60, uFsing),
+        
         (1/45, uF), (1/15, uF), (1/30, uF), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/15, uBb), (1/30, uBb), (1/15, uBb), (1/15, uBb), (1/30, uD5),
         (1/45, uAb), (1/15, uAb), (1/30, uAb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/15, uDb), (1/30, uDb), (1/15, uDb), (1/15, uDb), (1/30, uD5),
 
@@ -692,7 +694,7 @@ jingleBellsPathToSong = 'jingle_bells.mid'
 twinkleStarPathToSong = 'twinkle_twinkle.mid'
 merryChristmasPathToSong = 'merry_christmas.mp3'
 greenslevesPathToSong = 'greensleves.mid'
-teenSpiritPathToSong = 'teen_spirit.mp3'
+teenSpiritPathToSong = 'teen_spirit.wav'
 useSomebodyPathToSong = 'use_somebody.wav'
 
 sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
