@@ -18,6 +18,7 @@ namespace events {
 }
 
 namespace PISTON {
+extern Value<int32_t> encodedChord;
 
 __attribute__((weak)) void setup();
 __attribute__((weak)) void enter();
@@ -25,12 +26,7 @@ __attribute__((weak)) void loop();
 void event(uint8_t);
 __attribute__((weak)) void exit();
 
-namespace tablet {
-extern RemoteValue<0, bool> pistonNum;
-namespace events {
 
-}
-}
 
 namespace events {
 void firePiston();
@@ -44,4 +40,4 @@ enum State {
   STATE_PISTON
 };
 
-extern MasterManager<State, 2, 0> manager;
+extern MasterManager<State, 2, 1> manager;
