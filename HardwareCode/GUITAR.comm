@@ -1,0 +1,13 @@
+class IDLE:
+    pass
+
+class PISTON:
+    def master():
+        def values():
+            pass
+        def events():
+            firePiston
+
+    def tablet():
+        def values():
+            pistonNum = bool

@@ -1,4 +1,4 @@
-import Stepper
+#import Stepper
 import Chord
 
 class Guitar:
@@ -6,7 +6,7 @@ class Guitar:
 	
 	
 	def __init__(self, **kwargs):
-		self.carriageMoverStepper = Stepper.Stepper(port = kwargs.get("carriageStepperPort", 0))
+#		self.carriageMoverStepper = Stepper.Stepper(port = kwargs.get("carriageStepperPort", 0))
 		self.chordList = []
 		self.chordList.append(kwargs.get("chords", None))
 	

@@ -1,9 +1,7 @@
 import Slush
 b = Slush.sBoard()
 
-
 class Stepper(Slush.Motor):
-    #~ b = Slush.sBoard()
     
     #Stepper constructor, if no setCurrent params are given defaults to 20
     def __init__(self, **kwargs):
