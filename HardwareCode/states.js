@@ -23,7 +23,7 @@ var PISTON = {
   id: 1,
   master: {
     values: {
-      encodedChord: new HardwareValue(1, 0, Manager.TYPE_INT32)
+      encodedChord: new HardwareValue(1, 0, Manager.TYPE_UINT32)
     },
     events: {
       firePiston: function firePiston() { manager.sendEvent(0, 1); }
@@ -31,7 +31,7 @@ var PISTON = {
   },
   tablet: {
     values: {
-      
+      testVal: new LocalValue(0, Manager.TYPE_UINT16)
     },
     events: {
       

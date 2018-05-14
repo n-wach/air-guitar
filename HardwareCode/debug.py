@@ -19,7 +19,7 @@ State = namedtuple('State', ('name', 'id', 'devices'))
 DeviceState = namedtuple('DeviceState', ('values', 'events'))
 WireValue = namedtuple('WireValue',('type','changed','value'))
 
-STATES = [State(name='IDLE', id=0, devices={'master': DeviceState(values={}, events=[]), 'tablet': DeviceState(values={}, events=[])}), State(name='PISTON', id=1, devices={'master': DeviceState(values=OrderedDict([('encodedChord', 'int32_t')]), events=['firePiston']), 'tablet': DeviceState(values={}, events=[])})]
+STATES = [State(name='IDLE', id=0, devices={'master': DeviceState(values={}, events=[]), 'tablet': DeviceState(values={}, events=[])}), State(name='PISTON', id=1, devices={'master': DeviceState(values=OrderedDict([('encodedChord', 'uint32_t')]), events=['firePiston']), 'tablet': DeviceState(values=OrderedDict([('testVal', 'uint16_t')]), events=[])})]
 
 if len(sys.argv) > 2:
     print >>sys.stderr, "Usage: python gen.py [serialport]"
@@ -88,7 +88,7 @@ if port.read(1) != '\x05':
     comm_error()
 
 its_build_id, = struct.unpack("<I", port.read(4))[0]
-my_build_id = 0xd13c17e7
+my_build_id = 0x6a4561f5
 if its_build_id != my_build_id:
     print >>sys.stderr, "Mismatching build IDs: expected %#08x but got %#08x, exiting" % (my_build_id, its_build_id)
     sys.exit(3)
@@ -162,11 +162,11 @@ except IOError:
 class AllTests(AutomatedTest):
     def test_function(self, args):
         for test in TESTS:
-	    # Don't run ourself or we will recurse forever.
-	    if test is self:
-	        continue
-	    if not test.run_test(args):
-	        return False
+        # Don't run ourself or we will recurse forever.
+        if test is self:
+            continue
+        if not test.run_test(args):
+            return False
 
 if TESTS:
     TESTS.append(AllTests('all'))
@@ -325,7 +325,7 @@ while True:
             print '\n'.join(state.name for state in STATES)
         else:
             try:
-	        set_state(args[0])
+            set_state(args[0])
             except StopIteration:
                 print "no state named %r" % args[0]
     elif cmd == 'value':
@@ -333,8 +333,8 @@ while True:
             for name, ty in cur_state.devices['master'].values.items():
                 print "%s: %s" % (name, ty)
         elif len(args) == 2:
-	    try:
-	        set_value(args[0], args[1])
+        try:
+            set_value(args[0], args[1])
             except ValueError as e:
                 print e
                 stdout_lock.release()
@@ -345,31 +345,31 @@ while True:
         if len(args) == 0:
             print '\n'.join(cur_state.devices['master'].events)
         elif len(args) == 1:
-	    try:
-	        set_event(args[0])
+        try:
+            set_event(args[0])
             except ValueError:
                 print "No such value % r" % args[0]
         else:
             print "Usage: event [name]"
     elif cmd == 'test':
         if not TESTS:
-	    print 'No tests have been defined for this console.'
-	else:
+        print 'No tests have been defined for this console.'
+    else:
             test = None
-	    # Find the requested test by name. Could potentially put these in
-	    # dict instead to make lookup easier, but this is simple enough.
-	    if args:
-	        for t in TESTS:
-	            if t.name == args[0]:
-	                test = t
-		        break
+        # Find the requested test by name. Could potentially put these in
+        # dict instead to make lookup easier, but this is simple enough.
+        if args:
+            for t in TESTS:
+                if t.name == args[0]:
+                    test = t
+                break
             if test:
                 test.run_test(args[1:])
-	    else:
-	        if args:
-		    print 'No test named "%s".' % args[0],
-	        print 'Options are:'
-	        print '\n'.join(['  ' + t.name for t in TESTS])
+        else:
+            if args:
+            print 'No test named "%s".' % args[0],
+            print 'Options are:'
+            print '\n'.join(['  ' + t.name for t in TESTS])
     elif cmd in ('q', 'quit'):
         stdout_lock.release()
         break

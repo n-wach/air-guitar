@@ -18,7 +18,7 @@ namespace events {
 }
 
 namespace PISTON {
-extern Value<int32_t> encodedChord;
+extern Value<uint32_t> encodedChord;
 
 __attribute__((weak)) void setup();
 __attribute__((weak)) void enter();
@@ -26,7 +26,12 @@ __attribute__((weak)) void loop();
 void event(uint8_t);
 __attribute__((weak)) void exit();
 
+namespace tablet {
+extern RemoteValue<0, uint16_t> testVal;
+namespace events {
 
+}
+}
 
 namespace events {
 void firePiston();

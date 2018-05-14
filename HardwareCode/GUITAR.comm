@@ -4,6 +4,11 @@ class IDLE:
 class PISTON:
     def master():
         def values():
-            encodedChord = int32_t
+            encodedChord = uint32_t
         def events():
             firePiston
+    def tablet():
+        def values():
+            testVal = uint16_t
+        def events():
+            pass

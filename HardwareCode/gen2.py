@@ -617,11 +617,11 @@ except IOError:
 class AllTests(AutomatedTest):
     def test_function(self, args):
         for test in TESTS:
-	    # Don't run ourself or we will recurse forever.
-	    if test is self:
-	        continue
-	    if not test.run_test(args):
-	        return False
+        # Don't run ourself or we will recurse forever.
+        if test is self:
+            continue
+        if not test.run_test(args):
+            return False
 
 if TESTS:
     TESTS.append(AllTests('all'))
@@ -780,7 +780,7 @@ while True:
             print '\n'.join(state.name for state in STATES)
         else:
             try:
-	        set_state(args[0])
+            set_state(args[0])
             except StopIteration:
                 print "no state named %r" % args[0]
     elif cmd == 'value':
@@ -788,8 +788,8 @@ while True:
             for name, ty in cur_state.devices['master'].values.items():
                 print "%s: %s" % (name, ty)
         elif len(args) == 2:
-	    try:
-	        set_value(args[0], args[1])
+        try:
+            set_value(args[0], args[1])
             except ValueError as e:
                 print e
                 stdout_lock.release()
@@ -800,31 +800,31 @@ while True:
         if len(args) == 0:
             print '\n'.join(cur_state.devices['master'].events)
         elif len(args) == 1:
-	    try:
-	        set_event(args[0])
+        try:
+            set_event(args[0])
             except ValueError:
                 print "No such value % r" % args[0]
         else:
             print "Usage: event [name]"
     elif cmd == 'test':
         if not TESTS:
-	    print 'No tests have been defined for this console.'
-	else:
+        print 'No tests have been defined for this console.'
+    else:
             test = None
-	    # Find the requested test by name. Could potentially put these in
-	    # dict instead to make lookup easier, but this is simple enough.
-	    if args:
-	        for t in TESTS:
-	            if t.name == args[0]:
-	                test = t
-		        break
+        # Find the requested test by name. Could potentially put these in
+        # dict instead to make lookup easier, but this is simple enough.
+        if args:
+            for t in TESTS:
+                if t.name == args[0]:
+                    test = t
+                break
             if test:
                 test.run_test(args[1:])
-	    else:
-	        if args:
-		    print 'No test named "%s".' % args[0],
-	        print 'Options are:'
-	        print '\n'.join(['  ' + t.name for t in TESTS])
+        else:
+            if args:
+            print 'No test named "%s".' % args[0],
+            print 'Options are:'
+            print '\n'.join(['  ' + t.name for t in TESTS])
     elif cmd in ('q', 'quit'):
         stdout_lock.release()
         break
@@ -915,11 +915,11 @@ class Manager():
                 print("Non-existent or invalid hardware.json file")
                 sys.exit(1)
 
-	    connected = False
+            connected = False
             for port in serial.tools.list_ports.comports():
                 if port.serial_number == master_serial:
                     self.port = serial.Serial(port.device, 9600)
-		    connected = True
+                    connected = True
                     break
             if not connected:
                 print("Master AMIB not connected")
@@ -1005,12 +1005,11 @@ class Manager():
     def set_value(self,value_name, value):
         for id, (name, ty) in enumerate(self.cur_state.devices['master'].values.items()):
             if name == value_name:
+                value = Manager.parse_val(ty, value)
+                self.port.write('\x02' + chr(self.cur_state.id) + chr(id) + value)
                 break
             else:
                 raise ValueError('No such value % r' % value_name)
-
-        value = Manager.parse_val(ty, value)
-        self.port.write('\x02' + chr(self.cur_state.id) + chr(id) + value)
 
     def set_event(self,name):
         id = self.cur_state.devices['master'].events.index(name)
@@ -1026,11 +1025,11 @@ if __name__ == '__main__':
 
     HELP_TEXT = (
         "state [name]: list or change states\n"
-	"value [name] [value]: list values or change value\n"
-	"event [name]: list events or send event\n"
-	"test [name] [args]: run automated test\n"
+    "value [name] [value]: list values or change value\n"
+    "event [name]: list events or send event\n"
+    "test [name] [args]: run automated test\n"
         "quit: quit"
-	)
+    )
     
     while True:
         s = raw_input(man.cur_state.name + "> ")
@@ -1209,4 +1208,4 @@ if __name__ == '__main__':
     open(os.path.join(dirname, "debug.py"), 'wb').write(debug)
     open(os.path.join(dirname, "Manager.py"), 'wb').write(pi)
 
-	
+    

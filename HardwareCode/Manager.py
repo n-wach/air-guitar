@@ -78,17 +78,17 @@ class Manager():
                 print("Non-existent or invalid hardware.json file")
                 sys.exit(1)
 
-	    connected = False
+            connected = False
             for port in serial.tools.list_ports.comports():
                 if port.serial_number == master_serial:
                     self.port = serial.Serial(port.device, 9600)
-		    connected = True
+                    connected = True
                     break
             if not connected:
                 print("Master AMIB not connected")
                 sys.exit(2)
-            self.build_id = 3510376423
-            self.hardware_states = [State(name='IDLE', id=0, devices={'master': DeviceState(values={}, events=[]), 'tablet': DeviceState(values={}, events=[])}), State(name='PISTON', id=1, devices={'master': DeviceState(values={'encodedChord': WireValue(type='int32_t', changed=False, value=None)}, events=['firePiston']), 'tablet': DeviceState(values={}, events=[])})]
+            self.build_id = 1782931957
+            self.hardware_states = [State(name='IDLE', id=0, devices={'master': DeviceState(values={}, events=[]), 'tablet': DeviceState(values={}, events=[])}), State(name='PISTON', id=1, devices={'master': DeviceState(values={'encodedChord': WireValue(type='uint32_t', changed=False, value=None)}, events=['firePiston']), 'tablet': DeviceState(values={'testVal': WireValue(type='uint16_t', changed=False, value=None)}, events=[])})]
 
         time.sleep(1)
         self.state = COMM_INITIAL
@@ -168,12 +168,11 @@ class Manager():
     def set_value(self,value_name, value):
         for id, (name, ty) in enumerate(self.cur_state.devices['master'].values.items()):
             if name == value_name:
+                value = Manager.parse_val(ty, value)
+                self.port.write('\x02' + chr(self.cur_state.id) + chr(id) + value)
                 break
             else:
                 raise ValueError('No such value % r' % value_name)
-
-        value = Manager.parse_val(ty, value)
-        self.port.write('\x02' + chr(self.cur_state.id) + chr(id) + value)
 
     def set_event(self,name):
         id = self.cur_state.devices['master'].events.index(name)
@@ -189,11 +188,11 @@ if __name__ == '__main__':
 
     HELP_TEXT = (
         "state [name]: list or change states\n"
-	"value [name] [value]: list values or change value\n"
-	"event [name]: list events or send event\n"
-	"test [name] [args]: run automated test\n"
+    "value [name] [value]: list values or change value\n"
+    "event [name]: list events or send event\n"
+    "test [name] [args]: run automated test\n"
         "quit: quit"
-	)
+    )
     
     while True:
         s = raw_input(man.cur_state.name + "> ")
