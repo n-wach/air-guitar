@@ -15,6 +15,7 @@ from kivy.clock import Clock
 from datetime import datetime
 from functools import partial #passing in parameters to clock callback,
 import random, time, threading, os
+from threading import Thread
 import Stepper
 #import Manager
 
@@ -70,10 +71,10 @@ class AnimateScene(Screen):
 
 
 
-    carriagePos1 = 270 #mm from home, center at tab 2
-    carriagePos2 = 210 #mm from home, center at tab 4
-    carriagePos3 = 180 #mm from home, center at tab 5
-    carriagePos4 = 150 #mm from home, center at tab 6
+    carriagePos1 = 230 #mm from home, center at tab 2
+    carriagePos2 = 194 #mm from home, center at tab 4
+    carriagePos3 = 137 #mm from home, center at tab 5
+    carriagePos4 = 110 #mm from home, center at tab 6
 
     fileName = ""
 
@@ -112,25 +113,29 @@ class AnimateScene(Screen):
 #POSITION 3: TABS 4, 5, 6
 #POSITION 4: TABS 5, 6, 7
 
-    def carriageToPos1(self):
-        self.carriagePos = 1
-        carriage.goTo(AnimateScene.carriagePos1)
-        print("carriage to pos 1 = center at tab 2")
+    def carriageThread(self, pos):
+        Thread(target = carriageToPos(pos)).start
 
-    def carriageToPos2(self):
-        self.carriagePos = 2
-        carriage.goTo(AnimateScene.carriagePos2)
-        print("carriage to pos 2 = center at tab 4")
+    def carriageToPos(self, pos):
+        if(pos == 1):
+            self.carriagePos = 1
+            carriage.goTo(AnimateScene.carriagePos1)
+            print("carriage to pos 1 = center at tab 2")
 
-    def carriageToPos3(self):
-        self.carriagePos = 3
-        carriage.goTo(AnimateScene.carriagePos3)
-        print("carriage to pos 3 = center at tab 5")
+        if(pos == 2):
+            self.carriagePos = 2
+            carriage.goTo(AnimateScene.carriagePos2)
+            print("carriage to pos 2 = center at tab 4")
 
-    def carriageToPos4(self):
-        self.carriagePos = 4
-        carriage.goTo(AnimateScene.carriagePos4)
-        print("carriage to pos 4 = center at tab 6")
+        if(pos == 3):
+            self.carriagePos = 3
+            carriage.goTo(AnimateScene.carriagePos3)
+            print("carriage to pos 3 = center at tab 5")
+
+        if(pos == 4):
+            self.carriagePos = 4
+            carriage.goTo(AnimateScene.carriagePos4)
+            print("carriage to pos 4 = center at tab 6")
 
 
 
@@ -182,14 +187,15 @@ class AnimateScene(Screen):
             tuple = self.beats[self.tupleNum]
             if(tuple[2] != self.carriagePos):
                 self.manager.set_event('retractAll')
-                if(tuple[2] == 1):
-                    self.carriageToPos1()
-                elif(tuple[2] == 2):
-                    self.carriageToPos2()
-                elif(tuple[2] == 3):
-                    self.carriageToPos3()
-                elif(tuple[2] == 4):
-                    self.carriageToPos4()
+                Clock.schedule_once(carriageThread(tuple[2]), 0)
+                # if(tuple[2] == 1):
+                #     self.carriageToPos1()
+                # elif(tuple[2] == 2):
+                #     self.carriageToPos2()
+                # elif(tuple[2] == 3):
+                #     self.carriageToPos3()
+                # elif(tuple[2] == 4):
+                #     self.carriageToPos4()
 
             if(tuple[3] == "F"):
                 self.manager.set_event('retractAll')
