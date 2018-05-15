@@ -85,14 +85,13 @@ class AnimateScene(Screen):
     pathSize = 0
     tupleNum = 0
 
-    tabMotorpos = 0
+    tabMotorPos = 0
 
     tabPos1 = 1
     tabPos2 = 2
 
 
     fileName = ""
-
 
     def __init__(self, name, beats, bpm, pathToSong, fileName, **kwargs):
         ###home the stepper
@@ -103,8 +102,10 @@ class AnimateScene(Screen):
         self.bpm = bpm
         #self.manager = Manager.Manager()
         #self.manager.start()
-        #self.manager.set_event('event defined in arduino')
-        #self.manager.set_state('state defined in arduino')
+
+        #((((self.manager.set_event('event defined in arduino')))))) this is how you write events
+
+        #self.manager.set_state('PISTON')
         self.pathToSong = pathToSong
         self.fileName = pathToSong
         self.audioFile = SoundLoader.load(pathToSong)
@@ -117,14 +118,35 @@ class AnimateScene(Screen):
     def playJingleBells(self):
         self.animate()
 
+
+
+
+###########################TAB MOTOR POSITIONS##########################
+#IN TERMS OF TABS, EACH RESPECTIVE POSITION COVERS:
+#POSITION 1: TABS 1, 2, 3
+#POSITION 2: TABS 3, 4, 5
+#POSITION 3: TABS 4, 5, 6
+#POSITION 4: TABS 5, 6, 7
+
     def tabMotorToPos1(self):
         self.tabMotorPos = 1
-        pass#tabMotor.goTo(self.tabPos1)
-
+        print("tab to pos 1")
+        #tabMotor.goTo(self.tabPos1)
 
     def tabMotorToPos2(self):
         self.tabMotorPos = 2
-        pass#tabMotor.goTo(self.tabPos2)
+        print("tab to pos 2")
+        #tabMotor.goTo(self.tabPos2)
+
+    def tabMotorToPos3(self):
+        self.tabMotorPos = 3
+        print("tab to pos 3")
+        #tabMotor.goTo(self.tabPos3)
+
+    def tabMotorToPos4(self):
+        self.tabMotorPos = 4
+        print("tab to pos 4")
+        #tabMotor.goTo(self.tabPos4)
 
 
 
@@ -138,9 +160,6 @@ class AnimateScene(Screen):
     def start(self):
         if(self.index >= len(self.beats) or self.animationState == False):
             self.index = 0
-            if(self.name == "teenSpirit"):
-                self.tabMotorToPos2()
-                print("tab to pos 2")
             self.runNextFrame()
 
     # def loadFile(self, filename):
@@ -157,11 +176,20 @@ class AnimateScene(Screen):
 
     def runNextFrame(self, *args):
         self.animationState = True
+
         if(self.index == 0):
-            t = threading.Timer(self.pathSize * 0.0000009, self.playSound)
-            t.start()
+            if(self.name == "teenSpirit"):
+                t = threading.Timer(self.pathSize * 0.00000015, self.playSound)
+                t.start()
+            if(self.name == "useSomebody"):
+                t = threading.Timer(self.pathSize * 0.00000020, self.playSound)
+                t.start()
+        # if(self.index == 1):
+        #     self.playSound()
+
         if(self.index >= len(self.beats)):
             self.animationState = False
+
         self.r = random.uniform(0.0, 1.0)
         self.g = random.uniform(0.0, 1.0)
         self.b = random.uniform(0.0, 1.0)
@@ -171,10 +199,37 @@ class AnimateScene(Screen):
             if(tuple[2] != self.tabMotorPos):
                 if(tuple[2] == 1):
                     self.tabMotorToPos1()
-                    print('tab to pos 1')
                 elif(tuple[2] == 2):
                     self.tabMotorToPos2()
-                    print('tab to pos 2')
+                elif(tuple[2] == 3):
+                    self.tabMotorToPos3()
+                elif(tuple[2] == 4):
+                    self.tabMotorToPos4()
+
+            if(tuple[3] == "F"):
+                #self.manager.set_event('playFChord')
+                print("play F chord event")
+            elif(tuple[3] == "Bb"):
+                #self.manager.set_event('playBbChord')
+                print("play Bb chord event")
+            elif(tuple[3] == "D5"):
+                #self.manager.set_event('playD5Chord')
+                print("play D5 chord event")
+            elif(tuple[3] == "Ab"):
+                #self.manager.set_event('playAbChord')
+                print("play Ab chord event")
+            elif(tuple[3] == "Db"):
+                #self.manager.set_event('playDbChord')
+                print("play Db chord event")
+            elif(tuple[3] == "C"):
+                #self.manager.set_event('playCChord')
+                print("play C chord event")
+            elif(tuple[3] == "e"):
+                #self.manager.set_event('playeChord')
+                print("play e chord event")
+            elif(tuple[3] == "a"):
+                #self.manager.set_event('playaChord')
+                print("play a chord event")
 
             for i in range(0, len(tuple[1])):
                 if(tuple[1][i] >= 0):
@@ -215,11 +270,28 @@ class AnimateScene(Screen):
             self.tupleNum += 1
 
 
+
     def stopSong(self):
         if(self.animationState == True or self.audioFile.state == 'play'):
             self.animation.cancel(self.beat_1)
             self.animationState = False
             self.audioFile.stop()
+
+            self.E1g = 0
+            self.A2g = 0
+            self.D3g = 0
+            self.G4g = 0
+            self.B5g = 0
+            self.E6g = 0
+
+            self.E1text = ""
+            self.A2text = ""
+            self.D3text = ""
+            self.G4text = ""
+            self.B5text = ""
+            self.E6text = ""
+
+            self.tupleNum = 0
 
 
 
@@ -575,111 +647,233 @@ class GuitarUI(App):
         return sm
 
 '''add the scenes defined above to the UI and then run the UI'''
-#chords for hardware
+####################### CHORDS FOR HARDWARE USING THE CURRENT PISTON NUMBERING SYSTEM######################
 #[# of pistons to pass in earlier rows + nth piston in that row (based on the string, 1-6 from low to high E)]
-F = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0] #stepper position 1
-Bb = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0]#stepper position 1
-DA5 = [0, 0 + 0, 0 + 0, 0, 0, 0] #perfect 5th, stepper position 1
-Ab = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
-Db = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
+#F = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0] #stepper position 1
+F = [1, 0, 0, 0, 0, 0,   #stepper position 1
+    0, 0, 0, 0, 0, 0,
+    0, 1, 1, 0, 0, 0]
 
-#simple chords for softwre -- what should light up
+#Bb = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0] #stepper position 1
+Bb = [0, 2, 0, 0, 0, 0,   #stepper position 1
+    0, 0, 0, 0, 0, 0,
+    0, 0, 1, 1, 0, 0]
+
+
+#D5 = [0, 0 + 0, 0 + 0, 0, 0, 0] #perfect 5th, stepper position 1
+D5 = [0, 0, 0, 0, 0, 0,   #perfect 5th, stepper position 1
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0]
+
+#Ab = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0] #stepper position 3
+Ab = [1, 0, 0, 0, 0, 0,  #stepper position 3
+    0, 0, 0, 0, 0, 0,
+    0, 1, 1, 0, 0, 0]
+
+#Db = [0, 0 + 2, 12 + 3, 12 + 4, 0 , 0] #stepper position 3
+Db = [0, 1, 0, 0, 0, 0, #stepper position 3
+    0, 0, 0, 0, 0, 0,
+    0, 0, 1, 1, 0, 0]
+
+#C = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0] #stepper position 2
+C = [0, 1, 0, 0, 0, 0, #stepper position 2
+    0, 0, 0, 0, 0, 0,
+    0, 0, 1, 1, 0, 0]
+
+#e = [0, 6 + 2, 6 + 3, 0, 0, 0] #stepper position 1
+e = [0, 0, 0, 0, 0, 0,
+    0, 1, 1, 0, 0, 0,
+    0, 0, 0, 0, 0, 0]
+
+#a = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0] #stepper position 4
+a = [1, 0, 0, 0, 0, 0,  #stepper position 3
+    0, 0, 0, 0, 0, 0,
+    0, 1, 1, 0, 0, 0]
+
+#SOFTWARE CHORDS-- what should light up
 placeHolder = [-1, -1, -1, -1, -1, -1]
 uF = [1, 3, 3, -1, -1, -1] #stepper position 1
 uBb = [-1, 1, 3, 3, -1, -1]#stepper position 1
 uD5 = [-1, 0, 0, -1, -1, -1] #perfect 5th, stepper position 1
 uAb = [4, 6, 6, -1, -1, -1]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
 uDb = [-1, 4, 6, 6, -1, -1]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
-uC = [-1, 3, 2, -1, 1, -1]
-ue = [-1, 2, 2, -1, -1, -1]
-ua = [-1, -1, 2, 2, 1, -1]
-ue7 = [-1, 2, -1, -1, -1, -1]
-uC7 = [-1, 3, 2, -1, -1, -1]
-uA7 = [-1, -1, 2, -1, 2, -1]
+uC = [-1, 3, 5, 5, -1, -1] # stepper position 2
+ue = [-1, 2, 2, -1, -1, -1] # stepper position 1
+ua = [5, 7, 7, -1, -1, -1] # stepper position 4
+
 uCsing = [-1, -1, -1, 5, -1, -1]
 uFsing = [-1, -1, -1, -1, 6, -1]
 
 
 #(beatLength, tonality chord array, tab stepper position)
 
-teenSpiritBeats = [(1/60, placeHolder, 2),  #4:06
-        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+teenSpiritBeats = [(1/60, placeHolder, 1, ""),  #4:06
+        # (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+        # (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+        # (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+        # (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+        # (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+        # (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+        # (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+        # (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
 
-        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-        (1/45, uAb, 2), (1/15, uAb, 2), (1/30, uAb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uD5, 1),
+        (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uD5, 1, "D5"),
+        (1/60, uAb, 3, "Ab"), (1/30, uAb, 3, "Ab"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3,  "Db"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3, "Db"), (1/30, uD5, 1, "D5"),
 
-        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-        (1/45, uAb, 2), (1/15, uAb, 2), (1/30, uAb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uD5, 1),
+        (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uD5, 1, "D5"),
+        (1/60, uAb, 3, "Ab"), (1/30, uAb, 3, "Ab"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3,  "Db"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3, "Db"), (1/30, uD5, 1, "D5"),
 
-        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-        (1/45, uAb, 2), (1/15, uAb, 2), (1/30, uAb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uD5, 1),
+        (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uD5, 1, "D5"),
+        (1/60, uAb, 3, "Ab"), (1/30, uAb, 3, "Ab"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3,  "Db"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3, "Db"), (1/30, uD5, 1, "D5"),
 
-        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-        (1/45, uAb, 2), (1/15, uAb, 2), (1/30, uAb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uD5, 1),
+        (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uD5, 1, "D5"),
+        (1/60, uAb, 3, "Ab"), (1/30, uAb, 3, "Ab"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3,  "Db"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3, "Db"), (1/30, uD5, 1, "D5"),
 
-        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-        (1/45, uAb, 2), (1/15, uAb, 2), (1/30, uAb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uD5, 1),
+        (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uD5, 1, "D5"),
+        (1/60, uAb, 3, "Ab"), (1/30, uAb, 3, "Ab"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3,  "Db"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3, "Db"), (1/30, uD5, 1, "D5"),
 
-        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-        (1/45, uAb, 2), (1/15, uAb, 2), (1/30, uAb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uD5, 1),
+        (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uD5, 1, "D5"),
+        (1/60, uAb, 3, "Ab"), (1/30, uAb, 3, "Ab"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3,  "Db"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3, "Db"), (1/30, uD5, 1, "D5"),
 
-        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-        (1/45, uAb, 2), (1/15, uAb, 2), (1/30, uAb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uD5, 1),
+        (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uD5, 1, "D5"),
+        (1/60, uAb, 3, "Ab"), (1/30, uAb, 3, "Ab"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3,  "Db"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3, "Db"), (1/30, uD5, 1, "D5"),
 
-        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-        (1/45, uAb, 2), (1/15, uAb, 2), (1/30, uAb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uD5, 1),
+        (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uD5, 1, "D5"),
+        (1/60, uAb, 3, "Ab"), (1/30, uAb, 3, "Ab"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3,  "Db"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3, "Db"), (1/30, uD5, 1, "D5"),
 
-        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-        (1/45, uAb, 2), (1/15, uAb, 2), (1/30, uAb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uD5, 1),
+        (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uD5, 1, "D5"),
+        (1/60, uAb, 3, "Ab"), (1/30, uAb, 3, "Ab"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3,  "Db"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3, "Db"), (1/30, uD5, 1, "D5"),
 
-        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-        (1/45, uAb, 2), (1/15, uAb, 2), (1/30, uAb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uDb, 2), (1/15, uDb, 2), (1/15, uDb, 2), (1/30, uD5, 1),
+        (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uBb, 1, "Bb"), (1/30, uD5, 1, "D5"),
+        (1/60, uAb, 3, "Ab"), (1/30, uAb, 3, "Ab"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3,  "Db"), (1/30, uDb, 3, "Db"), (1/30, uDb, 3, "Db"), (1/30, uD5, 1, "D5"),
 
+        (1/240, uF, 1, "F")]
+
+# teenSpiritBeats = [(1/60, placeHolder, 2),  #4:06
+#         (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#         (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#         (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#         (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#         (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#         (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#         (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#         (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#
+#         (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#         (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#         (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#         (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#         (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#         (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#         (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#         (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#         (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#         (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#         (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#         (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#         (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#         (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#         (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#         (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#         # (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#         # (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#         #
+#         # (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#         # (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#         (1/240, uF, 1)]
+
+
+
+
+#(1/90, uF, 1), (1/60, uF, 1), (1/30, uF, 1), (1/30, uF, 1), (1/30, uF, 1)
+#0:31 to 1:29
+useSomebodyChorusBeats = [(1/300, placeHolder, 1, ""),
+    (1/90, uC, 2, "C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),   #CEFF
+    (1/90, ue, 1, "e"), (1/60, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+
+    (1/90, uC, 2, "C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),   #CEFF
+    (1/90, ue, 1, "e"), (1/60, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+
+    (1/90, ua, 4, "a"), (1/60, ua, 4, "a"), (1/30, ua, 4, "a"), (1/30, ua, 4, "a"), (1/30, ua, 4, "a"),  #aCFF
+    (1/90, uC, 2, "C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+
+    (1/90, ua, 4, "a"), (1/60, ua, 4, "a"), (1/30, ua, 4, "a"), (1/30, ua, 4, "a"), (1/30, ua, 4, "a"),  #aCFF
+    (1/90, uC, 2, "C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+
+    (1/90, uC, 2, "C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),   #CEFF
+    (1/90, ue, 1, "e"), (1/60, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+
+    (1/90, uC, 2, "C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),   #CEFF
+    (1/90, ue, 1, "e"), (1/60, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+
+    (1/90, ua, 4, "a"), (1/60, ua, 4, "a"), (1/30, ua, 4, "a"), (1/30, ua, 4, "a"), (1/30, ua, 4, "a"),  #aCFF
+    (1/90, uC, 2, "C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+
+    (1/90, ua, 4, "a"), (1/60, ua, 4, "a"), (1/30, ua, 4, "a"), (1/30, ua, 4, "a"), (1/30, ua, 4, "a"),  #aCFF
+    (1/90, uC, 2, "C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
+    (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F")]
+
+
+useSomebodySoloBeats = [(1/60, placeHolder, 1),  #3:08
+        (1/30, uC, 2, ), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+
+        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+
+        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+
+        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+
+        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
         (1/240, uF, 1)]
 
-useSomebodyBeats = [(1/60, placeHolder, 1),  #3:08
-        (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1),
-        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-
-        (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1),
-        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-
-        (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1),
-        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-
-        (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1),
-        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-
-        (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1), (1/30, uC, 1),
-        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-        (1/240, uF, 1)]
-
-incubusDriveBeats = [(1/60, placeHolder, 1),
-        (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
-        (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
-        (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
-        (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
-        (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
-        (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
-        (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
-        (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
-        (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uC7, 1),
-        (1/240, uA7, 1)]
+# incubusDriveBeats = [(1/60, placeHolder, 1),
+#         (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
+#         (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
+#         (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
+#         (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
+#         (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
+#         (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
+#         (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
+#         (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
+#         (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uC7, 1),
+#         (1/240, uA7, 1)]
 
 
 
@@ -688,16 +882,17 @@ jingleBellsPathToSong = 'jingle_bells.mid'
 twinkleStarPathToSong = 'twinkle_twinkle.mid'
 merryChristmasPathToSong = 'merry_christmas.mp3'
 greenslevesPathToSong = 'greensleves.mid'
-teenSpiritPathToSong = 'teen_spirit.wav'
-useSomebodyPathToSong = 'use_somebody.wav'
+teenSpiritPathToSong = 'teen_spirit_chorus.mp3'
+useSomebodyPathToSong = 'use_somebody_chorus.mp3'
+incubusDrivePathToSong = 'incubus_drive.mp3'
 
 sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
 #sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 132, pathToSong = jingleBellsPathToSong, fileName = 'jingle_bells'))
 #sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
 #sm.add_widget(AnimateScene(name='greensleeves', beats = greenslevesBeats, bpm = 131.25, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))
-sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
-sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyBeats, bpm = 112, pathToSong = useSomebodyPathToSong, fileName = 'use_somebody'))
-sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 131.25, pathToSong = teenSpiritPathToSong, fileName = 'greensleves'))
+#sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
+sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyChorusBeats, bpm = 158, pathToSong = useSomebodyPathToSong, fileName = 'use_somebody'))
+sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 148, pathToSong = teenSpiritPathToSong, fileName = 'greensleves'))
 #teen spirit bpm 131.25
 
 
