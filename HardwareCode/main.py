@@ -13,16 +13,16 @@ from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.uix.button import Button
 from kivy.uix.floatlayout import FloatLayout
 from kivy.graphics import *
-from dpea.utilities import MixPanel
+#~ from dpea.utilities import MixPanel
 from threading import Thread
 
 import Stepper
 import Manager
 
-PROJECT_TOKEN = "x"
-bootEvent = MixPanel("My Project", PROJECT_TOKEN)
-bootEvent.setEventName("Project Initialized")
-bootEvent.sendEvent()
+#~ PROJECT_TOKEN = "x"
+#~ bootEvent = MixPanel("My Project", PROJECT_TOKEN)
+#~ bootEvent.setEventName("Project Initialized")
+#~ bootEvent.sendEvent()
 
 carriage = Stepper.Stepper()
 carriagePosition = 0
@@ -36,17 +36,17 @@ man.set_state('PISTON')
 # //                     LOAD KIVY FILE                         //
 # ////////////////////////////////////////////////////////////////
 
-def moveCarriage()
-	global carriagePosition
-	
-	carriage.goToPosition(carriagePosition)
+def moveCarriage():
+    global carriagePosition
+    
+    carriage.goToPosition(carriagePosition)
 
-	
+    
 def move_carriage_thread(*largs):
-	Thread(target = moveCarriage).start()
-	
+    Thread(target = moveCarriage).start()
+    
 def home():
-	carriage.home(0)
+    carriage.home(0)
 
 sm = ScreenManager()
 
@@ -55,7 +55,7 @@ class MyApp(App):
         return sm
 
 Builder.load_file('main.kv')
-Builder.load_file('DPEAButton.kv')
+#~ Builder.load_file('DPEAButton.kv')
 Window.clearcolor = (0.1, 0.1, 0.1, 1) # (DARKGREY)
 
 # ////////////////////////////////////////////////////////////////
@@ -92,11 +92,11 @@ class MainScreen(Screen):
     def exitProgram(self):
         quitAll()
     
-	def playAChord(self):
-		global carriagePosition
-		carriagePosition = 110
-		man.set_event('playAChord')
-		
+    def playAChord(self):
+        global carriagePosition
+        carriagePosition = 110
+        man.set_event('playAChord')
+        
 
 sm.add_widget(MainScreen(name = 'main'))
 
@@ -104,13 +104,13 @@ sm.add_widget(MainScreen(name = 'main'))
 # //                          MIXPANEL                          //
 # ////////////////////////////////////////////////////////////////
 
-def sendShapeEvent(eventName, prop):
-    global PROJECT_TOKEN
+#~ def sendShapeEvent(eventName, prop):
+    #~ global PROJECT_TOKEN
 
-    event = MixPanel("My Project", PROJECT_TOKEN)
-    event.setEventName(eventName)
-    event.addProperty("Property", prop)
-    event.sendEvent()
+    #~ event = MixPanel("My Project", PROJECT_TOKEN)
+    #~ event.setEventName(eventName)
+    #~ event.addProperty("Property", prop)
+    #~ event.sendEvent()
 
 # ////////////////////////////////////////////////////////////////
 # //                          RUN APP                           //

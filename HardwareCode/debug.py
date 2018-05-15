@@ -162,11 +162,11 @@ except IOError:
 class AllTests(AutomatedTest):
     def test_function(self, args):
         for test in TESTS:
-        # Don't run ourself or we will recurse forever.
-            if test is self:
-                continue
-            if not test.run_test(args):
-                return False
+	    # Don't run ourself or we will recurse forever.
+	    if test is self:
+	        continue
+	    if not test.run_test(args):
+	        return False
 
 if TESTS:
     TESTS.append(AllTests('all'))
@@ -325,7 +325,7 @@ while True:
             print '\n'.join(state.name for state in STATES)
         else:
             try:
-                set_state(args[0])
+	        set_state(args[0])
             except StopIteration:
                 print "no state named %r" % args[0]
     elif cmd == 'value':
@@ -333,8 +333,8 @@ while True:
             for name, ty in cur_state.devices['master'].values.items():
                 print "%s: %s" % (name, ty)
         elif len(args) == 2:
-        try:
-            set_value(args[0], args[1])
+	    try:
+	        set_value(args[0], args[1])
             except ValueError as e:
                 print e
                 stdout_lock.release()
@@ -345,31 +345,31 @@ while True:
         if len(args) == 0:
             print '\n'.join(cur_state.devices['master'].events)
         elif len(args) == 1:
-        try:
-            set_event(args[0])
+	    try:
+	        set_event(args[0])
             except ValueError:
                 print "No such value % r" % args[0]
         else:
             print "Usage: event [name]"
     elif cmd == 'test':
         if not TESTS:
-        print 'No tests have been defined for this console.'
-    else:
+	    print 'No tests have been defined for this console.'
+	else:
             test = None
-        # Find the requested test by name. Could potentially put these in
-        # dict instead to make lookup easier, but this is simple enough.
-        if args:
-            for t in TESTS:
-                if t.name == args[0]:
-                    test = t
-                break
+	    # Find the requested test by name. Could potentially put these in
+	    # dict instead to make lookup easier, but this is simple enough.
+	    if args:
+	        for t in TESTS:
+	            if t.name == args[0]:
+	                test = t
+		        break
             if test:
                 test.run_test(args[1:])
-        else:
-            if args:
-            print 'No test named "%s".' % args[0],
-            print 'Options are:'
-            print '\n'.join(['  ' + t.name for t in TESTS])
+	    else:
+	        if args:
+		    print 'No test named "%s".' % args[0],
+	        print 'Options are:'
+	        print '\n'.join(['  ' + t.name for t in TESTS])
     elif cmd in ('q', 'quit'):
         stdout_lock.release()
         break
