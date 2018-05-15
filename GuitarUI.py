@@ -14,32 +14,15 @@ from kivy.animation import Animation
 from kivy.clock import Clock
 from datetime import datetime
 from functools import partial #passing in parameters to clock callback,
-import random, time, threading, os#, Slush
+import random, time, threading, os
+import Stepper
 #import Manager
 
 
 sm = ScreenManager()
 Window.clearcolor = (.95, .95, .95, 1) #background white
 
-
-
-#b = Slush.sBoard()
-#tabMotor = Slush.Motor(0)
-
-# tabMotor.resetDev()
-#
-# tabMotor.setCurrent(20, 20, 20, 20)
-#
-# tabMotor.setAccel(2000)
-# tabMotor.setDecel(2000)
-# tabMotor.setMaxSpeed(1500)
-
-
-##############Home the stepper:#####################3
-
-
-
-
+carriage = Stepper.Stepper()
 
 #ignore this for now it doesn't work. This is supposed to play a song
 class SongSelectionScene(Screen):
@@ -85,17 +68,17 @@ class AnimateScene(Screen):
     pathSize = 0
     tupleNum = 0
 
-    tabMotorPos = 0
 
-    tabPos1 = 1
-    tabPos2 = 2
-
+    carriagePos1 = 270 #mm from home, center at tab 2
+    carriagePos2 = 210 #mm from home, center at tab 4
+    carriagePos3 = 180 #mm from home, center at tab 5
+    carriagePos4 = 150 #mm from home, center at tab 6
 
     fileName = ""
 
     def __init__(self, name, beats, bpm, pathToSong, fileName, **kwargs):
         ###home the stepper
-        #tabMotor.goHome()
+        carriage.home(0)   #direction 0
 
         self.name = name
         self.beats = beats
@@ -128,25 +111,21 @@ class AnimateScene(Screen):
 #POSITION 3: TABS 4, 5, 6
 #POSITION 4: TABS 5, 6, 7
 
-    def tabMotorToPos1(self):
-        self.tabMotorPos = 1
-        print("tab to pos 1")
-        #tabMotor.goTo(self.tabPos1)
+    def carriageToPos1(self):
+        carriage.goTo(AnimateScene.carriagePos1)
+        print("carriage to pos 1 = center at tab 2")
 
-    def tabMotorToPos2(self):
-        self.tabMotorPos = 2
-        print("tab to pos 2")
-        #tabMotor.goTo(self.tabPos2)
+    def carriageToPos2(self):
+        carriage.goTo(AnimateScene.carriagePos2)
+        print("carriage to pos 2 = center at tab 4")
 
-    def tabMotorToPos3(self):
-        self.tabMotorPos = 3
-        print("tab to pos 3")
-        #tabMotor.goTo(self.tabPos3)
+    def carriageToPos3(self):
+        carriage.goTo(AnimateScene.carriagePos3)
+        print("carriage to pos 3 = center at tab 5")
 
-    def tabMotorToPos4(self):
-        self.tabMotorPos = 4
-        print("tab to pos 4")
-        #tabMotor.goTo(self.tabPos4)
+    def carriageToPos4(self):
+        carriage.goTo(AnimateScene.carriagePos4)
+        print("carriage to pos 4 = center at tab 6")
 
 
 
