@@ -117,6 +117,8 @@ class AnimateScene(Screen):
         Thread(target = hardware(pos, chord)).start
 
     def hardware(self, pos, chord):
+        self.manager.set_event('retractAll')
+        
         if(pos == 1):
             self.carriagePos = 1
             carriage.goTo(AnimateScene.carriagePos1)
@@ -226,7 +228,6 @@ class AnimateScene(Screen):
 
         if(self.tupleNum < len(self.beats)):
             tuple = self.beats[self.tupleNum]
-            self.manager.set_event('retractAll')
             Clock.schedule_once(hardwareThread(tuple[2], tuple[3]), 0)
                 # if(tuple[2] == 1):
                 #     self.carriageToPos1()
