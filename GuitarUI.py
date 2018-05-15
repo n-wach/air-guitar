@@ -17,7 +17,7 @@ from functools import partial #passing in parameters to clock callback,
 import random, time, threading, os
 from threading import Thread
 import Stepper
-#import Manager
+import Manager
 
 
 sm = ScreenManager()
@@ -113,10 +113,10 @@ class AnimateScene(Screen):
 #POSITION 3: TABS 4, 5, 6
 #POSITION 4: TABS 5, 6, 7
 
-    def carriageThread(self, pos):
-        Thread(target = carriageToPos(pos)).start
+    def hardwareThread(self, pos, chord):
+        Thread(target = hardware(pos, chord)).start
 
-    def carriageToPos(self, pos):
+    def hardware(self, pos, chord):
         if(pos == 1):
             self.carriagePos = 1
             carriage.goTo(AnimateScene.carriagePos1)
@@ -136,6 +136,47 @@ class AnimateScene(Screen):
             self.carriagePos = 4
             carriage.goTo(AnimateScene.carriagePos4)
             print("carriage to pos 4 = center at tab 6")
+
+
+        if(chord == "F"):
+            self.manager.set_event('retractAll')
+            self.manager.set_event('playFChord')
+            print("play F chord event")
+
+        elif(chord == "Bb"):
+            self.manager.set_event('retractAll')
+            self.manager.set_event('playBbChord')
+            print("play Bb chord event")
+
+        elif(chord == "D5"):
+            self.manager.set_event('retractAll')
+            self.manager.set_event('playD5Chord')
+            print("play D5 chord event")
+
+        elif(chord == "Ab"):
+            self.manager.set_event('retractAll')
+            self.manager.set_event('playAbChord')
+            print("play Ab chord event")
+
+        elif(chord == "Db"):
+            self.manager.set_event('retractAll')
+            self.manager.set_event('playDbChord')
+            print("play Db chord event")
+
+        elif(chord == "C"):
+            self.manager.set_event('retractAll')
+            self.manager.set_event('playCChord')
+            print("play C chord event")
+
+        elif(chord == "e"):
+            self.manager.set_event('retractAll')
+            self.manager.set_event('playeChord')
+            print("play e chord event")
+
+        elif(chord == "a"):
+            self.manager.set_event('retractAll')
+            self.manager.set_event('playaChord')
+            print("play a chord event")
 
 
 
@@ -185,9 +226,8 @@ class AnimateScene(Screen):
 
         if(self.tupleNum < len(self.beats)):
             tuple = self.beats[self.tupleNum]
-            if(tuple[2] != self.carriagePos):
-                self.manager.set_event('retractAll')
-                Clock.schedule_once(carriageThread(tuple[2]), 0)
+            self.manager.set_event('retractAll')
+            Clock.schedule_once(hardwareThread(tuple[2], tuple[3]), 0)
                 # if(tuple[2] == 1):
                 #     self.carriageToPos1()
                 # elif(tuple[2] == 2):
@@ -197,38 +237,38 @@ class AnimateScene(Screen):
                 # elif(tuple[2] == 4):
                 #     self.carriageToPos4()
 
-            if(tuple[3] == "F"):
-                self.manager.set_event('retractAll')
-                self.manager.set_event('playFChord')
-                print("play F chord event")
-            elif(tuple[3] == "Bb"):
-                self.manager.set_event('retractAll')
-                self.manager.set_event('playBbChord')
-                print("play Bb chord event")
-            elif(tuple[3] == "D5"):
-                self.manager.set_event('retractAll')
-                self.manager.set_event('playD5Chord')
-                print("play D5 chord event")
-            elif(tuple[3] == "Ab"):
-                self.manager.set_event('retractAll')
-                self.manager.set_event('playAbChord')
-                print("play Ab chord event")
-            elif(tuple[3] == "Db"):
-                self.manager.set_event('retractAll')
-                self.manager.set_event('playDbChord')
-                print("play Db chord event")
-            elif(tuple[3] == "C"):
-                self.manager.set_event('retractAll')
-                self.manager.set_event('playCChord')
-                print("play C chord event")
-            elif(tuple[3] == "e"):
-                self.manager.set_event('retractAll')
-                self.manager.set_event('playeChord')
-                print("play e chord event")
-            elif(tuple[3] == "a"):
-                self.manager.set_event('retractAll')
-                self.manager.set_event('playaChord')
-                print("play a chord event")
+            # if(tuple[3] == "F"):
+            #     self.manager.set_event('retractAll')
+            #     self.manager.set_event('playFChord')
+            #     print("play F chord event")
+            # elif(tuple[3] == "Bb"):
+            #     self.manager.set_event('retractAll')
+            #     self.manager.set_event('playBbChord')
+            #     print("play Bb chord event")
+            # elif(tuple[3] == "D5"):
+            #     self.manager.set_event('retractAll')
+            #     self.manager.set_event('playD5Chord')
+            #     print("play D5 chord event")
+            # elif(tuple[3] == "Ab"):
+            #     self.manager.set_event('retractAll')
+            #     self.manager.set_event('playAbChord')
+            #     print("play Ab chord event")
+            # elif(tuple[3] == "Db"):
+            #     self.manager.set_event('retractAll')
+            #     self.manager.set_event('playDbChord')
+            #     print("play Db chord event")
+            # elif(tuple[3] == "C"):
+            #     self.manager.set_event('retractAll')
+            #     self.manager.set_event('playCChord')
+            #     print("play C chord event")
+            # elif(tuple[3] == "e"):
+            #     self.manager.set_event('retractAll')
+            #     self.manager.set_event('playeChord')
+            #     print("play e chord event")
+            # elif(tuple[3] == "a"):
+            #     self.manager.set_event('retractAll')
+            #     self.manager.set_event('playaChord')
+            #     print("play a chord event")
 
             for i in range(0, len(tuple[1])):
                 if(tuple[1][i] >= 0):
