@@ -6,7 +6,15 @@ class PISTON:
         def values():
             encodedChord = uint32_t
         def events():
-            firePiston
+			retractAll
+			playBbChord
+			playD5Chord
+			playAbChord
+			playDbChord
+			playCChord
+			playEChord
+			playAChord
+			
     def tablet():
         def values():
             testVal = uint16_t
