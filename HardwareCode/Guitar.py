@@ -11,7 +11,7 @@ class Guitar:
         
     def sendChordToPlayArduino(self, chord):
         encodedChord = 0
-	chordPistonList = chord.getPistonsList()
+        chordPistonList = chord.getPistonsList()
 	
         for i in chordPistonList:
             encodedChord |= (2 ** i)
