@@ -69,6 +69,7 @@ class AnimateScene(Screen):
     tupleNum = 0
 
 
+
     carriagePos1 = 270 #mm from home, center at tab 2
     carriagePos2 = 210 #mm from home, center at tab 4
     carriagePos3 = 180 #mm from home, center at tab 5
@@ -83,12 +84,12 @@ class AnimateScene(Screen):
         self.name = name
         self.beats = beats
         self.bpm = bpm
-        #self.manager = Manager.Manager()
-        #self.manager.start()
+        self.manager = Manager.Manager()
+        self.manager.start()
 
         #((((self.manager.set_event('event defined in arduino')))))) this is how you write events
 
-        #self.manager.set_state('PISTON')
+        self.manager.set_state('PISTON')
         self.pathToSong = pathToSong
         self.fileName = pathToSong
         self.audioFile = SoundLoader.load(pathToSong)
@@ -112,18 +113,22 @@ class AnimateScene(Screen):
 #POSITION 4: TABS 5, 6, 7
 
     def carriageToPos1(self):
+        self.carriagePos = 1
         carriage.goTo(AnimateScene.carriagePos1)
         print("carriage to pos 1 = center at tab 2")
 
     def carriageToPos2(self):
+        self.carriagePos = 2
         carriage.goTo(AnimateScene.carriagePos2)
         print("carriage to pos 2 = center at tab 4")
 
     def carriageToPos3(self):
+        self.carriagePos = 3
         carriage.goTo(AnimateScene.carriagePos3)
         print("carriage to pos 3 = center at tab 5")
 
     def carriageToPos4(self):
+        self.carriagePos = 4
         carriage.goTo(AnimateScene.carriagePos4)
         print("carriage to pos 4 = center at tab 6")
 
@@ -175,39 +180,48 @@ class AnimateScene(Screen):
 
         if(self.tupleNum < len(self.beats)):
             tuple = self.beats[self.tupleNum]
-            if(tuple[2] != self.tabMotorPos):
+            if(tuple[2] != self.carriagePos):
+                self.manager.set_event('retractAll')
                 if(tuple[2] == 1):
-                    self.tabMotorToPos1()
+                    self.carriageToPos1()
                 elif(tuple[2] == 2):
-                    self.tabMotorToPos2()
+                    self.carriageToPos2()
                 elif(tuple[2] == 3):
-                    self.tabMotorToPos3()
+                    self.carriageToPos3()
                 elif(tuple[2] == 4):
-                    self.tabMotorToPos4()
+                    self.carriageToPos4()
 
             if(tuple[3] == "F"):
-                #self.manager.set_event('playFChord')
+                self.manager.set_event('retractAll')
+                self.manager.set_event('playFChord')
                 print("play F chord event")
             elif(tuple[3] == "Bb"):
-                #self.manager.set_event('playBbChord')
+                self.manager.set_event('retractAll')
+                self.manager.set_event('playBbChord')
                 print("play Bb chord event")
             elif(tuple[3] == "D5"):
-                #self.manager.set_event('playD5Chord')
+                self.manager.set_event('retractAll')
+                self.manager.set_event('playD5Chord')
                 print("play D5 chord event")
             elif(tuple[3] == "Ab"):
-                #self.manager.set_event('playAbChord')
+                self.manager.set_event('retractAll')
+                self.manager.set_event('playAbChord')
                 print("play Ab chord event")
             elif(tuple[3] == "Db"):
-                #self.manager.set_event('playDbChord')
+                self.manager.set_event('retractAll')
+                self.manager.set_event('playDbChord')
                 print("play Db chord event")
             elif(tuple[3] == "C"):
-                #self.manager.set_event('playCChord')
+                self.manager.set_event('retractAll')
+                self.manager.set_event('playCChord')
                 print("play C chord event")
             elif(tuple[3] == "e"):
-                #self.manager.set_event('playeChord')
+                self.manager.set_event('retractAll')
+                self.manager.set_event('playeChord')
                 print("play e chord event")
             elif(tuple[3] == "a"):
-                #self.manager.set_event('playaChord')
+                self.manager.set_event('retractAll')
+                self.manager.set_event('playaChord')
                 print("play a chord event")
 
             for i in range(0, len(tuple[1])):
@@ -817,30 +831,30 @@ useSomebodyChorusBeats = [(1/300, placeHolder, 1, ""),
     (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F")]
 
 
-useSomebodySoloBeats = [(1/60, placeHolder, 1),  #3:08
-        (1/30, uC, 2, ), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
-        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
-
-        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
-        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
-
-        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
-        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
-
-        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
-        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
-
-        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
-        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-        (1/240, uF, 1)]
+# useSomebodySoloBeats = [(1/60, placeHolder, 1),  #3:08
+#         (1/30, uC, 2, ), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+#         (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+#         (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+#         (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+#
+#         (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+#         (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+#         (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+#         (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+#
+#         (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+#         (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+#         (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+#         (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+#
+#         (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+#         (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+#         (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+#         (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+#
+#         (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+#         (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+#         (1/240, uF, 1)]
 
 # incubusDriveBeats = [(1/60, placeHolder, 1),
 #         (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
