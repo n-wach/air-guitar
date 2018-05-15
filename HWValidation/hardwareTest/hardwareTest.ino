@@ -1,20 +1,18 @@
-int lookUpTablePins[] = {A8, 45, A9, 44, A10, 2, 
+const byte lookUpTablePins[] = {A8, 45, A9, 44, A10, 2, 
                         A11, 5, 19,6,18,7,
                         15,11,53,12, 3, 4};
 
 void setup(){
-  for(int i = 0; i <= sizeof(lookUpTablePins); i++){
+  for(int i = 0; i < sizeof(lookUpTablePins); i++){
     pinMode(lookUpTablePins[i], OUTPUT);
+    digitalWrite(lookUpTablePins[i], HIGH);
   }
 }
 
 
 void loop(){
-  for(int i = 0; i <= sizeof(lookUpTablePins); i++){
-    digitalWrite(lookUpTablePins[i], HIGH);
-    delay(1000);
-  }
-  retractAll();
+///
+//  retractAll();/
 }
 
 void retractAll(){
