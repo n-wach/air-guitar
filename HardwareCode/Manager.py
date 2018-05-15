@@ -87,8 +87,8 @@ class Manager():
             if not connected:
                 print("Master AMIB not connected")
                 sys.exit(2)
-            self.build_id = 1782931957
-            self.hardware_states = [State(name='IDLE', id=0, devices={'master': DeviceState(values={}, events=[]), 'tablet': DeviceState(values={}, events=[])}), State(name='PISTON', id=1, devices={'master': DeviceState(values={'encodedChord': WireValue(type='uint32_t', changed=False, value=None)}, events=['firePiston']), 'tablet': DeviceState(values={'testVal': WireValue(type='uint16_t', changed=False, value=None)}, events=[])})]
+            self.build_id = 1420329338
+            self.hardware_states = [State(name='IDLE', id=0, devices={'master': DeviceState(values={}, events=[]), 'tablet': DeviceState(values={}, events=[])}), State(name='PISTON', id=1, devices={'master': DeviceState(values={'encodedChord': WireValue(type='uint32_t', changed=False, value=None)}, events=['playFChord', 'playBbChord', 'playD5Chord', 'playAbChord', 'playDbChord', 'playCChord', 'playEChord', 'playAChord', 'retractAll', 'engageMuteBar', 'disengageMuteBar']), 'tablet': DeviceState(values={'testVal': WireValue(type='uint16_t', changed=False, value=None)}, events=[])})]
 
         time.sleep(1)
         self.state = COMM_INITIAL

@@ -19,7 +19,7 @@ State = namedtuple('State', ('name', 'id', 'devices'))
 DeviceState = namedtuple('DeviceState', ('values', 'events'))
 WireValue = namedtuple('WireValue',('type','changed','value'))
 
-STATES = [State(name='IDLE', id=0, devices={'master': DeviceState(values={}, events=[]), 'tablet': DeviceState(values={}, events=[])}), State(name='PISTON', id=1, devices={'master': DeviceState(values=OrderedDict([('encodedChord', 'uint32_t')]), events=['firePiston']), 'tablet': DeviceState(values=OrderedDict([('testVal', 'uint16_t')]), events=[])})]
+STATES = [State(name='IDLE', id=0, devices={'master': DeviceState(values={}, events=[]), 'tablet': DeviceState(values={}, events=[])}), State(name='PISTON', id=1, devices={'master': DeviceState(values=OrderedDict([('encodedChord', 'uint32_t')]), events=['playFChord', 'playBbChord', 'playD5Chord', 'playAbChord', 'playDbChord', 'playCChord', 'playEChord', 'playAChord', 'retractAll', 'engageMuteBar', 'disengageMuteBar']), 'tablet': DeviceState(values=OrderedDict([('testVal', 'uint16_t')]), events=[])})]
 
 if len(sys.argv) > 2:
     print >>sys.stderr, "Usage: python gen.py [serialport]"
@@ -88,7 +88,7 @@ if port.read(1) != '\x05':
     comm_error()
 
 its_build_id, = struct.unpack("<I", port.read(4))[0]
-my_build_id = 0x6a4561f5
+my_build_id = 0x54a8817a
 if its_build_id != my_build_id:
     print >>sys.stderr, "Mismatching build IDs: expected %#08x but got %#08x, exiting" % (my_build_id, its_build_id)
     sys.exit(3)
@@ -163,10 +163,10 @@ class AllTests(AutomatedTest):
     def test_function(self, args):
         for test in TESTS:
         # Don't run ourself or we will recurse forever.
-        if test is self:
-            continue
-        if not test.run_test(args):
-            return False
+            if test is self:
+                continue
+            if not test.run_test(args):
+                return False
 
 if TESTS:
     TESTS.append(AllTests('all'))
@@ -325,7 +325,7 @@ while True:
             print '\n'.join(state.name for state in STATES)
         else:
             try:
-            set_state(args[0])
+                set_state(args[0])
             except StopIteration:
                 print "no state named %r" % args[0]
     elif cmd == 'value':

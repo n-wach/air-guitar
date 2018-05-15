@@ -26,7 +26,17 @@ var PISTON = {
       encodedChord: new HardwareValue(1, 0, Manager.TYPE_UINT32)
     },
     events: {
-      firePiston: function firePiston() { manager.sendEvent(0, 1); }
+      playFChord: function playFChord() { manager.sendEvent(0, 1); },
+      playBbChord: function playBbChord() { manager.sendEvent(1, 1); },
+      playD5Chord: function playD5Chord() { manager.sendEvent(2, 1); },
+      playAbChord: function playAbChord() { manager.sendEvent(3, 1); },
+      playDbChord: function playDbChord() { manager.sendEvent(4, 1); },
+      playCChord: function playCChord() { manager.sendEvent(5, 1); },
+      playEChord: function playEChord() { manager.sendEvent(6, 1); },
+      playAChord: function playAChord() { manager.sendEvent(7, 1); },
+      retractAll: function retractAll() { manager.sendEvent(8, 1); },
+      engageMuteBar: function engageMuteBar() { manager.sendEvent(9, 1); },
+      disengageMuteBar: function disengageMuteBar() { manager.sendEvent(10, 1); }
     }
   },
   tablet: {

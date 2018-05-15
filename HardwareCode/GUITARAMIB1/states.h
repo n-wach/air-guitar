@@ -34,7 +34,17 @@ namespace events {
 }
 
 namespace events {
-void firePiston();
+void playFChord();
+void playBbChord();
+void playD5Chord();
+void playAbChord();
+void playDbChord();
+void playCChord();
+void playEChord();
+void playAChord();
+void retractAll();
+void engageMuteBar();
+void disengageMuteBar();
 }
 }
 

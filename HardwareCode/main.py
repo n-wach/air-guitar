@@ -17,13 +17,4 @@ pistonStates = [0 for x in range(18)]
 
 #~ guitar = Guitar.Guitar(carriageStepperPort = 0, chords = chordList)
 
-def firePistons(chord):
-    encodedChord = 0
-    
-    for i in chord.getPistonsList():
-        encodedChord |= (2 ** i)
-    man.set_value("encodedChord", encodedChord)
-
-    man.set_event('firePiston')
-    
-firePistons(bChord)
+man.set_event('retractAll')

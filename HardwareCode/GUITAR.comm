@@ -6,7 +6,7 @@ class PISTON:
         def values():
             encodedChord = uint32_t
         def events():
-			retractAll
+			playFChord
 			playBbChord
 			playD5Chord
 			playAbChord
@@ -14,6 +14,10 @@ class PISTON:
 			playCChord
 			playEChord
 			playAChord
+			retractAll
+			engageMuteBar
+			disengageMuteBar
+
 			
     def tablet():
         def values():
