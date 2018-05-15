@@ -1,0 +1,26 @@
+class IDLE:
+    pass
+
+class PISTON:
+    def master():
+        def values():
+            encodedChord = uint32_t
+        def events():
+			playFChord
+			playBbChord
+			playD5Chord
+			playAbChord
+			playDbChord
+			playCChord
+			playEChord
+			playAChord
+			retractAll
+			engageMuteBar
+			disengageMuteBar
+
+			
+    def tablet():
+        def values():
+            testVal = uint16_t
+        def events():
+            pass
