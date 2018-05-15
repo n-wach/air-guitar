@@ -2,13 +2,55 @@
 
 namespace PISTON {
 
-//List of piston ports
-int pistonList[] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18};
+//Chords and their arrays
+
+int lookUpTablePins[] = {A8, 45, A9, 44, A10, 2, 
+                      A11, 5, 19,6,18,7,
+                      15,11,53,12, 3, 4};
+
+byte fChord = {1, 0, 0, 0, 0, 0,  
+              0, 0, 0, 0, 0, 0,
+              0, 1, 1, 0, 0, 0};
+             
+byte BbChord = {0, 2, 0, 0, 0, 0,   
+                0, 0, 0, 0, 0, 0,
+                0, 0, 1, 1, 0, 0};
+
+byte D5Chord = {0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0};
+              
+byte AbChord = {1, 0, 0, 0, 0, 0,
+                 0, 0, 0, 0, 0, 0,
+                  0, 1, 1, 0, 0, 0};
+
+byte DbChord = {0, 1, 0, 0, 0, 0, 
+              0, 0, 0, 0, 0, 0,
+               0, 0, 1, 1, 0, 0};
+
+byte CChord = {0, 1, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0,
+              0, 0, 1, 1, 0, 0};
+
+byte eChord = {0, 0, 0, 0, 0, 0,
+              0, 1, 1, 0, 0, 0,
+              0, 0, 0, 0, 0, 0};
+
+byte aChord = {1, 0, 0, 0, 0, 0,
+               0, 0, 0, 0, 0, 0,
+              0, 1, 1, 0, 0, 0};
+
+byte muteBarPins[] = {9, 10};
+
 
 void setup() {
   //Make all of the associated piston ports to be outputs
-  for(int i = 0; i <= sizeof(pistonList); i++){
-    pinMode(pistonList[i], OUTPUT);
+  for(int i = 0; i <= sizeof(lookUpTablePins); i++){
+    pinMode(lookUpTablePins[i], OUTPUT);
+  }
+
+  for(int i = 0 i < sizeof(muteBarPins); i++){
+    pinMode(muteBarPins[i], OUTPUT);
   }
   
   Serial.begin(9600);
@@ -19,19 +61,75 @@ void enter() {
 }
 
 void loop() {
+
 }
 
-//Reads encodedChord value unpacks it and if it is 1 fires the piston
-void events::firePiston(){
-  for(int i = 0; i < 18; i++){
-    if((encodedChord.value >> i) & 1 == 1){
-      digitalWrite(i, HIGH);
-    }
+void events::playFChiord(){
+  for(int i = 0; i < sizeof(fChord); i++){
+    if(fChord[i] != 0){
+      digitalWrite(lookUpTablePins[i], HIGH);
   }
-  delay(10);
+}
 
-  for(int i = 0; i < 18; i++){
-    digitalWrite(i, LOW); 
+void events::playBbChord(){
+  for(int i = 0; i < sizeof(BbChord); i++){
+    if(BbChord[i] != 0){
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::playD5Chord(){
+  for(int i = 0; i < sizeof(D5Chord); i++){
+    if(D5Chord[i] != 0){
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::playAbChord(){
+  for(int i = 0; i < sizeof(AbChord); i++){
+    if(AbChord[i] != 0){
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::playDbChord(){
+  for(int i = 0; i < sizeof(DbChord); i++){
+    if(DbChord[i] != 0){
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::playCChord(){
+  for(int i = 0; i < sizeof(CChord); i++){
+    if(CChord[i] != 0){
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::playEChord(){
+  for(int i = 0; i < sizeof(eChord); i++){
+    if(eChord[i] != 0){
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::playAChord(){
+  for(int i = 0; i < sizeof(aChord); i++){
+    if(aChord[i] != 0){
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::engageMuteBar(){
+  for(int i = 0; i < sizeof(muteBarPins); i++){
+    if(muteBarPins[i] != 0){
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::retractAll(){
+  for(int i = 0; i < sizeof(lookUpTablePins); i++){
+    digitalWrite(lookUpTablePins[i], LOW);
   }
 }
 
