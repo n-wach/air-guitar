@@ -617,11 +617,11 @@ except IOError:
 class AllTests(AutomatedTest):
     def test_function(self, args):
         for test in TESTS:
-        # Don't run ourself or we will recurse forever.
-        if test is self:
-            continue
-        if not test.run_test(args):
-            return False
+	    # Don't run ourself or we will recurse forever.
+	    if test is self:
+	        continue
+	    if not test.run_test(args):
+	        return False
 
 if TESTS:
     TESTS.append(AllTests('all'))
@@ -780,7 +780,7 @@ while True:
             print '\n'.join(state.name for state in STATES)
         else:
             try:
-            set_state(args[0])
+	        set_state(args[0])
             except StopIteration:
                 print "no state named %r" % args[0]
     elif cmd == 'value':
@@ -788,8 +788,8 @@ while True:
             for name, ty in cur_state.devices['master'].values.items():
                 print "%s: %s" % (name, ty)
         elif len(args) == 2:
-        try:
-            set_value(args[0], args[1])
+	    try:
+	        set_value(args[0], args[1])
             except ValueError as e:
                 print e
                 stdout_lock.release()
@@ -800,31 +800,31 @@ while True:
         if len(args) == 0:
             print '\n'.join(cur_state.devices['master'].events)
         elif len(args) == 1:
-        try:
-            set_event(args[0])
+	    try:
+	        set_event(args[0])
             except ValueError:
                 print "No such value % r" % args[0]
         else:
             print "Usage: event [name]"
     elif cmd == 'test':
         if not TESTS:
-        print 'No tests have been defined for this console.'
-    else:
+	    print 'No tests have been defined for this console.'
+	else:
             test = None
-        # Find the requested test by name. Could potentially put these in
-        # dict instead to make lookup easier, but this is simple enough.
-        if args:
-            for t in TESTS:
-                if t.name == args[0]:
-                    test = t
-                break
+	    # Find the requested test by name. Could potentially put these in
+	    # dict instead to make lookup easier, but this is simple enough.
+	    if args:
+	        for t in TESTS:
+	            if t.name == args[0]:
+	                test = t
+		        break
             if test:
                 test.run_test(args[1:])
-        else:
-            if args:
-            print 'No test named "%s".' % args[0],
-            print 'Options are:'
-            print '\n'.join(['  ' + t.name for t in TESTS])
+	    else:
+	        if args:
+		    print 'No test named "%s".' % args[0],
+	        print 'Options are:'
+	        print '\n'.join(['  ' + t.name for t in TESTS])
     elif cmd in ('q', 'quit'):
         stdout_lock.release()
         break
@@ -908,13 +908,12 @@ class Manager():
             (self.build_id, self.hardware_states, self.port) = args
         else:
             try:
-                hardware = json.load(open("hardware.json", 'rb'))
+                hardware = json.load(open("hardware.json"))
                 master = min((int(name[4:]), serial) for (name, serial) in hardware['AMIBs'].items())[1]
-                master_serial = master['serialNumber'].encode('utf-8')
+                master_serial = master['serialNumber']
             except (IOError, ValueError, IndexError, KeyError):
                 print("Non-existent or invalid hardware.json file")
                 sys.exit(1)
-
             connected = False
             for port in serial.tools.list_ports.comports():
                 if port.serial_number == master_serial:
@@ -929,8 +928,8 @@ class Manager():
 
         time.sleep(1)
         self.state = COMM_INITIAL
-        self.port.write("\x05")
-        if self.port.read(1) != '\x05':
+        self.port.write(b"\x05")
+        if self.port.read(1) != b'\x05':
             comm_error()
         
         its_build_id = struct.unpack("<I", self.port.read(4))[0]
@@ -938,8 +937,8 @@ class Manager():
             print("Mismatching build IDs: expected {{}} but got {{}}, exiting".format(self.build_id, its_build_id))
             sys.exit(3)
 
-        self.port.write("\x06")
-        if self.port.read(1) != '\x06':
+        self.port.write(b"\x06")
+        if self.port.read(1) != b'\x06':
             comm_error()
 
         self.buf           = []
@@ -980,7 +979,7 @@ class Manager():
                 sty = Manager.ty_to_struct(wire_val.type)
                 if struct.calcsize(sty) == len(self.buf) - 3:#Wait for buffer to fill up with entire value. Keep looping in this state until full.
                     oldVal = state.devices['tablet'].values[name].value
-                    state.devices['tablet'].values[name] = state.devices['tablet'].values[name]._replace(value = struct.unpack(sty, ''.join(chr(n) for n in self.buf[3:]))[0]) #udpdate received value
+                    state.devices['tablet'].values[name] = state.devices['tablet'].values[name]._replace(value = struct.unpack(sty, bytes(self.buf[3:]))[0]) #udpdate received value
                     if oldVal != state.devices['tablet'].values[name].value: 
                         state.devices['tablet'].values[name] = state.devices['tablet'].values[name]._replace(changed= True)
                     else:
@@ -1000,110 +999,24 @@ class Manager():
 
     def set_state(self,name):
         self.cur_state = next(state for state in self.hardware_states if state.name == name)
-        self.port.write('\x00' + chr(self.cur_state.id))
+        self.port.write(('\x00' + chr(self.cur_state.id)).encode('utf8'))
 
     def set_value(self,value_name, value):
         for id, (name, ty) in enumerate(self.cur_state.devices['master'].values.items()):
             if name == value_name:
-                value = Manager.parse_val(ty, value)
-                self.port.write('\x02' + chr(self.cur_state.id) + chr(id) + value)
                 break
             else:
                 raise ValueError('No such value % r' % value_name)
 
+        value = Manager.parse_val(ty, value)
+        self.port.write(('\x02' + chr(self.cur_state.id) + chr(id) + value).encode('utf8'))
+
     def set_event(self,name):
         id = self.cur_state.devices['master'].events.index(name)
-        self.port.write('\x01' + chr(self.cur_state.id) + chr(id))
+        self.port.write(('\x01' + chr(self.cur_state.id) + chr(id)).encode('utf8'))
 
     def get_value(self,name):
         return self.cur_state.devices['tablet'].values[name]
-
-if __name__ == '__main__':
-    man = Manager()
-    man.start()
-    stdout_lock = threading.Lock()
-
-    HELP_TEXT = (
-        "state [name]: list or change states\n"
-    "value [name] [value]: list values or change value\n"
-    "event [name]: list events or send event\n"
-    "test [name] [args]: run automated test\n"
-        "quit: quit"
-    )
-    
-    while True:
-        s = raw_input(man.cur_state.name + "> ")
-        words = s.split(' ')
-        cmd, args = words[0], words[1:]
-
-        stdout_lock.acquire()
-        if cmd == '':
-            stdout_lock.release()
-            continue
-        elif cmd == 'help':
-            print HELP_TEXT
-        elif cmd == 'state':
-            if len(args) == 0:
-                print '\n'.join(state.name for state in man.hardware_states)
-            else:
-                try:
-                    man.set_state(args[0])
-                except StopIteration:
-                    print "no state named %r" % args[0]
-        elif cmd == 'value':
-            if len(args) == 0:
-                for name, ty in man.cur_state.devices['master'].values.items():
-                    print "Hardware values:\n%s: %s" % (name, ty)
-                for name, ty in man.cur_state.devices['tablet'].values.items():
-                    print "Tablet values:\n%s: %s" % (name, ty)
-            elif len(args) == 1:
-                print "%s: %s" % (args[0], man.get_value(args[0]))
-            elif len(args) == 2:
-                try:
-                    set_value(args[0], args[1])
-                except ValueError as e:
-                    print e
-                    stdout_lock.release()
-                    continue
-            else:
-                print "Usage: value [name] to get value or value [name] [value] to set value"
-        elif cmd == 'event':
-            if len(args) == 0:
-                print '\n'.join(man.cur_state.devices['master'].events)
-            elif len(args) == 1:
-                try:
-                    man.set_event(args[0])
-                except ValueError:
-                    print "No such value % r" % args[0]
-            else:
-                print "Usage: event [name] to call event"
-        elif cmd == 'test':
-            if not TESTS:
-                print 'No tests have been defined for this console.'
-            else:
-                test = None
-                # Find the requested test by name. Could potentially put these in
-                # dict instead to make lookup easier, but this is simple enough.
-                if args:
-                    for t in TESTS:
-                        if t.name == args[0]:
-                            test = t
-                            break
-                if test:
-                    test.run_test(args[1:])
-                else:
-                    if args:
-                        print 'No test named "%s".' % args[0],
-                    print 'Options are:'
-                    print '\n'.join(['  ' + t.name for t in TESTS])
-        elif cmd in ('q', 'quit'):
-            stdout_lock.release()
-            break
-        else:
-            print "no such command %r. Use help for command list" % cmd
-        stdout_lock.release()
-
-
 """
 
 def generate_debug(states, build_id):
@@ -1117,7 +1030,7 @@ def generate_raspberry_pi(states, build_id):
     new_states = []
     for i, (name, state) in enumerate(states.items()):
         #list comp from hell
-        new_states.append(State(name,i,{devName : DeviceState({val : WireValue(ty,False,None) for val,ty in device.values.iteritems()}, [e for e in device.events]) for (devName,device) in state.iteritems()}))
+        new_states.append(State(name,i,{devName : DeviceState(OrderedDict((val, WireValue(ty,False,None)) for val,ty in device.values.iteritems()), [e for e in device.events]) for (devName,device) in state.iteritems()}))
     return PI_SOURCE_TEMPLATE.format(states=new_states, build_id=build_id)
 
 if __name__ == '__main__':
@@ -1208,4 +1121,4 @@ if __name__ == '__main__':
     open(os.path.join(dirname, "debug.py"), 'wb').write(debug)
     open(os.path.join(dirname, "Manager.py"), 'wb').write(pi)
 
-    
+	
