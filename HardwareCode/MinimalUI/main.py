@@ -56,7 +56,7 @@ def quitAll():
     quit() # quits program
 
 class MainScreen(Screen):
-    MainSceen.carriagePosition = 0
+    MainScreen.carriagePosition = 0
     
     #Each method retracts pistons, sets carriage position then initiates threading to simultaneously
     #call Arduino event to fire the correct pistons

@@ -34,8 +34,8 @@ carriage = Stepper.Stepper(speed = 50000)
 ###home the stepper
 carriage.home(0)   #direction 0
 
-carriagePos1 = 230 #mm from home, center at tab 2
-carriagePos2 = 194 #mm from home, center at tab 4
+carriagePos1 = 227 #mm from home, center at tab 2
+carriagePos2 = 164 #mm from home, center at tab 4
 carriagePos3 = 137 #mm from home, center at tab 5
 carriagePos4 = 110 #mm from home, center at tab 6
 
@@ -231,6 +231,7 @@ class AnimateScene(Screen):
 
 		if(self.index >= len(self.beats)):
 			self.animationState = False
+            manager.set_event('retractAll')
 
 		self.r = random.uniform(0.0, 1.0)
 		self.g = random.uniform(0.0, 1.0)
@@ -302,6 +303,7 @@ class AnimateScene(Screen):
 			self.E6text = ""
 
 			self.tupleNum = 0
+            manager.set_event('retractAll')
 
 
 
@@ -654,59 +656,67 @@ Builder.load_string("""
 '''build the UI'''
 class GuitarUI(App):
 	def build(self):
-		return sm
+		return sm   
 
 '''add the scenes defined above to the UI and then run the UI'''
 ####################### CHORDS FOR HARDWARE USING THE CURRENT PISTON NUMBERING SYSTEM######################
 #[# of pistons to pass in earlier rows + nth piston in that row (based on the string, 1-6 from low to high E)]
 #F = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0] #stepper position 1
-F = [1, 0, 0, 0, 0, 0,   #stepper position 1
+#uF = [1, 3, 3, -1, -1, -1] #stepper position 1
+F = [0, 0, 0, 0, 0, 1,   #stepper position 1
 	0, 0, 0, 0, 0, 0,
-	0, 1, 1, 0, 0, 0]
+	0, 0, 0, 1, 1, 0]
 
 #Bb = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0] #stepper position 1
-Bb = [0, 2, 0, 0, 0, 0,   #stepper position 1
+#uBb = [-1, 1, 3, 3, -1, -1]#stepper position 1
+Bb = [0, 0, 0, 0, 1, 0,   #stepper position 1
 	0, 0, 0, 0, 0, 0,
 	0, 0, 1, 1, 0, 0]
 
 
 #D5 = [0, 0 + 0, 0 + 0, 0, 0, 0] #perfect 5th, stepper position 1
+#uD5 = [-1, 0, 0, -1, -1, -1] #perfect 5th, stepper position 1
 D5 = [0, 0, 0, 0, 0, 0,   #perfect 5th, stepper position 1
 	0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0]
 
 #Ab = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0] #stepper position 3
-Ab = [1, 0, 0, 0, 0, 0,  #stepper position 3
+#uAb = [4, 6, 6, -1, -1, -1]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
+Ab = [0, 0, 0, 0, 0, 1,  #stepper position 3
 	0, 0, 0, 0, 0, 0,
-	0, 1, 1, 0, 0, 0]
+	0, 0, 0, 1, 1, 0]
 
 #Db = [0, 0 + 2, 12 + 3, 12 + 4, 0 , 0] #stepper position 3
-Db = [0, 1, 0, 0, 0, 0, #stepper position 3
+#uDb = [-1, 4, 6, 6, -1, -1]#stepper position 3
+Db = [0, 0, 0, 0, 1, 0, #stepper position 3
 	0, 0, 0, 0, 0, 0,
 	0, 0, 1, 1, 0, 0]
 
 #C = [0, 0 + 2, 12 + 3, 12 + 4, 0, 0] #stepper position 2
-C = [0, 1, 0, 0, 0, 0, #stepper position 2
+#uC = [-1, 3, 5, 5, -1, -1] # stepper position 2
+C = [0, 0, 0, 0, 1, 0, #stepper position 2
 	0, 0, 0, 0, 0, 0,
 	0, 0, 1, 1, 0, 0]
 
 #e = [0, 6 + 2, 6 + 3, 0, 0, 0] #stepper position 1
+#ue = [-1, 2, 2, -1, -1, -1] # stepper position 1
 e = [0, 0, 0, 0, 0, 0,
-	0, 1, 1, 0, 0, 0,
+	0, 0, 0, 1, 1, 0,
 	0, 0, 0, 0, 0, 0]
 
 #a = [0 + 1, 12 + 2, 12 + 3, 0, 0, 0] #stepper position 4
-a = [1, 0, 0, 0, 0, 0,  #stepper position 3
+#ua = [5, 7, 7, -1, -1, -1] # stepper position 4
+a = [0, 0, 0, 0, 0, 1,  #stepper position 3
 	0, 0, 0, 0, 0, 0,
-	0, 1, 1, 0, 0, 0]
+	0, 0, 0, 1, 1, 0]
 
 #SOFTWARE CHORDS-- what should light up
 placeHolder = [-1, -1, -1, -1, -1, -1]
 uF = [1, 3, 3, -1, -1, -1] #stepper position 1
 uBb = [-1, 1, 3, 3, -1, -1]#stepper position 1
 uD5 = [-1, 0, 0, -1, -1, -1] #perfect 5th, stepper position 1
-uAb = [4, 6, 6, -1, -1, -1]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
-uDb = [-1, 4, 6, 6, -1, -1]#stepper position 2, in reality is [0, 18 + 2, 30 + 3, 30 + 4, 0, 0]
+uAb = [4, 6, 6, -1, -1, -1]   # stepper position 3
+uDb = [-1, 4, 6, 6, -1, -1]#stepper position 3
 uC = [-1, 3, 5, 5, -1, -1] # stepper position 2
 ue = [-1, 2, 2, -1, -1, -1] # stepper position 1
 ua = [5, 7, 7, -1, -1, -1] # stepper position 4
