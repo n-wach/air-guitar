@@ -2,16 +2,15 @@
     name: 'main'
     FloatLayout:
         size_hint: None, None
-		
-		Label:
+        
+        Label:
             center_x: root.center_x
             center_y: root.center_y + 300
             text: "Air Guitar"
             color: 0,0,0,1
             font_size: 70
-		
-		
-		# QUIT BUTTON
+        
+        # QUIT BUTTON
         Button:
             text: 'X'
             font_size: 23
@@ -22,11 +21,74 @@
             background_color: 0.7, 0.7, 0.7, 1
             on_release: root.exitProgram()
 
-		Button:
-			text: 'A Chord'
-			font_size: 25
-			size_hint: None,None
-			center_x: root.center_x
-			center_y: root.center_y
-			background_color: 0.7, 0.7, 0.7, 1
-			on_release: root.playAChord()
+        Button:
+            text: 'a Chord'
+            font_size: 25
+            size_hint: None,None
+            center_x: root.center_x
+            center_y: root.center_y
+            background_color: 0.7, 0.7, 0.7, 1
+            on_release: root.playaChord()
+        
+        Button:
+            text: 'F Chord'
+            font_size: 25
+            size_hint: None,None
+            center_x: root.center_x + 150
+            center_y: root.center_y
+            background_color: 0.7, 0.7, 0.7, 1
+            on_release: root.playFChord()
+            
+        Button:
+            text: 'Bb Chord'
+            font_size: 25
+            size_hint: None,None
+            center_x: root.center_x +300
+            center_y: root.center_y
+            background_color: 0.7, 0.7, 0.7, 1
+            on_release: root.playBbChord()
+            
+        Button:
+            text: 'D5 Chord'
+            font_size: 25
+            size_hint: None,None
+            center_x: root.center_x - 150
+            center_y: root.center_y
+            background_color: 0.7, 0.7, 0.7, 1
+            on_release: root.playD5Chord()
+        
+        Button:
+            text: 'Ab Chord'
+            font_size: 25
+            size_hint: None,None
+            center_x: root.center_x - 300
+            center_y: root.center_y
+            background_color: 0.7, 0.7, 0.7, 1
+            on_release: root.playAbChord()
+            
+        Button:
+            text: 'Db Chord'
+            font_size: 25
+            size_hint: None,None
+            center_x: root.center_x 
+            center_y: root.center_y + 150
+            background_color: 0.7, 0.7, 0.7, 1
+            on_release: root.playDbChord()
+            
+        Button:
+            text: 'C Chord'
+            font_size: 25
+            size_hint: None,None
+            center_x: root.center_x +150
+            center_y: root.center_y + 150
+            background_color: 0.7, 0.7, 0.7, 1
+            on_release: root.playCChord()
+        
+        Button:
+            text: 'e Chord'
+            font_size: 25
+            size_hint: None,None
+            center_x: root.center_x +300
+            center_y: root.center_y + 150
+            background_color: 0.7, 0.7, 0.7, 1
+            on_release: root.playeChord()
