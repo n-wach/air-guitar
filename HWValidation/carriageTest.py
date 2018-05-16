@@ -6,4 +6,5 @@ carriage = Stepper.Stepper()
 carriage.home(0)
 
 
-carriage.goToPosition(220)
+
+#carriage.goToPosition(220)

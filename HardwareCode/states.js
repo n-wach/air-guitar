@@ -32,8 +32,8 @@ var PISTON = {
       playAbChord: function playAbChord() { manager.sendEvent(3, 1); },
       playDbChord: function playDbChord() { manager.sendEvent(4, 1); },
       playCChord: function playCChord() { manager.sendEvent(5, 1); },
-      playEChord: function playEChord() { manager.sendEvent(6, 1); },
-      playAChord: function playAChord() { manager.sendEvent(7, 1); },
+      playeChord: function playeChord() { manager.sendEvent(6, 1); },
+      playaChord: function playaChord() { manager.sendEvent(7, 1); },
       retractAll: function retractAll() { manager.sendEvent(8, 1); },
       engageMuteBar: function engageMuteBar() { manager.sendEvent(9, 1); },
       disengageMuteBar: function disengageMuteBar() { manager.sendEvent(10, 1); }
