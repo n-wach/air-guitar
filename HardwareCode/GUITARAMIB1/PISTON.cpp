@@ -106,14 +106,14 @@ void events::playCChord(){
   }
 }
 
-void events::playEChord(){
+void events::playeChord(){
   for(int i = 0; i < sizeof(eChord); i++){
     if(eChord[i] != 0)
       digitalWrite(lookUpTablePins[i], HIGH);
   }
 }
 
-void events::playAChord(){
+void events::playaChord(){
   for(int i = 0; i < sizeof(aChord); i++){
     if(aChord[i] != 0)
       digitalWrite(lookUpTablePins[i], HIGH);
