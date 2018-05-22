@@ -29,8 +29,8 @@ Window.clearcolor = (.95, .95, .95, 1) #background white
 manager = Manager.Manager()
 manager.start()
 manager.set_state('PISTON')
-	
-carriage = Stepper.Stepper(speed = 50000)
+
+carriage = Stepper.Stepper(speed = 50000, accel = 50000)
 ###home the stepper
 carriage.home(0)   #direction 0
 
@@ -53,12 +53,12 @@ def hardwareThread(pos, chord):
 
 def hardware(pos, chord):
 	manager.set_event('retractAll')
-		
+
 	if(pos == 1):
 		carriagePos = 1
 		carriage.goToPosition(carriagePos1)
 		print("carriage to pos 1 = center at tab 2")
-		
+
 	if(pos == 2):
 		carriagePos = 2
 		carriage.goToPosition(carriagePos2)
@@ -169,11 +169,11 @@ class AnimateScene(Screen):
 		self.name = name
 		self.beats = beats
 		self.bpm = bpm
-		
+
 
 		#((((self.manager.set_event('event defined in arduino')))))) this is how you write events
 
-		
+
 		self.pathToSong = pathToSong
 		self.fileName = pathToSong
 		self.audioFile = SoundLoader.load(pathToSong)
@@ -305,6 +305,9 @@ class AnimateScene(Screen):
 			self.tupleNum = 0
             manager.set_event('retractAll')
 
+	def quitUI(self):
+		quit()
+
 
 
 Builder.load_string("""
@@ -344,7 +347,7 @@ Builder.load_string("""
 				root.manager.transition.direction = 'left'
 				root.manager.current = 'useSomebody'
 
-		Button:  #to we wish you a merry christmas scene
+		Button:  #to smells like teen spirit scene
 			size_hint: None,None
 			text: 'Smells Like Teen Spirit'
 			font_size: 40
@@ -354,6 +357,18 @@ Builder.load_string("""
 			on_release:
 				root.manager.transition.direction = 'left'
 				root.manager.current = 'teenSpirit'
+
+		Button:
+			text: 'Exit'
+			font_size: 40
+			size: root.getWindowWidth()/20, root.getWindowWidth()/40
+			center_x: root.center_x/5
+			center_y: root.center_y/1.5
+			background_color: 0, 0, 0, 1
+		#start the animation by pressing the button
+			on_release:
+				root.stopSong()
+				root.quitUI()
 
 		#~ Button:  #to greensleves scene
 			#~ size_hint: None,None
@@ -656,7 +671,7 @@ Builder.load_string("""
 '''build the UI'''
 class GuitarUI(App):
 	def build(self):
-		return sm   
+		return sm
 
 '''add the scenes defined above to the UI and then run the UI'''
 ####################### CHORDS FOR HARDWARE USING THE CURRENT PISTON NUMBERING SYSTEM######################
@@ -769,47 +784,7 @@ teenSpiritBeats = [(1/60, placeHolder, 1, ""),  #4:06
 
 		(1/240, uF, 1, "F")]
 
-# teenSpiritBeats = [(1/60, placeHolder, 2),  #4:06
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
-#
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
-#
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
-#
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
-#
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
-#
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
-#
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
-#
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
-#
-#		 # (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 # (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
-#		 #
-#		 # (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 # (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
-#
-#		 (1/240, uF, 1)]
+
 
 
 
@@ -858,6 +833,92 @@ useSomebodyChorusBeats = [(1/300, placeHolder, 1, ""),
 	(1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F")]
 
 
+
+
+
+
+
+jingleBellsPathToSong = '../Music/jingle_bells.mid'
+twinkleStarPathToSong = '../Music/twinkle_twinkle.mid'
+merryChristmasPathToSong = '../Music/merry_christmas.mp3'
+greenslevesPathToSong = '../Music/greensleves.mid'
+teenSpiritPathToSong = '../Music/teen_spirit_chorus_slow.mp3'
+useSomebodyPathToSong = '../Music/use_somebody_chorus.mp3'
+incubusDrivePathToSong = '../Music/incubus_drive.mp3'
+
+sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
+#sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 132, pathToSong = jingleBellsPathToSong, fileName = 'jingle_bells'))
+#sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
+#sm.add_widget(AnimateScene(name='greensleeves', beats = greenslevesBeats, bpm = 131.25, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))
+#sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
+sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyChorusBeats, bpm = 158, pathToSong = useSomebodyPathToSong, fileName = 'use_somebody'))
+sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 118.4, pathToSong = teenSpiritPathToSong, fileName = 'teen_spirit_chorus_slow'))  ##before slowdown, tempo teen spirit is 148 bpm. then, slow 20%, new temp is 118.4
+#teen spirit bpm 131.25
+
+
+
+if __name__ == '__main__':
+	GuitarUI().run()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#old beats
+# teenSpiritBeats = [(1/60, placeHolder, 2),  #4:06
+#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#
+#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#		 # (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#		 # (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#		 #
+#		 # (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#		 # (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#
+#		 (1/240, uF, 1)]
+
 # useSomebodySoloBeats = [(1/60, placeHolder, 1),  #3:08
 #		 (1/30, uC, 2, ), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
 #		 (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
@@ -895,48 +956,6 @@ useSomebodyChorusBeats = [(1/300, placeHolder, 1, ""),
 #		 (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uC7, 1),
 #		 (1/240, uA7, 1)]
 
-
-
-
-jingleBellsPathToSong = '../Music/jingle_bells.mid'
-twinkleStarPathToSong = '../Music/twinkle_twinkle.mid'
-merryChristmasPathToSong = '../Music/merry_christmas.mp3'
-greenslevesPathToSong = '../Music/greensleves.mid'
-teenSpiritPathToSong = '../Music/teen_spirit_chorus.mp3'
-useSomebodyPathToSong = '../Music/use_somebody_chorus.mp3'
-incubusDrivePathToSong = '../Music/incubus_drive.mp3'
-
-sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
-#sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 132, pathToSong = jingleBellsPathToSong, fileName = 'jingle_bells'))
-#sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
-#sm.add_widget(AnimateScene(name='greensleeves', beats = greenslevesBeats, bpm = 131.25, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))
-#sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
-sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyChorusBeats, bpm = 158, pathToSong = useSomebodyPathToSong, fileName = 'use_somebody'))
-sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 148, pathToSong = teenSpiritPathToSong, fileName = 'teen_spirit_chorus'))
-#teen spirit bpm 131.25
-
-
-
-if __name__ == '__main__':
-	GuitarUI().run()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#old beats
 # jingleBellsBeats = [1/60,
 #		 1/60, 1/60, 1/120,
 #		 1/60, 1/60, 1/120,
