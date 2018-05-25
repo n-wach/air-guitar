@@ -227,10 +227,7 @@ class AnimateScene(Screen):
         #    self.playSound()
 
         if(self.index >= len(self.beats)):
-            self.animationState = False
-            self.tupleNum = 0
-            self.index = 0
-            manager.set_event('retractAll')
+           self.stopSong()
 
 
         self.r = random.uniform(0.0, 1.0)
