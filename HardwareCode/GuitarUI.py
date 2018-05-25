@@ -722,6 +722,11 @@ a = [0, 0, 0, 0, 0, 1,  #stepper position 3
     0, 0, 0, 0, 0, 0,
     0, 0, 0, 1, 1, 0]
 
+#uD = [-1, -1, -1, 2, 3, 2] # stepper position 1
+D = [0, 0, 0, 0, 0, 0,
+    1, 0, 1, 0, 0, 0,
+    0, 1]
+
 #SOFTWARE CHORDS-- what should light up
 placeHolder = [-1, -1, -1, -1, -1, -1]
 uF = [1, 3, 3, -1, -1, -1] #stepper position 1
