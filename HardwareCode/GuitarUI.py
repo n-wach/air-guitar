@@ -31,7 +31,7 @@ manager.start()
 manager.set_state('PISTON')
     
 carriage = Stepper.Stepper(speed = 12000, microSteps = 4)
-carriage.setAccel(10000)
+carriage.setAccel(1000)
 
 ###home the stepper
 carriage.home(0)   #direction 0
@@ -83,6 +83,7 @@ def hardware(pos, chord):
 
     elif(chord == "Bb"):
         manager.set_event('retractAll')
+        
         manager.set_event('playBbChord')
         print("play Bb chord event")
 
