@@ -31,7 +31,7 @@ manager.start()
 manager.set_state('PISTON')
     
 carriage = Stepper.Stepper(speed = 12000, microSteps = 4)
-carriage.setAccel(5000)
+carriage.setAccel(10000)
 
 ###home the stepper
 carriage.home(0)   #direction 0
@@ -54,67 +54,67 @@ def hardwareThread(pos, chord):
     Thread(target = hardware(pos, chord)).start
 
 def hardware(pos, chord):
-	manager.set_event('retractAll')
+    manager.set_event('retractAll')
 
-	if(pos == 1):
-		carriagePos = 1
-		carriage.goToPosition(carriagePos1)
-		print("carriage to pos 1 = center at tab 2")
+    if(pos == 1):
+        carriagePos = 1
+        carriage.goToPosition(carriagePos1)
+        print("carriage to pos 1 = center at tab 2")
 
-	if(pos == 2):
-		carriagePos = 2
-		carriage.goToPosition(carriagePos2)
-		print("carriage to pos 2 = center at tab 4")
+    if(pos == 2):
+        carriagePos = 2
+        carriage.goToPosition(carriagePos2)
+        print("carriage to pos 2 = center at tab 4")
 
-	if(pos == 3):
-		carriagePos = 3
-		carriage.goToPosition(carriagePos3)
-		print("carriage to pos 3 = center at tab 5")
+    if(pos == 3):
+        carriagePos = 3
+        carriage.goToPosition(carriagePos3)
+        print("carriage to pos 3 = center at tab 5")
 
-	if(pos == 4):
-		carriagePos = 4
-		carriage.goToPosition(carriagePos4)
-		print("carriage to pos 4 = center at tab 6")
+    if(pos == 4):
+        carriagePos = 4
+        carriage.goToPosition(carriagePos4)
+        print("carriage to pos 4 = center at tab 6")
 
-	if(chord == "F"):
-		manager.set_event('retractAll')
-		manager.set_event('playFChord')
-		print("play F chord event")
+    if(chord == "F"):
+        manager.set_event('retractAll')
+        manager.set_event('playFChord')
+        print("play F chord event")
 
-	elif(chord == "Bb"):
-		manager.set_event('retractAll')
-		manager.set_event('playBbChord')
-		print("play Bb chord event")
+    elif(chord == "Bb"):
+        manager.set_event('retractAll')
+        manager.set_event('playBbChord')
+        print("play Bb chord event")
 
-	elif(chord == "D5"):
-		manager.set_event('retractAll')
-		manager.set_event('playD5Chord')
-		print("play D5 chord event")
+    elif(chord == "D5"):
+        manager.set_event('retractAll')
+        manager.set_event('playD5Chord')
+        print("play D5 chord event")
 
-	elif(chord == "Ab"):
-		manager.set_event('retractAll')
-		manager.set_event('playAbChord')
-		print("play Ab chord event")
+    elif(chord == "Ab"):
+        manager.set_event('retractAll')
+        manager.set_event('playAbChord')
+        print("play Ab chord event")
 
-	elif(chord == "Db"):
-		manager.set_event('retractAll')
-		manager.set_event('playDbChord')
-		print("play Db chord event")
+    elif(chord == "Db"):
+        manager.set_event('retractAll')
+        manager.set_event('playDbChord')
+        print("play Db chord event")
 
-	elif(chord == "C"):
-		manager.set_event('retractAll')
-		manager.set_event('playCChord')
-		print("play C chord event")
+    elif(chord == "C"):
+        manager.set_event('retractAll')
+        manager.set_event('playCChord')
+        print("play C chord event")
 
-	elif(chord == "e"):
-		manager.set_event('retractAll')
-		manager.set_event('playeChord')
-		print("play e chord event")
+    elif(chord == "e"):
+        manager.set_event('retractAll')
+        manager.set_event('playeChord')
+        print("play e chord event")
 
-	elif(chord == "a"):
-		manager.set_event('retractAll')
-		manager.set_event('playaChord')
-		print("play a chord event"
+    elif(chord == "a"):
+        manager.set_event('retractAll')
+        manager.set_event('playaChord')
+        print("play a chord event")
 
 
 #ignore this for now it doesn't work. This is supposed to play a song
@@ -218,8 +218,9 @@ class AnimateScene(Screen):
                 t = threading.Timer(self.pathSize * 0.00000015, self.playSound)
                 t.start()
             if(self.name == "useSomebody"):
-                t = threading.Timer(self.pathSize * 0.00000020, self.playSound)
+                t = threading.Timer(self.pathSize * 0.00000010, self.playSound)    #0.00000020
                 t.start()
+                
         # if(self.index == 1):
         #    self.playSound()
 
@@ -299,8 +300,8 @@ class AnimateScene(Screen):
             self.tupleNum = 0
             manager.set_event('retractAll')
 
-	def quitUI(self):
-		quit()
+    def quitUI(self):
+        quit()
 
 
 
@@ -310,9 +311,9 @@ Builder.load_string("""
     FloatLayout:
         size_hint: None, None  #Needed to be able to define define height and width of widgets
         Label:
+            size: 400, 100
             id: selection
             size_hint: None,None
-            size: 400, 100
             center_x: root.center_x
             center_y: root.center_y * 1.8
             font_size: 75
@@ -351,6 +352,18 @@ Builder.load_string("""
             on_release:
                 root.manager.transition.direction = 'left'
                 root.manager.current = 'teenSpirit'
+                
+        Button:
+            text: 'Exit'
+            font_size: 40
+            size: root.getWindowWidth()/20, root.getWindowWidth()/40
+            center_x: root.center_x/5
+            center_y: root.center_y/1.5
+            background_color: 0, 0, 0, 1
+        #start the animation by pressing the button
+            on_release:
+                root.stopSong()
+                root.quitUI()
 
         #~ Button:  #to greensleves scene
             #~ size_hint: None,None
@@ -766,7 +779,7 @@ teenSpiritBeats = [(1/60, placeHolder, 1, ""),  #4:06
 
         (1/240, uF, 1, "F")]
 
-useSomebodyChorusBeats = [(1/300, placeHolder, 1, ""),
+useSomebodyChorusBeats = [(1/200, placeHolder, 1, ""),
     (1/90, uC, 2, "C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),   #CEFF
     (1/90, ue, 1, "e"), (1/60, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"),
     (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
@@ -787,7 +800,7 @@ useSomebodyChorusBeats = [(1/300, placeHolder, 1, ""),
     (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
     (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
 
-    (1/90, uC, 2, "C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),   #CEFF
+    (1/90, uC, 2, " C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),   #CEFF
     (1/90, ue, 1, "e"), (1/60, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"),
     (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
     (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
@@ -848,83 +861,83 @@ if __name__ == '__main__':
 
 #old beats
 # teenSpiritBeats = [(1/60, placeHolder, 2),  #4:06
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
-#		 (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
+#        (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
 #
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#        (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
 #
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#        (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
 #
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#        (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
 #
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#        (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
 #
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#        (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
 #
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#        (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
 #
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#        (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
 #
-#		 (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#        (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#        (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
 #
-#		 # (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 # (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
-#		 #
-#		 # (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
-#		 # (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#        # (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#        # (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
+#        #
+#        # (1/45, uF, 1), (1/15, uF, 1), (1/30, uF, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uBb, 1), (1/15, uBb, 1), (1/15, uBb, 1), (1/30, uD5, 1),
+#        # (1/45, uAb, 3), (1/15, uAb, 3), (1/30, uAb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uDb, 3), (1/15, uDb, 3), (1/15, uDb, 3), (1/30, uD5, 1),
 #
-#		 (1/240, uF, 1)]
+#        (1/240, uF, 1)]
 
 # useSomebodySoloBeats = [(1/60, placeHolder, 1),  #3:08
-#		 (1/30, uC, 2, ), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
-#		 (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-#		 (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-#		 (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+#        (1/30, uC, 2, ), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+#        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+#        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+#        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
 #
-#		 (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
-#		 (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-#		 (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-#		 (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+#        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+#        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+#        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+#        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
 #
-#		 (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
-#		 (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-#		 (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-#		 (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+#        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+#        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+#        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+#        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
 #
-#		 (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
-#		 (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-#		 (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
-#		 (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
+#        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+#        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+#        (1/180, uF, 1), (1/30, uF, 1), (1/30, uF, 1),
+#        (1/90, uF, 1), (1/90, uF, 1), (1/60, uF, 1),
 #
-#		 (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
-#		 (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
-#		 (1/240, uF, 1)]
+#        (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2), (1/30, uC, 2),
+#        (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1), (1/30, ue, 1),
+#        (1/240, uF, 1)]
 
 # incubusDriveBeats = [(1/60, placeHolder, 1),
-#		 (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
-#		 (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
-#		 (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
-#		 (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
-#		 (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
-#		 (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
-#		 (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
-#		 (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
-#		 (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uC7, 1),
-#		 (1/240, uA7, 1)]
+#        (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
+#        (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
+#        (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
+#        (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
+#        (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
+#        (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
+#        (1/30, ue, 1), (1/30, ue, 1), (1/45, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/15, ue, 1), (1/30, ue, 1), (1/30, ue7, 1), (1/15, ue7, 1), (1/15, ue7, 1),
+#        (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uA7, 1), (1/15, uA7, 1), (1/15, uA7, 1),
+#        (1/30, uC7, 1), (1/30, uC7, 1), (1/45, uC7, 1), (1/15, uC7, 1), (1/30, uC7, 1), (1/30, uC7, 1),
+#        (1/240, uA7, 1)]
 
 # jingleBellsBeats = [1/60,
 #        1/60, 1/60, 1/120,
