@@ -196,6 +196,7 @@ class AnimateScene(Screen):
     def start(self):
         if(self.index >= len(self.beats) or self.animationState == False):
             self.index = 0
+            self.tupleNum = 0
             self.runNextFrame()
 
     # def loadFile(self, filename):
@@ -225,8 +226,7 @@ class AnimateScene(Screen):
         #    self.playSound()
 
         if(self.index >= len(self.beats)):
-            self.animationState = False
-            manager.set_event('retractAll')
+           self.stopSong()
 
         self.r = random.uniform(0.0, 1.0)
         self.g = random.uniform(0.0, 1.0)
@@ -297,7 +297,6 @@ class AnimateScene(Screen):
             self.B5text = ""
             self.E6text = ""
 
-            self.tupleNum = 0
             manager.set_event('retractAll')
 
     def quitUI(self):
@@ -800,7 +799,7 @@ useSomebodyChorusBeats = [(1/200, placeHolder, 1, ""),
     (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
     (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
 
-    (1/90, uC, 2, " C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),   #CEFF
+    (1/90, uC, 2, "C"), (1/60, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"), (1/30, uC, 2, "C"),   #CEFF
     (1/90, ue, 1, "e"), (1/60, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"), (1/30, ue, 1, "e"),
     (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
     (1/90, uF, 1, "F"), (1/60, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"), (1/30, uF, 1, "F"),
