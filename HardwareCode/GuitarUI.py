@@ -31,7 +31,7 @@ manager.start()
 manager.set_state('PISTON')
 
 carriage = Stepper.Stepper(speed = 12000, microSteps = 4)
-carriage.setAccel(1000)
+carriage.setAccel(10000)
 
 ###home the stepper
 carriage.home(0)   #direction 0
@@ -87,7 +87,6 @@ def hardware(pos, chord):
 
     elif(chord == "Bb"):
         manager.set_event('retractAll')
-        
         manager.set_event('playBbChord')
         print("play Bb chord event")
 
@@ -844,7 +843,7 @@ teenSpiritBeats = [(1/60, none, 1, "", "r"),  #4:06
         (1/60, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
         (1/60, uAb, 3, "Ab", "p"), (1/60, uAb, 3, "Ab", "p"), (1/30, none, 3, "none", "r"), (1/30, uDb, 3,  "Db", "p"), (1/60, uDb, 3, "Db", "p")]     #(1/240, uF, 1, "F")]
 
-useSomebodyChorusBeats = [(1/200, none, 1, ""),
+useSomebodyChorusBeats = [(1/200, none, 1, "", "r"),
     (1/90, uC, 2, "C", "p"), (1/60, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"),   #CEFF
     (1/90, ue, 1, "e", "p"), (1/60, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"),
     (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
@@ -886,7 +885,7 @@ useSomebodyChorusBeats = [(1/200, none, 1, ""),
     (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p")]
 
 
-stayOrGoBeats = [(1/60, none, 1, ""),
+stayOrGoBeats = [(1/60, none, 1, "", "r"),
 (1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
