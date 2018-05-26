@@ -40,6 +40,27 @@ byte aChord[] = {0, 0, 0, 0, 0, 1,
                  0, 0, 0, 0, 0, 0,
                  0, 0, 0, 1, 1, 0};
 
+byte DChord[] = {0, 0, 0, 0, 0, 0,
+                 1, 0, 1, 0, 0, 0,
+                 0, 1}
+
+byte GChord[] = {0, 0, 0, 0, 0, 0,
+                 0, 0, 0, 0, 1, 0,
+                 1, 0, 0, 0, 0, 1}
+
+byte AChord[] = {0, 0, 0, 0, 0, 0,
+                 0, 1, 1, 1, 0, 0,
+                 0, 0, 0, 0, 0, 0}
+
+byte C_InvertedChord[] = {0, 1, 0, 0, 0, 0,
+                          0, 0, 0, 1, 0, 0,
+                          0, 0, 0, 1, 1, 0}
+      
+
+byte F_InvertedChord[] = {0, 1, 0, 0, 0, 0,
+                          0, 0, 0, 1, 0, 0,
+                          0, 0, 0, 1, 1, 0}
+
 byte muteBarPins[] = {9, 10};
 
 
@@ -115,6 +136,41 @@ void events::playeChord(){
 
 void events::playaChord(){
   for(int i = 0; i < sizeof(aChord); i++){
+    if(aChord[i] != 0)
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::playDChord(){
+  for(int i = 0; i < sizeof(DChord); i++){
+    if(aChord[i] != 0)
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::playGChord(){
+  for(int i = 0; i < sizeof(GChord); i++){
+    if(aChord[i] != 0)
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::playAChord(){
+  for(int i = 0; i < sizeof(AChord); i++){
+    if(aChord[i] != 0)
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::playC_InvertedChord(){
+  for(int i = 0; i < sizeof(C_InvertedChord); i++){
+    if(aChord[i] != 0)
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+}
+
+void events::playF_InvertedChord(){
+  for(int i = 0; i < sizeof(F_InvertedChord); i++){
     if(aChord[i] != 0)
       digitalWrite(lookUpTablePins[i], HIGH);
   }

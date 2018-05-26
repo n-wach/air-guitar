@@ -14,6 +14,11 @@ class PISTON:
 			playCChord
 			playeChord
 			playaChord
+			playDChord
+			playGChord
+			playAChord
+			playC_InvertedChord
+			playF_InvertedChord
 			retractAll
 			engageMuteBar
 			disengageMuteBar

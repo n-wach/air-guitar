@@ -697,7 +697,7 @@ D5 = [0, 0, 0, 0, 0, 0,   #perfect 5th, stepper position 1
     0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0]
 
-#uAb = [4, 6, 6, -1, -1, -1]   # start at stepper second position (so everything moves 3 frets up), in reality [18 + 1, 30 + 2, 30, + 3, 0, 0, 0]
+#uAb = [4, 6, 6, -1, -1, -1]
 Ab = [0, 0, 0, 0, 0, 1,  #stepper position 3
     0, 0, 0, 0, 0, 0,
     0, 0, 0, 1, 1, 0]
@@ -727,6 +727,26 @@ D = [0, 0, 0, 0, 0, 0,
     1, 0, 1, 0, 0, 0,
     0, 1]
 
+#uG = [3, 2, -1, -1, -1, 3] # stepper position 1
+G = [0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 1, 0,
+    1, 0, 0, 0, 0, 1]
+
+#uA = [-1, -1, 2, 2, 2, -1] # stepper position 1
+A = [0, 0, 0, 0, 0, 0,
+    0, 1, 1, 1, 0, 0,
+    0, 0, 0, 0, 0, 0]
+
+#uC = [-1, 3, 3, 2, 1, -1] # stepper position 1
+C = [0, 1, 0, 0, 0, 0,
+    0, 0, 0, 1, 0, 0,
+    0, 0, 0, 1, 1, 0]
+
+#uFinverted = [-1, 3, 3, 2, 1, -1] # stepper position 1
+F_Inverted = [0, 1, 0, 0, 0, 0,
+    0, 0, 0, 1, 0, 0,
+    0, 0, 0, 1, 1, 0]
+
 #SOFTWARE CHORDS-- what should light up
 placeHolder = [-1, -1, -1, -1, -1, -1]
 uF = [1, 3, 3, -1, -1, -1] #stepper position 1
@@ -740,7 +760,7 @@ ua = [5, 7, 7, -1, -1, -1] # stepper position 4
 uD = [-1, -1, -1, 2, 3, 2] # stepper position 1
 uG = [3, 2, -1, -1, -1, 3] # stepper position 1
 uA = [-1, -1, 2, 2, 2, -1] # stepper position 1
-uC = [-1, 3, 3, 2, 1, -1] # stepper position 1
+uCinverted = [-1, 3, 3, 2, 1, -1] # stepper position 1
 uFinverted = [-1, 3, 3, 2, 1, -1] # stepper position 2
 
 
@@ -840,7 +860,7 @@ stayOrGoBeats = [(1/60, placeHolder, 1, ""),
 (1/30, placeHolder, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
-(1/30, placeHolder, 1, "none", "r"), (1/30, uC, 1, "C", "p"), (1/30, uC, 1, "C", "p"), (1/30, uC, 1, "C", "p"), (1/30, uFinverted, 2, "F_inverted", "p"), (1/30, uFinverted, 2, "F_inverted", "p"), (1/30, uFinverted, 2, "F_inverted", "p"), (1/30, uFinverted, 2, "F_inverted", "p"),
+(1/30, placeHolder, 1, "none", "r"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uFinverted, 2, "F_Inverted", "p"), (1/30, uFinverted, 2, "F_Inverted", "p"), (1/30, uFinverted, 2, "F_Inverted", "p"), (1/30, uFinverted, 2, "F_Inverted", "p"),
 (1/240, uD, 1, "D", "p"),
 
 (1/30, placeHolder, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
