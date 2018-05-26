@@ -22,10 +22,3 @@ class PISTON:
 			retractAll
 			engageMuteBar
 			disengageMuteBar
-
-			
-    def tablet():
-        def values():
-            testVal = uint16_t
-        def events():
-            pass

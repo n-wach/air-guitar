@@ -9,7 +9,7 @@ static const WireValue wire_values[1] = {
   {1, 0, sizeof(uint32_t), (Value<void*>*) &PISTON::encodedChord}
 };
 
-MasterManager<State, 2, 1> manager(0x2e4ca67a, state_infos, wire_values, 0);
+MasterManager<State, 2, 1> manager(0xc947f330, state_infos, wire_values, 0);
 
 namespace IDLE {
 
@@ -67,11 +67,6 @@ void event(uint8_t ev) {
   }
 }
 
-namespace tablet {
-RemoteValue<0, uint16_t> testVal(0);
-namespace events {
 
-}
-}
 }
 

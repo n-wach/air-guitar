@@ -26,12 +26,7 @@ __attribute__((weak)) void loop();
 void event(uint8_t);
 __attribute__((weak)) void exit();
 
-namespace tablet {
-extern RemoteValue<0, uint16_t> testVal;
-namespace events {
 
-}
-}
 
 namespace events {
 void playFChord();

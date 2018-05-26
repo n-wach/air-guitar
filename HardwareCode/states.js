@@ -41,7 +41,7 @@ var PISTON = {
   },
   tablet: {
     values: {
-      testVal: new LocalValue(0, Manager.TYPE_UINT16)
+      
     },
     events: {
       
