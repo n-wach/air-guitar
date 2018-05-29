@@ -34,9 +34,14 @@ var PISTON = {
       playCChord: function playCChord() { manager.sendEvent(5, 1); },
       playeChord: function playeChord() { manager.sendEvent(6, 1); },
       playaChord: function playaChord() { manager.sendEvent(7, 1); },
-      retractAll: function retractAll() { manager.sendEvent(8, 1); },
-      engageMuteBar: function engageMuteBar() { manager.sendEvent(9, 1); },
-      disengageMuteBar: function disengageMuteBar() { manager.sendEvent(10, 1); }
+      playDChord: function playDChord() { manager.sendEvent(8, 1); },
+      playGChord: function playGChord() { manager.sendEvent(9, 1); },
+      playAChord: function playAChord() { manager.sendEvent(10, 1); },
+      playC_InvertedChord: function playC_InvertedChord() { manager.sendEvent(11, 1); },
+      playF_InvertedChord: function playF_InvertedChord() { manager.sendEvent(12, 1); },
+      retractAll: function retractAll() { manager.sendEvent(13, 1); },
+      engageMuteBar: function engageMuteBar() { manager.sendEvent(14, 1); },
+      disengageMuteBar: function disengageMuteBar() { manager.sendEvent(15, 1); }
     }
   },
   tablet: {

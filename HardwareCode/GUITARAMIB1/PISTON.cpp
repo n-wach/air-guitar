@@ -83,7 +83,7 @@ void setup() {
     pinMode(muteBarPins[i], OUTPUT);
   }
 
-  Serial.begn(9600);
+  Serial.begin(9600);
 }
 
 void enter() {
@@ -160,6 +160,52 @@ void events::playaChord() {
   //events::engageMuteBar();
   for (int i = 0; i < sizeof(aChord); i++) {
     if (aChord[i] != 0)
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+  //events::disengageMuteBar();
+}
+
+void events::playDChord() {
+  //events::engageMuteBar();
+  for (int i = 0; i < sizeof(DChord); i++) {
+    if (DChord[i] != 0)
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+  //events::disengageMuteBar();
+}
+
+void events::playGChord() {
+  //events::engageMuteBar();
+  for (int i = 0; i < sizeof(GChord); i++) {
+    if (GChord[i] != 0)
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+  //events::disengageMuteBar();
+}
+
+void events::playAChord() {
+  //events::engageMuteBar();
+  for (int i = 0; i < sizeof(AChord); i++) {
+    if (AChord[i] != 0)
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+  //events::disengageMuteBar();
+}
+
+void events::playC_InvertedChord() {
+  //events::engageMuteBar();
+  for (int i = 0; i < sizeof(C_InvertedChord); i++) {
+    if (C_InvertedChord[i] != 0)
+      digitalWrite(lookUpTablePins[i], HIGH);
+  }
+  //events::disengageMuteBar();
+}
+
+
+void events::playF_InvertedChord() {
+  //events::engageMuteBar();
+  for (int i = 0; i < sizeof(F_InvertedChord); i++) {
+    if (F_InvertedChord[i] != 0)
       digitalWrite(lookUpTablePins[i], HIGH);
   }
   //events::disengageMuteBar();

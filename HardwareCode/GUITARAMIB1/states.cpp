@@ -9,7 +9,7 @@ static const WireValue wire_values[1] = {
   {1, 0, sizeof(uint32_t), (Value<void*>*) &PISTON::encodedChord}
 };
 
-MasterManager<State, 2, 1> manager(0xc947f330, state_infos, wire_values, 0);
+MasterManager<State, 2, 1> manager(0xc41e52b9, state_infos, wire_values, 0);
 
 namespace IDLE {
 
@@ -54,12 +54,27 @@ void event(uint8_t ev) {
     events::playaChord();
     break;
   case 8:
-    events::retractAll();
+    events::playDChord();
     break;
   case 9:
-    events::engageMuteBar();
+    events::playGChord();
     break;
   case 10:
+    events::playAChord();
+    break;
+  case 11:
+    events::playC_InvertedChord();
+    break;
+  case 12:
+    events::playF_InvertedChord();
+    break;
+  case 13:
+    events::retractAll();
+    break;
+  case 14:
+    events::engageMuteBar();
+    break;
+  case 15:
     events::disengageMuteBar();
     break;
   default:
