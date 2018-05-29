@@ -143,7 +143,7 @@ def hardware(pos, chord):
     elif(chord == "F_Inverted"):
         manager.set_event('retractAll')
         manager.set_event('playC_InvertedChord')
-        print("play C_Inverted chord event")
+        print("play F_Inverted chord event")
 
 
 
@@ -757,7 +757,7 @@ a = [0, 0, 0, 0, 0, 1,  #stepper position 3
 #uD = [-1, -1, -1, 2, 3, 2] # stepper position 1
 D = [0, 0, 0, 0, 0, 0,
     1, 0, 1, 0, 0, 0,
-    0, 1]
+    0, 0, 0, 0, 1, 0]
 
 #uG = [3, 2, -1, -1, -1, 3] # stepper position 1
 G = [0, 0, 0, 0, 0, 0,
