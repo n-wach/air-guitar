@@ -30,11 +30,11 @@ manager = Manager.Manager()
 manager.start()
 manager.set_state('PISTON')
 
-carriage = Stepper.Stepper(speed = 12000, microSteps = 4)
-carriage.setAccel(10000)
+carriage = Stepper.Stepper(speed = 200, microSteps = 4, accel = 2500)
+carriage.home(0)
 
-###home the stepper
-carriage.home(0)   #direction 0
+carriage.setAccel(5000)
+carriage.setSpeed(12000)
 
 carriagePos1 = 227 #mm from home, center at tab 2
 carriagePos2 = 164 #mm from home, center at tab 4
@@ -298,16 +298,16 @@ class AnimateScene(Screen):
 
         if(self.index < len(self.beats)):
             self.beatTime = 1/(self.bpm * self.beats[self.index][0])
-            if(tuple[4] == "p")
+            if(tuple[4] == "p"):
                 self.animation = Animation(x=self.getWindowWidth()/2, y=0, duration=self.beatTime)
                 self.animation += Animation(size=(0, 0), duration=0.0)
                 self.animation += Animation(x=self.getWindowWidth(), y=0, duration=0.0)
                 self.animation += Animation(size=(10, self.getWindowHeight()), duration=0.0)
-            elif(tuple[4] == "r")
+            elif(tuple[4] == "r"):
                 self.animation = Animation(size=(0, 0), duration=0.0)
                 self.animation += Animation(x=self.getWindowWidth(), y=0, duration=self.beatTime)
                 self.animation += Animation(size=(10, self.getWindowHeight()), duration=0.0)
-            else
+            else:
                 print("ERROR IN PLAY STATE")
                 quit()
             #print(self.beatTime)
