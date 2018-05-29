@@ -36,9 +36,9 @@ carriage.home(0)
 carriage.setAccel(5000)
 carriage.setSpeed(12000)
 
-carriagePos1 = 227 #mm from home, center at tab 2
-carriagePos2 = 164 #mm from home, center at tab 4
-carriagePos3 = 137 #mm from home, center at tab 5
+carriagePos1 = 230 #mm from home, center at tab 2
+carriagePos2 = 165 #mm from home, center at tab 4
+carriagePos3 = 138 #mm from home, center at tab 5
 carriagePos4 = 110 #mm from home, center at tab 6
 
 ###########################TAB MOTOR POSITIONS##########################
