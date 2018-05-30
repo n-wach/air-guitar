@@ -245,6 +245,10 @@ class AnimateScene(Screen):
 
     def runNextFrame(self, *args):
         self.animationState = True
+        if(self.tupleNum >= len(self.beats)):
+            root.stopSong()
+            return
+            
         tuple = self.beats[self.tupleNum]
 
         if(self.index == 0):
@@ -258,8 +262,7 @@ class AnimateScene(Screen):
         # if(self.index == 1):
         #    self.playSound()
 
-        if(self.index >= len(self.beats)):
-           self.stopSong()
+        
 
 
         self.r = random.uniform(0.0, 1.0)
@@ -361,18 +364,18 @@ Builder.load_string("""
             text: 'Song Selection'
             color: 0.5, 0, 1, 1
 
-        #~ Button:  #to jingle bells scene
-            #~ size_hint: None,None
-            #~ text: 'Incubus Drive'
-            #~ font_size: 40
-            #~ size: 250, 60
-            #~ background_color: 0.5, 0.95, 0, 1
-            #~ center: root.center_x, root.center_y * (4/3)
-            #~ on_release:
-                #~ root.manager.transition.direction = 'left'
-                #~ root.manager.current = 'incubusDrive'
+        Button: 
+            size_hint: None,None
+            text: 'Should I Stay or Should I Go'
+            font_size: 40
+            size: 400, 60
+            background_color: 0.5, 0.95, 0, 1
+            center: root.center_x, root.center_y * (4/3)
+            on_release:
+                root.manager.transition.direction = 'left'
+                root.manager.current = 'stayOrGo'
 
-        Button:  #to twinkle twinkle little star scene
+        Button:  
             size_hint: None,None
             text: 'Use Somebody'
             font_size: 40
@@ -383,7 +386,7 @@ Builder.load_string("""
                 root.manager.transition.direction = 'left'
                 root.manager.current = 'useSomebody'
 
-        Button:  #to we wish you a merry christmas scene
+        Button: 
             size_hint: None,None
             text: 'Smells Like Teen Spirit'
             font_size: 40
@@ -757,7 +760,7 @@ a = [0, 0, 0, 0, 0, 1,  #stepper position 3
 #uD = [-1, -1, -1, 2, 3, 2] # stepper position 1
 D = [0, 0, 0, 0, 0, 0,
     1, 0, 1, 0, 0, 0,
-    0, 0, 0, 0, 1, 0]
+    0, 1, 0, 0, 0, 0]
 
 #uG = [3, 2, -1, -1, -1, 3] # stepper position 1
 G = [0, 0, 0, 0, 0, 0,
@@ -770,14 +773,14 @@ A = [0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0]
 
 #uC = [-1, 3, 3, 2, 1, -1] # stepper position 1
-C = [0, 1, 0, 0, 0, 0,
-    0, 0, 0, 1, 0, 0,
-    0, 0, 0, 1, 1, 0]
+C_Inverted = [0, 1, 0, 0, 0, 0,
+              0, 0, 1, 0, 0, 0,
+              0, 0, 0, 1, 1, 0]
 
-#uFinverted = [-1, 3, 3, 2, 1, -1] # stepper position 1
-F_Inverted = [0, 1, 0, 0, 0, 0,
-    0, 0, 0, 1, 0, 0,
-    0, 0, 0, 1, 1, 0]
+#uFinverted = [1, 3, -1, 2, -1, 1] # stepper position 1
+F_Inverted = [1, 0, 0, 0, 0, 1,
+              0, 0, 1, 0, 0, 0,
+              0, 0, 0, 0, 1, 0]
 
 #SOFTWARE CHORDS-- what should light up
 none = [-1, -1, -1, -1, -1, -1]
@@ -793,7 +796,7 @@ uD = [-1, -1, -1, 2, 3, 2] # stepper position 1
 uG = [3, 2, -1, -1, -1, 3] # stepper position 1
 uA = [-1, -1, 2, 2, 2, -1] # stepper position 1
 uCinverted = [-1, 3, 3, 2, 1, -1] # stepper position 1
-uFinverted = [-1, 3, 3, 2, 1, -1] # stepper position 2
+uFinverted = [1, 3, -1, 2, -1, 1] # stepper position 2
 
 
 uCsing = [-1, -1, -1, 5, -1, -1]
@@ -892,8 +895,8 @@ stayOrGoBeats = [(1/60, none, 1, "", "r"),
 (1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uFinverted, 2, "F_Inverted", "p"), (1/30, uFinverted, 2, "F_Inverted", "p"), (1/30, uFinverted, 2, "F_Inverted", "p"), (1/30, uFinverted, 2, "F_Inverted", "p"),
-(1/240, uD, 1, "D", "p"),
+(1/30, none, 1, "none", "r"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),
+(1/240, uFinverted, 1, "F_Inverted", "p"),
 
 (1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
@@ -923,6 +926,9 @@ sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to scr
 #sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
 sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyChorusBeats, bpm = 158, pathToSong = useSomebodyPathToSong, fileName = 'use_somebody'))
 sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 118.4, pathToSong = teenSpiritPathToSong, fileName = 'teen_spirit_chorus_slow'))  ##before slowdown, tempo teen spirit is 148 bpm. then, slow 20%, new temp is 118.4
+sm.add_widget(AnimateScene(name='stayOrGo', beats = stayOrGoBeats, bpm = 126, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))  ##before slowdown, tempo teen spirit is 148 bpm. then, slow 20%, new temp is 118.4
+
+
 #teen spirit bpm 131.25
 
 
