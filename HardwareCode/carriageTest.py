@@ -11,4 +11,4 @@ carriage.home(0)
 
 
 carriage.goToPosition(230)
-manager.set_event('playC_InvertedChord')
+manager.set_event('playeChord')

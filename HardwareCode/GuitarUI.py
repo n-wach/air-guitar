@@ -246,7 +246,7 @@ class AnimateScene(Screen):
     def runNextFrame(self, *args):
         self.animationState = True
         if(self.tupleNum >= len(self.beats)):
-            root.stopSong()
+            self.stopSong()
             return
             
         tuple = self.beats[self.tupleNum]
@@ -368,7 +368,7 @@ Builder.load_string("""
             size_hint: None,None
             text: 'Should I Stay or Should I Go'
             font_size: 40
-            size: 400, 60
+            size: 600, 60
             background_color: 0.5, 0.95, 0, 1
             center: root.center_x, root.center_y * (4/3)
             on_release:
@@ -381,7 +381,7 @@ Builder.load_string("""
             font_size: 40
             size: 500, 60
             background_color: 0.4, 0, 0.5, 0.8
-            center: root.center_x, root.center_y / 1.5
+            center: root.center_x, root.center_y * (3/3)
             on_release:
                 root.manager.transition.direction = 'left'
                 root.manager.current = 'useSomebody'
@@ -392,7 +392,7 @@ Builder.load_string("""
             font_size: 40
             size: 650, 60
             background_color: 1, 0, 0.8, 1
-            center: root.center_x, root.center_y / 3
+            center: root.center_x, root.center_y * (2/3)
             on_release:
                 root.manager.transition.direction = 'left'
                 root.manager.current = 'teenSpirit'
@@ -409,16 +409,6 @@ Builder.load_string("""
                 root.stopSong()
                 root.quitUI()
 
-        #~ Button:  #to greensleves scene
-            #~ size_hint: None,None
-            #~ text: 'Greensleeves'
-            #~ font_size: 40
-            #~ size: 250, 60
-            #~ background_color: 0, 1, 0, 0.6
-            #~ center: root.center_x, root.center_y
-            #~ on_release:
-                #~ root.manager.transition.direction = 'left'
-                #~ root.manager.current = 'greensleeves'
 
 <AnimateScene>:
     #assign the ObjectProperty beat_1 defined above in the Python to the id _beat_1, which belongs to the rectangular label a few lines down. You can do this because variables of type ObjectProperty can refer to any object
@@ -739,8 +729,8 @@ Ab = [0, 0, 0, 0, 0, 1,  #stepper position 3
 
 #uDb = [-1, 4, 6, 6, -1, -1]#stepper position 3
 Db = [0, 0, 0, 0, 1, 0, #stepper position 3
-    0, 0, 0, 0, 0, 0,
-    0, 0, 1, 1, 0, 0]
+      0, 0, 0, 0, 0, 0,
+      0, 0, 1, 1, 0, 0]
 
 #uC = [-1, 3, 5, 5, -1, -1] # stepper position 2
 C = [0, 0, 0, 0, 1, 0, #stepper position 2
@@ -787,8 +777,8 @@ none = [-1, -1, -1, -1, -1, -1]
 uF = [1, 3, 3, -1, -1, -1] #stepper position 1
 uBb = [-1, 1, 3, 3, -1, -1]#stepper position 1
 uD5 = [-1, 0, 0, -1, -1, -1] #perfect 5th, stepper position 1
-uAb = [4, 6, 6, -1, -1, -1]   # stepper position 3
-uDb = [-1, 4, 6, 6, -1, -1]#stepper position 3
+uAb = [4, 6, 6, 5, 4, 4]   # stepper position 3
+uDb = [4, 4, 6, 6, 6, 4]#stepper position 3
 uC = [-1, 3, 5, 5, -1, -1] # stepper position 2
 ue = [-1, 2, 2, -1, -1, -1] # stepper position 1
 ua = [5, 7, 7, -1, -1, -1] # stepper position 4
@@ -796,7 +786,7 @@ uD = [-1, -1, -1, 2, 3, 2] # stepper position 1
 uG = [3, 2, -1, -1, -1, 3] # stepper position 1
 uA = [-1, -1, 2, 2, 2, -1] # stepper position 1
 uCinverted = [-1, 3, 3, 2, 1, -1] # stepper position 1
-uFinverted = [1, 3, -1, 2, -1, 1] # stepper position 2
+uFinverted = [1, 3, -1, 2, -1, 1] # stepper position 1
 
 
 uCsing = [-1, -1, -1, 5, -1, -1]
@@ -815,42 +805,42 @@ teenSpiritBeats = [(1/60, none, 1, "", "r"),  #4:06
         # (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
         # (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
 
-        (1/60, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
+        (1/60, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
         (1/60, uAb, 3, "Ab", "p"), (1/60, uAb, 3, "Ab", "p"), (1/30, none, 3, "none", "r"), (1/30, uDb, 3,  "Db", "p"), (1/60, uDb, 3, "Db", "p"),
 
-        (1/60, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
+        (1/60, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
         (1/60, uAb, 3, "Ab", "p"), (1/60, uAb, 3, "Ab", "p"), (1/30, none, 3, "none", "r"), (1/30, uDb, 3,  "Db", "p"), (1/60, uDb, 3, "Db", "p"),
 
-        (1/60, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
+        (1/60, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
         (1/60, uAb, 3, "Ab", "p"), (1/60, uAb, 3, "Ab", "p"), (1/30, none, 3, "none", "r"), (1/30, uDb, 3,  "Db", "p"), (1/60, uDb, 3, "Db", "p"),
 
-        (1/60, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
+        (1/60, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
         (1/60, uAb, 3, "Ab", "p"), (1/60, uAb, 3, "Ab", "p"), (1/30, none, 3, "none", "r"), (1/30, uDb, 3,  "Db", "p"), (1/60, uDb, 3, "Db", "p"),
 
-        (1/60, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
+        (1/60, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
         (1/60, uAb, 3, "Ab", "p"), (1/60, uAb, 3, "Ab", "p"), (1/30, none, 3, "none", "r"), (1/30, uDb, 3,  "Db", "p"), (1/60, uDb, 3, "Db", "p"),
 
-        (1/60, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
+        (1/60, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
         (1/60, uAb, 3, "Ab", "p"), (1/60, uAb, 3, "Ab", "p"), (1/30, none, 3, "none", "r"), (1/30, uDb, 3,  "Db", "p"), (1/60, uDb, 3, "Db", "p"),
 
-        (1/60, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
+       (1/60, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
         (1/60, uAb, 3, "Ab", "p"), (1/60, uAb, 3, "Ab", "p"), (1/30, none, 3, "none", "r"), (1/30, uDb, 3,  "Db", "p"), (1/60, uDb, 3, "Db", "p"),
 
-        (1/60, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
+        (1/60, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
         (1/60, uAb, 3, "Ab", "p"), (1/60, uAb, 3, "Ab", "p"), (1/30, none, 3, "none", "r"), (1/30, uDb, 3,  "Db", "p"), (1/60, uDb, 3, "Db", "p"),
 
 
-        (1/60, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
+        (1/60, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
         (1/60, uAb, 3, "Ab", "p"), (1/60, uAb, 3, "Ab", "p"), (1/30, none, 3, "none", "r"), (1/30, uDb, 3,  "Db", "p"), (1/60, uDb, 3, "Db", "p"),
 
-        (1/60, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
+        (1/60, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, none, 1, "none", "r"), (1/30, uBb, 1, "Bb", "p"), (1/60, uBb, 1, "Bb" ,"p"),
         (1/60, uAb, 3, "Ab", "p"), (1/60, uAb, 3, "Ab", "p"), (1/30, none, 3, "none", "r"), (1/30, uDb, 3,  "Db", "p"), (1/60, uDb, 3, "Db", "p")]     #(1/240, uF, 1, "F")]
 
 useSomebodyChorusBeats = [(1/200, none, 1, "", "r"),
-    (1/90, uC, 2, "C", "p"), (1/60, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"),   #CEFF
+    (1/90, uCinverted, 1, "C_Inverted", "p"), (1/60, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 21, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),   #CEFF
     (1/90, ue, 1, "e", "p"), (1/60, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
 
     (1/90, uC, 2, "C", "p"), (1/60, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"),   #CEFF
     (1/90, ue, 1, "e", "p"), (1/60, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"),
