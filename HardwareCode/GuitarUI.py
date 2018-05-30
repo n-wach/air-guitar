@@ -711,10 +711,10 @@ F = [0, 0, 0, 0, 0, 1,   #stepper position 1
     0, 0, 0, 0, 0, 0,
     0, 0, 0, 1, 1, 0]
 
-#uBb = [-1, 1, 3, 3, -1, -1]#stepper position 1
-Bb = [0, 0, 0, 0, 1, 0,   #stepper position 1
-    0, 0, 0, 0, 0, 0,
-    0, 0, 1, 1, 0, 0]
+#uBb = [1, 1, 3, 3, 3, 1]#stepper position 1
+Bb = [1, 0, 0, 0, 1, 1,  
+      0, 0, 0, 0, 0, 0,
+      0, 1, 1, 1, 0, 0]
 
 
 #uD5 = [-1, 0, 0, -1, -1, -1] #perfect 5th, stepper position 1
@@ -775,7 +775,7 @@ F_Inverted = [1, 0, 0, 0, 0, 1,
 #SOFTWARE CHORDS-- what should light up
 none = [-1, -1, -1, -1, -1, -1]
 uF = [1, 3, 3, -1, -1, -1] #stepper position 1
-uBb = [-1, 1, 3, 3, -1, -1]#stepper position 1
+uBb = [1, 3, 3, 2, 1, 1]#stepper position 1
 uD5 = [-1, 0, 0, -1, -1, -1] #perfect 5th, stepper position 1
 uAb = [4, 6, 6, 5, 4, 4]   # stepper position 3
 uDb = [4, 4, 6, 6, 6, 4]#stepper position 3
