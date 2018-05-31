@@ -248,7 +248,7 @@ class AnimateScene(Screen):
         if(self.tupleNum >= len(self.beats)):
             self.stopSong()
             return
-            
+
         tuple = self.beats[self.tupleNum]
 
         if(self.index == 0):
@@ -262,7 +262,7 @@ class AnimateScene(Screen):
         # if(self.index == 1):
         #    self.playSound()
 
-        
+
 
 
         self.r = random.uniform(0.0, 1.0)
@@ -364,7 +364,7 @@ Builder.load_string("""
             text: 'Song Selection'
             color: 0.5, 0, 1, 1
 
-        Button: 
+        Button:
             size_hint: None,None
             text: 'Should I Stay or Should I Go'
             font_size: 40
@@ -375,7 +375,7 @@ Builder.load_string("""
                 root.manager.transition.direction = 'left'
                 root.manager.current = 'stayOrGo'
 
-        Button:  
+        Button:
             size_hint: None,None
             text: 'Use Somebody'
             font_size: 40
@@ -386,7 +386,7 @@ Builder.load_string("""
                 root.manager.transition.direction = 'left'
                 root.manager.current = 'useSomebody'
 
-        Button: 
+        Button:
             size_hint: None,None
             text: 'Smells Like Teen Spirit'
             font_size: 40
@@ -712,7 +712,7 @@ F = [0, 0, 0, 0, 0, 1,   #stepper position 1
     0, 0, 0, 1, 1, 0]
 
 #uBb = [1, 1, 3, 3, 3, 1]#stepper position 1
-Bb = [1, 0, 0, 0, 1, 1,  
+Bb = [1, 0, 0, 0, 1, 1,
       0, 0, 0, 0, 0, 0,
       0, 1, 1, 1, 0, 0]
 
@@ -793,7 +793,7 @@ uCsing = [-1, -1, -1, 5, -1, -1]
 uFsing = [-1, -1, -1, -1, 6, -1]
 
 
-#(beatLength, tonality chord array, tab stepper position)
+#(beatLength, tonality chord array, tab stepper position, name of hardware chord for manager event above, rest or play)
 
 teenSpiritBeats = [(1/60, none, 1, "", "r"),  #4:06
         # (1/60, uCsing, 2), (1/60, uFsing, 2), (1/30, uCsing, 2), (1/30, uCsing, 2), (1/60, uFsing, 2),
@@ -878,7 +878,22 @@ useSomebodyChorusBeats = [(1/200, none, 1, "", "r"),
     (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p")]
 
 
-stayOrGoBeats = [(1/60, none, 1, "", "r"),
+stayOrGoBeats = [(1/60, none, 1, "", "r"),   #######next is beginning, DGD 4x not repeated
+
+(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/240, uD, 1, "D", "p"),
+
+(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/240, uD, 1, "D", "p"),
+
+(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/240, uD, 1, "D", "p"),
+
+(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/240, uD, 1, "D", "p"),
+
+
+####1st cycle
 (1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
@@ -891,6 +906,24 @@ stayOrGoBeats = [(1/60, none, 1, "", "r"),
 (1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
+(1/30, none, 1, "none", "r"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"),
+(1/240, uA, 1, "A", "p"),
+
+(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/240, uD, 1, "D", "p"),
+
+
+
+###repeated: 2nd cycle
+(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/240, uD, 1, "D", "p"),
+
+(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/240, uD, 1, "D", "p"),
+
+(1/30, none, 1, "none", "r"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),
+(1/240, uFinverted, 1, "F_Inverted", "p"),
+
 (1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
@@ -898,7 +931,7 @@ stayOrGoBeats = [(1/60, none, 1, "", "r"),
 (1/240, uA, 1, "A", "p"),
 
 (1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
-(1/240, uD, 1, "D", "p"),
+(1/240, uD, 1, "D", "p")
 ]
 
 jingleBellsPathToSong = '../Music/jingle_bells.mid'
