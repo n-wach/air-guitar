@@ -263,7 +263,7 @@ class AnimateScene(Screen):
                 t.start()
             elif(self.name == "stayOrGo"):
                 print(self.name)
-                t = threading.Timer(self.pathSize * 0.00000170, self.playSound)   
+                t = threading.Timer(self.pathSize * 0.00000150, self.playSound)   
                 t.start()
 
         # if(self.index == 1):
@@ -957,7 +957,7 @@ sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to scr
 #sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
 sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyChorusBeats, bpm = 158, pathToSong = useSomebodyPathToSong, fileName = 'use_somebody'))
 sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 118.4, pathToSong = teenSpiritPathToSong, fileName = 'teen_spirit_chorus_slow'))  ##before slowdown, tempo teen spirit is 148 bpm. then, slow 20%, new temp is 118.4
-sm.add_widget(AnimateScene(name='stayOrGo', beats = stayOrGoBeats, bpm = 141.75, pathToSong = stayOrGoPathToSong, fileName = 'stay_or_go'))  
+sm.add_widget(AnimateScene(name='stayOrGo', beats = stayOrGoBeats, bpm = 139.5, pathToSong = stayOrGoPathToSong, fileName = 'stay_or_go'))  
 
 
 #teen spirit bpm 131.25
