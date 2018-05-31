@@ -59,91 +59,91 @@ def hardware(pos, chord):
     if(pos == 1):
         carriagePos = 1
         carriage.goToPosition(carriagePos1)
-        print("carriage to pos 1 = center at tab 2")
+        #print("carriage to pos 1 = center at tab 2")
 
     if(pos == 2):
         carriagePos = 2
         carriage.goToPosition(carriagePos2)
-        print("carriage to pos 2 = center at tab 4")
+        #print("carriage to pos 2 = center at tab 4")
 
     if(pos == 3):
         carriagePos = 3
         carriage.goToPosition(carriagePos3)
-        print("carriage to pos 3 = center at tab 5")
+        #print("carriage to pos 3 = center at tab 5")
 
     if(pos == 4):
         carriagePos = 4
         carriage.goToPosition(carriagePos4)
-        print("carriage to pos 4 = center at tab 6")
+        #print("carriage to pos 4 = center at tab 6")
 
     if(chord == "none"):
         manager.set_event('retractAll')
-        print("")
+        #print("")
 
     if(chord == "F"):
         manager.set_event('retractAll')
         manager.set_event('playFChord')
-        print("play F chord event")
+        #print("play F chord event")
 
     elif(chord == "Bb"):
         manager.set_event('retractAll')
         manager.set_event('playBbChord')
-        print("play Bb chord event")
+        #print("play Bb chord event")
 
     elif(chord == "D5"):
         manager.set_event('retractAll')
         manager.set_event('playD5Chord')
-        print("play D5 chord event")
+        #print("play D5 chord event")
 
     elif(chord == "Ab"):
         manager.set_event('retractAll')
         manager.set_event('playAbChord')
-        print("play Ab chord event")
+        #print("play Ab chord event")
 
     elif(chord == "Db"):
         manager.set_event('retractAll')
         manager.set_event('playDbChord')
-        print("play Db chord event")
+        #print("play Db chord event")
 
     elif(chord == "C"):
         manager.set_event('retractAll')
         manager.set_event('playCChord')
-        print("play C chord event")
+        #print("play C chord event")
 
     elif(chord == "e"):
         manager.set_event('retractAll')
         manager.set_event('playeChord')
-        print("play e chord event")
+        #print("play e chord event")
 
     elif(chord == "a"):
         manager.set_event('retractAll')
         manager.set_event('playaChord')
-        print("play a chord event")
+        #print("play a chord event")
 
     elif(chord == "D"):
         manager.set_event('retractAll')
         manager.set_event('playDChord')
-        print("play D chord event")
+        #print("play D chord event")
 
     elif(chord == "G"):
         manager.set_event('retractAll')
         manager.set_event('playGChord')
-        print("play G chord event")
+        #print("play G chord event")
 
     elif(chord == "A"):
         manager.set_event('retractAll')
         manager.set_event('playAChord')
-        print("play A chord event")
+        #print("play A chord event")
 
     elif(chord == "C_Inverted"):
         manager.set_event('retractAll')
         manager.set_event('playC_InvertedChord')
-        print("play C_Inverted chord event")
+        #print("play C_Inverted chord event")
 
     elif(chord == "F_Inverted"):
         manager.set_event('retractAll')
         manager.set_event('playC_InvertedChord')
-        print("play F_Inverted chord event")
+        #print("play F_Inverted chord event")
 
 
 
@@ -156,6 +156,9 @@ class SongSelectionScene(Screen):
 
     def getWindowHeight(self):
         return Window.height
+
+    def quitUI(self):
+        quit()
 
 class AnimateScene(Screen):
     #beat_1 and triangle are of type ObjectProperty, which means they are of any object type, therefore they can be assigned to any object of any kind later in the code
@@ -255,8 +258,12 @@ class AnimateScene(Screen):
             if(self.name == "teenSpirit"):
                 t = threading.Timer(self.pathSize * 0.00000015, self.playSound)
                 t.start()
-            if(self.name == "useSomebody"):
+            elif(self.name == "useSomebody"):
                 t = threading.Timer(self.pathSize * 0.00000010, self.playSound)    #0.00000020
+                t.start()
+            elif(self.name == "stayOrGo"):
+                print(self.name)
+                t = threading.Timer(self.pathSize * 0.00000170, self.playSound)   
                 t.start()
 
         # if(self.index == 1):
@@ -406,7 +413,6 @@ Builder.load_string("""
             background_color: 0, 0, 0, 1
         #start the animation by pressing the button
             on_release:
-                root.stopSong()
                 root.quitUI()
 
 
@@ -881,57 +887,57 @@ useSomebodyChorusBeats = [(1/200, none, 1, "", "r"),
 stayOrGoBeats = [(1/60, none, 1, "", "r"),   #######next is beginning, DGD 4x not repeated
 
 (1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/240, uD, 1, "D", "p"),   
+
+(1/30, none, 1, "D", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/30, none, 1, "D", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
-(1/240, uD, 1, "D", "p"),
-
-(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/30, none, 1, "D", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
 
 ####1st cycle
-(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/30, none, 1, "D", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/30, none, 1, "D", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),
+(1/30, none, 1, "D", "r"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),
 (1/240, uFinverted, 1, "F_Inverted", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/30, none, 1, "F_Inverted", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"),
+(1/30, none, 1, "D", "r"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"),
 (1/240, uA, 1, "A", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/30, none, 1, "A", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
 
 
 ###repeated: 2nd cycle
-(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/30, none, 1, "D", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/30, none, 1, "D", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),
+(1/30, none, 1, "D", "r"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),
 (1/240, uFinverted, 1, "F_Inverted", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/30, none, 1, "F_Inverted", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
 (1/240, uD, 1, "D", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"),
+(1/30, none, 1, "D", "r"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"), (1/30, uA, 1, "A", "p"),
 (1/240, uA, 1, "A", "p"),
 
-(1/30, none, 1, "none", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
-(1/240, uD, 1, "D", "p")
+(1/30, none, 1, "A", "r"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uD, 1, "D", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"), (1/30, uG, 1, "G", "p"),
+(1/240, uD, 1, "D", "p"),
 ]
 
 jingleBellsPathToSong = '../Music/jingle_bells.mid'
@@ -941,6 +947,8 @@ greenslevesPathToSong = '../Music/greensleves.mid'
 teenSpiritPathToSong = '../Music/teen_spirit_chorus_slow.mp3'
 useSomebodyPathToSong = '../Music/use_somebody_chorus.mp3'
 incubusDrivePathToSong = '../Music/incubus_drive.mp3'
+stayOrGoPathToSong = '../Music/stay_or_go.mp3'
+
 
 sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to screenmanager
 #sm.add_widget(AnimateScene(name='jingleBells', beats = jingleBellsBeats, bpm = 132, pathToSong = jingleBellsPathToSong, fileName = 'jingle_bells'))
@@ -949,7 +957,7 @@ sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to scr
 #sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
 sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyChorusBeats, bpm = 158, pathToSong = useSomebodyPathToSong, fileName = 'use_somebody'))
 sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 118.4, pathToSong = teenSpiritPathToSong, fileName = 'teen_spirit_chorus_slow'))  ##before slowdown, tempo teen spirit is 148 bpm. then, slow 20%, new temp is 118.4
-sm.add_widget(AnimateScene(name='stayOrGo', beats = stayOrGoBeats, bpm = 126, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))  ##before slowdown, tempo teen spirit is 148 bpm. then, slow 20%, new temp is 118.4
+sm.add_widget(AnimateScene(name='stayOrGo', beats = stayOrGoBeats, bpm = 141.75, pathToSong = stayOrGoPathToSong, fileName = 'stay_or_go'))  
 
 
 #teen spirit bpm 131.25
