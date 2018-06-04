@@ -144,6 +144,7 @@ def hardware(pos, chord):
         manager.set_event('retractAll')
         manager.set_event('playC_InvertedChord')
         #print("play F_Inverted chord event")
+        
 
 
 
@@ -259,11 +260,12 @@ class AnimateScene(Screen):
                 t = threading.Timer(self.pathSize * 0.00000015, self.playSound)
                 t.start()
             elif(self.name == "useSomebody"):
-                t = threading.Timer(self.pathSize * 0.00000010, self.playSound)    #0.00000020
+                t = threading.Timer(self.pathSize * 0.00000045, self.playSound)    #0.00000020
                 t.start()
             elif(self.name == "stayOrGo"):
                 print(self.name)
-                t = threading.Timer(self.pathSize * 0.00000150, self.playSound)   
+                #self.playSound()
+                t = threading.Timer(self.pathSize * 0.00000170, self.playSound)   
                 t.start()
 
         # if(self.index == 1):
@@ -337,6 +339,7 @@ class AnimateScene(Screen):
 
             self.E1g = 0
             self.A2g = 0
+    
             self.D3g = 0
             self.G4g = 0
             self.B5g = 0
@@ -350,6 +353,8 @@ class AnimateScene(Screen):
             self.E6text = ""
 
             manager.set_event('retractAll')
+            carriage.home(0)
+            #manager.set_event(
 
     def quitUI(self):
         quit()
@@ -791,8 +796,8 @@ ua = [5, 7, 7, -1, -1, -1] # stepper position 4
 uD = [-1, -1, -1, 2, 3, 2] # stepper position 1
 uG = [3, 2, -1, -1, -1, 3] # stepper position 1
 uA = [-1, -1, 2, 2, 2, -1] # stepper position 1
-uCinverted = [-1, 3, 3, 2, 1, -1] # stepper position 1
-uFinverted = [1, 3, -1, 2, -1, 1] # stepper position 1
+uCinverted = [3, 3, 2, -1, 1, -1] # stepper position 1
+uFinverted = [1, 3, 3, 2, 1, 1] # stepper position 1
 
 
 uCsing = [-1, -1, -1, 5, -1, -1]
@@ -848,40 +853,40 @@ useSomebodyChorusBeats = [(1/200, none, 1, "", "r"),
     (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
     (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
 
-    (1/90, uC, 2, "C", "p"), (1/60, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"),   #CEFF
+    (1/90, uCinverted, 1, "C_Inverted", "p"), (1/60, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 21, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),   #CEFF
     (1/90, ue, 1, "e", "p"), (1/60, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
 
-    (1/90, uC, 2, "C", "p"), (1/60, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"),   #CEFF
+    (1/90, uCinverted, 1, "C_Inverted", "p"), (1/60, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),   #CEFF
     (1/90, ue, 1, "e", "p"), (1/60, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
 
-    (1/90, uC, 2, "C", "p"), (1/60, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"),   #CEFF
+    (1/90, uCinverted, 1, "C_Inverted", "p"), (1/60, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),   #CEFF
     (1/90, ue, 1, "e", "p"), (1/60, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
 
-    (1/90, uC, 2, "C", "p"), (1/60, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"),   #CEFF
+    (1/90, uCinverted, 1, "C_Inverted", "p"), (1/60, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),   #CEFF
     (1/90, ue, 1, "e", "p"), (1/60, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
 
-    (1/90, uC, 2, "C", "p"), (1/60, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"),   #CEFF
+    (1/90, uCinverted, 1, "C_Inverted", "p"), (1/60, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),   #CEFF
     (1/90, ue, 1, "e", "p"), (1/60, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
 
-    (1/90, uC, 2, "C", "p"), (1/60, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"),   #CEFF
+    (1/90, uCinverted, 1, "C_Inverted", "p"), (1/60, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),   #CEFF
     (1/90, ue, 1, "e", "p"), (1/60, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
 
-    (1/90, uC, 2, "C", "p"), (1/60, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"), (1/30, uC, 2, "C", "p"),   #CEFF
+    (1/90, uCinverted, 1, "C_Inverted", "p"), (1/60, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"), (1/30, uCinverted, 1, "C_Inverted", "p"),   #CEFF
     (1/90, ue, 1, "e", "p"), (1/60, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"), (1/30, ue, 1, "e", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"),
-    (1/90, uF, 1, "F", "p"), (1/60, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p"), (1/30, uF, 1, "F", "p")]
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"),
+    (1/90, uFinverted, 1, "F_Inverted", "p"), (1/60, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p"), (1/30, uFinverted, 1, "F_Inverted", "p")]
 
 
 stayOrGoBeats = [(1/60, none, 1, "", "r"),   #######next is beginning, DGD 4x not repeated
@@ -955,9 +960,9 @@ sm.add_widget(SongSelectionScene(name='song_selection')) # adds MainScene to scr
 #sm.add_widget(AnimateScene(name='twinkleStar', beats = twinkleBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
 #sm.add_widget(AnimateScene(name='greensleeves', beats = greenslevesBeats, bpm = 131.25, pathToSong = greenslevesPathToSong, fileName = 'greensleves'))
 #sm.add_widget(AnimateScene(name='incubusDrive', beats = incubusDriveBeats, bpm = 108, pathToSong = twinkleStarPathToSong, fileName = 'twinkle_twinkle'))
-sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyChorusBeats, bpm = 158, pathToSong = useSomebodyPathToSong, fileName = 'use_somebody'))
+sm.add_widget(AnimateScene(name='useSomebody', beats = useSomebodyChorusBeats, bpm = 174, pathToSong = useSomebodyPathToSong, fileName = 'use_somebody'))
 sm.add_widget(AnimateScene(name='teenSpirit', beats = teenSpiritBeats, bpm = 118.4, pathToSong = teenSpiritPathToSong, fileName = 'teen_spirit_chorus_slow'))  ##before slowdown, tempo teen spirit is 148 bpm. then, slow 20%, new temp is 118.4
-sm.add_widget(AnimateScene(name='stayOrGo', beats = stayOrGoBeats, bpm = 139.5, pathToSong = stayOrGoPathToSong, fileName = 'stay_or_go'))  
+sm.add_widget(AnimateScene(name='stayOrGo', beats = stayOrGoBeats, bpm = 136.6, pathToSong = stayOrGoPathToSong, fileName = 'stay_or_go'))  
 
 
 #teen spirit bpm 131.25
