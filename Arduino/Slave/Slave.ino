@@ -2,7 +2,7 @@
 
 #define ADDRESS 15
 
-byte pistonPinMap[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18};
+byte pistonPinMap[] = {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
 
 void setup() {
   serialSlave.open(9600, ADDRESS, 40);
@@ -26,12 +26,15 @@ byte numberOfExternalCallables = sizeof(callables) / sizeof(Callable);
 
 void setPistons(byte dataLength, byte *dataArray) {
   for(int i = 0; i < dataLength; i++){
-    currentByte = dataArray[i];
-    boolean currentBit;
-    for(int b = 0; i < 7; i++) {
+    byte currentByte = dataArray[i];
+    bool currentBit;
+    for(int b = 0; b < 8; b++) {
+      if(i * 8 + b > sizeof(pistonPinMap)) {
+        break;
+      }
       byte mask = 1 << b;
       currentBit = mask & currentByte > 0;
-      digitalWrite(pistonPinMap(b + 1 + i*8), currentBit)
+      digitalWrite(pistonPinMap[b + i*8], currentBit);
     }
   }
 }
