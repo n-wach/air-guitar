@@ -13,7 +13,7 @@ void loop() {
 Func sayHi;
 
 Callable callables[] = {
-  {"say_hi", sayHi},
+  {"set_pistons", setPistons},
 };
 
 byte numberOfExternalCallables = sizeof(callables) / sizeof(Callable);
@@ -22,4 +22,3 @@ byte numberOfExternalCallables = sizeof(callables) / sizeof(Callable);
 void sayHi(byte dataLength, byte *dataArray) {
   returns("I can say hi!");
 }
-
