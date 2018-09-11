@@ -25,7 +25,13 @@ byte numberOfExternalCallables = sizeof(callables) / sizeof(Callable);
 
 
 void setPistons(byte dataLength, byte *dataArray) {
-  for(int i = 0; i < 18; i++){
-    
+  for(int i = 0; i < dataLength; i++){
+    currentByte = dataArray[i];
+    boolean currentBit;
+    for(int b = 0; i < 7; i++) {
+      byte mask = 1 << b;
+      currentBit = mask & currentByte > 0;
+      digitalWrite(pistonPinMap(b + 1 + i*8), currentBit)
+    }
   }
 }
