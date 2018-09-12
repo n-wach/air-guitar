@@ -139,7 +139,7 @@ class SerialMaster:
                 return self.data_from_slave
             elif status == READ_SUCCESS_NO_DATA:
                 self.status = MASTER_STATUS_SENDING_COMMAND_SUCCEEDED
-                return 1
+                return []
             else:
                 # prepare for next by clearing what's waiting on the line
                 # WARNING: this will pause until read timeout
@@ -176,7 +176,8 @@ class Callable:
             
         # call
         out = serial.send_command_to_slave(self.arduino.address, self.command, to_send)
-        
+        if len(out) == 0:
+            return
         if format_out == FORMAT_BYTE:
             return out[0]
         elif format_out == FORMAT_STRING:
@@ -208,5 +209,6 @@ class Arduino:
         print("There are", self.callable_count, "callables")
         for i in range(len(self.callables), self.callable_count):
             self.add_callable(Callable(self, i))
+    
     
 
