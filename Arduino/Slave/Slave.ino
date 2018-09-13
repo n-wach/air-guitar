@@ -16,8 +16,6 @@ void loop() {
   
 }
 
-Func sayHi;
-
 Callable callables[] = {
   {"set_pistons", setPistons},
 };
