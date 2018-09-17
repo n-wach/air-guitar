@@ -226,7 +226,6 @@ ISR(USART2_RX_vect)
   unsigned long periodSinceBeginningOfPacket;
 
 
-
   //
   // check for a timeout receiving data from the host
   //
