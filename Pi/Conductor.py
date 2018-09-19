@@ -16,7 +16,7 @@ def play_file(file_name):
             print(msg)
             t = msg.type
             if t == "note_on":
-                guitar.play_best_way_for_note(msg.note)
+                
             
     
 play_file("../MidiFiles/toTheMoon.mid")
