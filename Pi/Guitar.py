@@ -12,12 +12,12 @@ class Note:
         self.positions = self.get_positions()
         
     def get_positions(self):
-        ways = []
+        positions = []
         for string in range(Guitar.NUM_STRINGS):
             rear_note = Guitar.REAR_STRING_NOTES[string]
             for row in range(3):
                 fret = self.note - rear_note - row
-                if fret > 0 and fret < len(Guitar.NUM_FRETS):
+                if fret > 0 and fret < Guitar.NUM_FRETS:
                     p = Position(string=string, fret=fret, row=row)
                     positions.append(p)
         return positions
@@ -41,7 +41,7 @@ class Guitar:
         self.stepper = Stepper(port=0, speed=100)
         self.stepper.home(0)
         self.stepper_position = 0
-        self.current_fret = len(self.FRET_POSITIONS) - 1
+        self.current_fret = self.NUM_FRETS - 1
         
     def go_to_fret(self, fret):
         new_position = self.FRET_POSITIONS[fret]
@@ -73,12 +73,13 @@ class Guitar:
         self.add_positions([position])
     
     def add_positions(self, positions):
+        print(self.positions)
         for position in positions:
             fret = position.fret
             for p in self.positions:
                 if p.fret != fret:
                     raise ValueError("All positions must be in the same fret!")
-            self.positions.remove(position)
+            self.positions.append(position)
         self.update()
         
     def remove_position(self, position):
@@ -89,6 +90,14 @@ class Guitar:
             self.positions.remove(p)
         self.update()
         
+    def set_positions(self, positions):
+        self.positions = positions
+        self.update()
+        
+    def clear_positions(self):
+        self.positions = []
+        self.update()
+        
     def update(self):
         pistons = [False]*Guitar.NUM_PISTONS
         for position in self.positions:
@@ -96,25 +105,4 @@ class Guitar:
             pistons[index] = True
         self.set_pistons(pistons)
         
-    """
-    def play_note(self, note, time=0.25):
-        print(d)
-        self.go_to_fret(d["fret"])
-        pistons = [False]*18
-        pistons[6*d["row"] + d["string"]] = True
-        self.set_pistons(pistons)
-        sleep(time)
-        self.all_up()
-        sleep(0.05)
-        
-    def play_best_way_for_note(self, note, time=0.25):
-        ways = self.get_ways_to_play_note(note)
-        if len(ways) == 0:
-            return
-        shortest_way = ways[-1]
-        for way in ways:
-            if self.distance_to(shortest_way["fret"]) > self.distance_to(way["fret"]):
-                shortest_way = way
-        self.play_note(shortest_way, time)
-    """
         
