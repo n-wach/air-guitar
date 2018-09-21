@@ -17,12 +17,17 @@
         center_y: root.center_y
 
 <SongSelectMenu>:
+    
+    main_menu_button: MainMenuButton
+    
     canvas:
         Color:
             rgba: 0, 1, 1, 1
         Rectangle:
             size: self.size
     
-    Label:
-        text: "This is a Label"
-        color: 0, 0, 0, 1
+    Button:
+        background_color: 0, 0, 0, 1
+        id: MainMenuButton
+        center_x: root.center_x
+        center_y: root.center_y
