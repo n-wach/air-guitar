@@ -1,4 +1,4 @@
-from Communication import SerialMaster, Arduino
+from pidev import SerialMaster, Arduino
 from pidev import stepper
 from pidev import RPiMIB
 from time import sleep
