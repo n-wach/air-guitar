@@ -1,0 +1,26 @@
+#kivy 1.10.1
+
+#:include song_select_menu.kv
+
+<MainMenu>:
+    
+    song_select_menu_button: SongSelectMenuButton
+    
+    canvas:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            size: self.size
+    
+    Button:
+        background_color: 0, 0, 0, 1
+        id: SongSelectMenuButton
+        center_x: root.center_x
+        center_y: root.center_y
+    
+    Label:
+        color: 0, 1, 0, 1
+        text: "Main Menu"
+        font_size: 70
+        center_x: root.center_x
+        center_y: root.center_y *.5
