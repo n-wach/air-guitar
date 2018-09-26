@@ -8,19 +8,28 @@
     
     canvas:
         Color:
-            rgba: 1, 1, 1, 1
+            rgba: 1, 1, 0, 1
         Rectangle:
             size: self.size
     
     Button:
-        background_color: 0, 0, 0, 1
+        size: root.width / 8, root.height / 16
+        background_normal: ''
+        background_color: 1, 1, 1, 1
         id: SongSelectMenuButton
-        center_x: root.center_x
-        center_y: root.center_y
-    
+        pos: root.width / 2 - self.width / 2, root.height / 2 - self.height / 2
+        outline_color: 0, 0, 0, 1
+        outline_width: 4
+        text_color: 1, 1, 1, 1
+        bold: True
+        font_size: 25
+        
     Label:
-        color: 0, 1, 0, 1
+        outline_color: 0, 0, 0, 1
+        outline_width: 8
+        bold: True
+        color: 1, 1, 1, 1
         text: "Main Menu"
-        font_size: 70
+        font_size: 50
         center_x: root.center_x
-        center_y: root.center_y *.5
+        center_y: root.center_y * .5
