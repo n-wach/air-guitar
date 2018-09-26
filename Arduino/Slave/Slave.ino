@@ -17,7 +17,7 @@ byte pistonPinMap[] =
  * Mute strings:
  * [ 0,  1,  2,  3,  4,  5]
  */
- 
+
 byte mutePistonPinMap[] = {10, 9, 10, 9, 10, 9};
 
 void setup() {
@@ -25,6 +25,8 @@ void setup() {
   for(int i = 0; i < 18; i++){
     pinMode(pistonPinMap[i], OUTPUT);
   }
+  pinMode(9, OUTPUT);
+  pinMode(10, OUTPUT);
   Serial.begin(9600);
 }
 
@@ -35,6 +37,7 @@ void loop() {
 Callable callables[] = {
   {"set_pistons", setPistons},
   {"set_pin", setPin},
+  {"set_muted", setMuteBar},
 };
 
 byte numberOfExternalCallables = sizeof(callables) / sizeof(Callable);
@@ -59,6 +62,11 @@ void setPistons(byte dataLength, byte *dataArray) {
       digitalWrite(pistonPinMap[b + i*8], currentBit);
     }
   }
+}
+
+void setMuteBar(byte dataLength, byte *dataArray) {
+  digitalWrite(9, dataArray[0]);
+  digitalWrite(10, dataArray[0]);
 }
 
 

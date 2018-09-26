@@ -1,105 +1,188 @@
-from time import sleep
+from time import sleep, time
 from mido import MidiFile
-from Guitar import Guitar, Note
+from Guitar import Guitar, Note, Position
 from random import randint
-#import networkx as nx
+from pprint import pprint
 
 guitar = Guitar(15)
-    
-#while True:
-#    guitar.play_best_way_for_note(randint(60, 68), 0.1)
-    
-frames_to_play = []
-# frame: {notes: [], time: ms, positions: []}
 
-possible_positions_to_play = []
-
-def positions_for_group_of_notes(notes):
-    n_ps = []
-    for note in notes:
-        n_ps.append(note.positions)
+class Frame:
+    def __init__(self, previous=None, time=0):
+        self.time = time
+        self.notes = []
+        self.previous = previous
+        self.tabulations = []
+        if previous:
+            #previous.time = time
+            for n in previous.notes:
+                self.notes.append(n)
+        self.tabulate()
+        
+    def __repr__(self):
+        return "Frame <time={}, tabulations={}, notes={}>".format(self.time, len(self.tabulations), self.notes)
+        
+    def tabulate(self):
+        frets = []
+        if self.previous:
+            frets = self.previous.possible_frets()
+        tabulations = self.get_all_tabulations(frets)
+        if len(tabulations) == 0:
+            print("No ways to play:", self.notes)
+            
+        self.tabulations = tabulations
+        
+    def possible_frets(self):
+        f = []
+        for t in self.tabulations:
+            if t[0].fret not in f:
+                f.append(t[0].fret)
+        return f
     
-    permutations = permutations_for_group(n_ps)
-    good = []
-    for permutation in permutations:
-        if are_positions_compatible(permutation):
-           good.append(permutation)    
-    return good
-    
-def find_possible_positions_for_frames():
-    for frame in frames_to_play:
-        frame["positions"] = positions_for_group_of_notes(frame["notes"])
+    def get_all_tabulations(self, frets):
+        positions = []
+        print(frets)
+        for note in self.notes:
+            if len(frets) == 0:
+                positions.append(note.positions)
+            else:
+                ps = []
+                for p in note.positions:
+                    if p.fret in frets:
+                        ps.append(p)
+                positions.append(ps)
+                
+        possible_tabulations = choices_of(positions)
+        tabulations = []
+        for tabulation in possible_tabulations:
+            if self.can_play_tabulation(tabulation):
+                tabulations.append(tabulation)
+        return tabulations
+        
+    def add_note(self, note):
+        self.notes.append(note)
+        self.tabulate()
+        
+    def remove_note(self, remove_note):
+        for n in self.notes:
+            if n.note == remove_note.note:
+                self.notes.remove(n)
+        self.tabulate()
+        
+    def can_play_tabulation(self, tabulation):
+        for p1 in range(0, len(tabulation) - 1):
+            for p2 in range(p1 + 1, len(tabulation)):
+                tab1 = tabulation[p1]
+                tab2 = tabulation[p2]
+                if not tab1.fret == tab2.fret:
+                    # piston can't be at two places at once.  that's what we have row for!
+                    return False
+                if tab1.string == tab2.string:
+                    # can't play on the same string!
+                    return False
+        return True
 
-# oh no its recursive
-def permutations_for_group(groups):
-    out = []
+   
+def choices_of(groups):
+    choices = []
     if len(groups) == 0:
         return []
     for i in groups[0]:
         if len(groups) > 1:
-            for p in permutations_for_group(groups[1:]):
+            for p in choices_of(groups[1:]):
                 n = [i]
                 n.extend(p)
-                out.append(n)
+                choices.append(n)
         else:
-            out.append([i])
-    return out
-           
-def are_2_positions_compatible(p1, p2):
-    if not p1.fret == p2.fret:
-        # piston can't be at two places at once.  that's what we have row for!
-        return False
-    if p1.string == p2.string:
-        # can't play on the same string!
-        return False
-    return True
-    
-def are_positions_compatible(positions):
-    for p1 in range(0, len(positions) - 1):
-        for p2 in range(p1 + 1, len(positions)):
-            pos1 = positions[p1]
-            pos2 = positions[p2]
-            if not are_2_positions_compatible(pos1, pos2):
-                return False
-    return True
+            choices.append([i])
+    return choices
 
-def new_frame(time):
-    d = {"notes": [], "time": time, "positions": []}
-    if len(frames_to_play) > 0:
-        for note in frames_to_play[-1]["notes"]:
-            d["notes"].append(note)
-    frames_to_play.append(d)
+frames = [Frame(previous = None, time = 0)]
 
 def add_to_frame(msg):
-    frame = frames_to_play[-1]
+    
     if msg.type == "note_on":
-        frame["notes"].append(Note(msg.note))
+        if msg.velocity == 0:
+            frames.append(Frame(frames[-1], msg.time))
+            frame = frames[-1]
+            frame.remove_note(Note(msg.note))
+        else:
+            frames.append(Frame(frames[-1], msg.time))
+            frame = frames[-1]
+            frame.add_note(Note(msg.note))
     elif msg.type == "note_off":
-        for note in frame["notes"]:
-            if note.note == msg.note:
-                frame["notes"].remove(note)
+        frames.append(Frame(frames[-1], msg.time))
+        frame = frames[-1]
+        frame.remove_note(Note(msg.note))
     else:
         print("Unrecognized msg:", msg)
 
-# graph = nx.DiGraph()
-
 def add_file_to_frames(file_name):
     midi = MidiFile(file_name)
-    new_frame(0)
     for msg in midi.tracks[1]:
         if not msg.is_meta:
-            if msg.time > 0:
-                new_frame(msg.time)
+            print(msg)
             add_to_frame(msg)
+            print(frames[-1])
+            # input()
 
-add_file_to_frames("../MidiFiles/toTheMoon.mid")
-find_possible_positions_for_frames()
+add_file_to_frames("../MidiFiles/twinkle_twinkle.mid")
 
-for frame in frames_to_play:
-    if len(frame["positions"]) > 0:
-        guitar.set_positions(frame["positions"][0])
-    sleep(frame["time"]/1000)
-    # print(positions)
+"""
+C3, E3, G3
+G3, B3, D3
+F3, A3, C3
+"""
+
+"""
+while True:
+    guitar.set_muted(True)
+    sleep(0.1)
+    guitar.set_positions([
+    Position(fret=1, string=2, row=1),
+    Position(fret=1, string=3, row=1),
+    Position(fret=1, string=4, row=1),])
+    sleep(0.2)
+    guitar.set_muted(False)
+    print("A not 0")
+    sleep(4)
+    
+    guitar.set_muted(True)
+    sleep(0.1)
+    guitar.set_positions([
+    Position(fret=1, string=3, row=1),
+    Position(fret=1, string=4, row=2),
+    Position(fret=1, string=5, row=1),])
+    sleep(0.2)
+    guitar.set_muted(False)
+    print("D not 0 or 1")
+    sleep(4)
+    
+    guitar.set_muted(True)
+    sleep(0.1)
+    guitar.set_positions([
+    Position(fret=1, string=1, row=1),
+    Position(fret=1, string=2, row=1),
+    Position(fret=1, string=3, row=0),])
+    sleep(0.2)
+    guitar.set_muted(False)
+    print("E all")
+    sleep(4)
+"""
+
+for frame in frames:
+    if len(frame.tabulations) > 0:
+        fret = guitar.current_fret
+        tab = None
+        for i in frame.tabulations:
+            if i[0].fret == fret:
+                tab = i
+                break
+                
+        if tab:
+            guitar.set_positions(tab)
+        else:
+            guitar.set_positions(frame.tabulations[0])
+    sleep(0.25) #max(1 - (time() - start_time), 0))#frame["time"]/2000)
 
 
     

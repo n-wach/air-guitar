@@ -1,5 +1,5 @@
 from Communication import SerialMaster, Arduino
-from pidev import Stepper
+from pidev import stepper
 from pidev import RPiMIB
 from time import sleep
 from collections import namedtuple
@@ -44,7 +44,8 @@ class Guitar:
     NUM_PISTONS = 18
     NUM_STRINGS = 6
     NUM_FRETS = 11
-    FRET_POSITIONS = [0, 463, 395, 335, 275, 220, 165, 115, 70, 27, 0]
+    FRETS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    FRET_POSITIONS = [0, 458, 395, 335, 275, 220, 165, 115, 70, 27, 0]
     # these notes are "unplayable" because they're the 
     # result of strumming with no press which we can't do
     REAR_STRING_NOTES = [40, 45, 50, 55, 59, 64]
@@ -57,7 +58,7 @@ class Guitar:
         self.last_out = None
         self.positions = []
         self.update()
-        self.stepper = Stepper(port=0, speed=100)
+        self.stepper = stepper(port=0, speed=100)
         self.stepper.home(0)
         self.stepper_position = 0
         self.current_fret = self.NUM_FRETS - 1
@@ -71,6 +72,9 @@ class Guitar:
         self.stepper.relative_move(delta)
         self.stepper_position = new_position
         self.current_fret = fret
+        
+    def set_muted(self, muted):
+        self.arduino.set_muted(muted)
         
     def distance_to(self, fret):
         return abs(self.stepper_position - Guitar.FRET_POSITIONS[fret])
@@ -127,7 +131,7 @@ class Guitar:
         
     def update(self):
         if len(self.positions) > 0:
-            if self.current_fret != self.positions[0].fret
+            if self.current_fret != self.positions[0].fret:
                 self.go_to_fret(self.positions[0].fret)
         pistons = [False]*Guitar.NUM_PISTONS
         for position in self.positions:
@@ -135,4 +139,14 @@ class Guitar:
             pistons[index] = True
         self.set_pistons(pistons)
         
+# g = Guitar(15)
+# g.go_to_fret(1)
+def cycle(time):
+    for i in range(0, 18):
+        p = [False]*18
+        p[i] = True
+        g.set_pistons(p)
+        sleep(time)
+
+
         
