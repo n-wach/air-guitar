@@ -3,6 +3,7 @@
 <SongSelectMenu>:
     
     main_menu_button: MainMenuButton
+    play_button: PlayButton
     #song_list: SongList
     
     canvas:
@@ -22,6 +23,14 @@
         text_color: 1, 1, 1, 1
         bold: True
         font_size: 25
+        
+    Button:
+        id: PlayButton
+        disabled: True
+        size: 200, 100
+        center_x: root.center_x
+        center_y: root.center_y
+        text: "Play"
 
     #GridLayout:
     #    id: SongList
