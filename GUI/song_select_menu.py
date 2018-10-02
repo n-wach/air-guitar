@@ -6,41 +6,28 @@ from kivy.uix.gridlayout import GridLayout
 from kivy.properties import NumericProperty, ObjectProperty
 from kivy.uix.label import Label
 from kivy.core.window import Window
+from kivy.uix.screenmanager import Screen
 import os
 import json
 
-
-
-#MOVE SONG SELECT MENU AND ITS OTHER CLASSES INTO SEPARATE FILE
-
-
-
-class MainMenu(Widget):
-    song_select_menu_button = ObjectProperty(None)
-        
-    def __init__(self, **kwargs):
-        super(MainMenu, self).__init__(**kwargs)
-        self.size = Window.size
-        self.song_select_menu_button.text = "Song Select"
-        self.song_select_menu_button.id = "go to song select menu"
-        self.song_select_menu_button.bind(on_release=guitar_menus.change_menus)
-        
-        
-class SongSelectMenu(Widget):
+class SongSelectMenu(Screen):
     
     main_menu_button = ObjectProperty(None)
     play_button = ObjectProperty(None)
     
-    song_grid = GridLayout(cols=1, spacing=10, size_hint_y=None)
-    song_viewer = ScrollView(size_hint=(1, None), size=(Window.width/2, Window.height/2))
+    song_grid = GridLayout(cols=1, spacing=10, size_hint=(1, None))
+    song_viewer = ScrollView(size_hint=(None, None), size=(Window.width/2, Window.height/2))
     
-    def __init__(self, **kwargs):
+    def __init__(self, process_button_press_function, **kwargs):
         super(SongSelectMenu, self).__init__(**kwargs)
-        
         self.size = Window.size
+        
         self.main_menu_button.text = "To Main Menu"
         self.main_menu_button.id = "go to main menu"
-        self.main_menu_button.bind(on_release=guitar_menus.change_menus)
+        self.main_menu_button.bind(on_release=process_button_press_function)
+        self.play_button.id = "launch music player"
+        self.play_button.bind(on_release=process_button_press_function)
+        
         self.song_grid.bind(minimum_height=self.song_grid.setter('height'))
         self.generate_song_list()
         self.song_viewer.center_x=self.center_x
@@ -61,18 +48,18 @@ class SongSelectMenu(Widget):
                 self.song_grid.add_widget(butt)
             
     def select_song(self, button):
-        self.deselect_songs(disable_play_button=False)
-        self.play_button.disabled = False
+        self.deselect_songs()
+        #self.play_button.disabled = False
         print("selected \"" + button.song_file +"\"")
         button.select()
         
-    def deselect_songs(self, disable_play_button=True):
-        if disable_play_button == True:
-            self.play_button.disabled = True
+    def deselect_songs(self, keep_play_button_enabled=False):
         for b in self.song_buttons:
             b.deselect()
-        
-        
+        #if !keep_play_button_enabled:
+            #self.play_button.disabled = True
+
+
 class SelectableButton(Button):
     def __init__(self, **kwargs):
         super(SelectableButton, self).__init__(**kwargs)
@@ -92,27 +79,3 @@ class SongButton(SelectableButton):
         super(SongButton, self).__init__(text=song["title"]+" file_name = "+song["file_name"], size_hint_y=None, height=40, background_normal='', color=(0, 0, 0, 1), bold=True, **kwargs)
         self.song_file = song["file_name"]
 
-class MainApp(App):
-    
-    def build(self):
-        self.parent = Widget()
-        self.main_menu = MainMenu()
-        self.song_select_menu = SongSelectMenu()
-        self.parent.add_widget(self.song_select_menu)
-        return self.parent
-    
-    def change_menus(self, button):
-        #use id (if button == main_menu_button) instead of text
-        print("button pressed, id = ", button.id)
-        if button.id == "go to song select menu":
-            self.parent.clear_widgets()
-            self.song_select_menu.deselect_songs()
-            self.parent.add_widget(self.song_select_menu)
-        if button.id == "go to main menu":
-            self.parent.clear_widgets()
-            self.parent.add_widget(self.main_menu)
-
-
-if __name__ == "__main__":
-    guitar_menus = MainApp()
-    guitar_menus.run()
