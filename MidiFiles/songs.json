@@ -1,0 +1,18 @@
+[
+	{
+		"file_name": "to_the_moon.mid",
+		"title": "To The Moon",
+		"is_autonomous": true
+	},
+	{
+		"file_name": "twinkle_twinkle.mid",
+		"title": "Twinkle Twinkle",
+		"is_autonomous": true
+	},
+	{
+		"file_name": "stillRockAndRoll.mid",
+		"title": "Still Rock and Roll",
+		"is_autonomous": true
+	}
+
+]
