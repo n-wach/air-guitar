@@ -1,10 +1,17 @@
-from time import sleep, time
+from time import sleep
 from mido import MidiFile
 from Guitar import Guitar, Note, Position
-from random import randint
-from pprint import pprint
 
+print("Init")
 guitar = Guitar(15)
+
+for i in [28, 27, 26, 25]:
+    guitar.arduino.set_pin([i, 1])
+    sleep(1)
+    guitar.arduino.set_pin([i, 0])
+    sleep(1)
+
+print("Test")
 
 class Frame:
     def __init__(self, previous=None, time=0):
@@ -13,7 +20,6 @@ class Frame:
         self.previous = previous
         self.tabulations = []
         if previous:
-            #previous.time = time
             for n in previous.notes:
                 self.notes.append(n)
         self.tabulate()
@@ -96,7 +102,9 @@ def choices_of(groups):
             choices.append([i])
     return choices
 
-frames = [Frame(previous = None, time = 0)]
+
+frames = [Frame(previous=None, time = 0)]
+
 
 def add_to_frame(msg):
     
@@ -116,6 +124,7 @@ def add_to_frame(msg):
     else:
         print("Unrecognized msg:", msg)
 
+
 def add_file_to_frames(file_name):
     midi = MidiFile(file_name)
     for msg in midi.tracks[1]:
@@ -125,6 +134,7 @@ def add_file_to_frames(file_name):
             print(frames[-1])
             # input()
 
+
 add_file_to_frames("../MidiFiles/twinkle_twinkle.mid")
 
 """
@@ -133,41 +143,6 @@ G3, B3, D3
 F3, A3, C3
 """
 
-"""
-while True:
-    guitar.set_muted(True)
-    sleep(0.1)
-    guitar.set_positions([
-    Position(fret=1, string=2, row=1),
-    Position(fret=1, string=3, row=1),
-    Position(fret=1, string=4, row=1),])
-    sleep(0.2)
-    guitar.set_muted(False)
-    print("A not 0")
-    sleep(4)
-    
-    guitar.set_muted(True)
-    sleep(0.1)
-    guitar.set_positions([
-    Position(fret=1, string=3, row=1),
-    Position(fret=1, string=4, row=2),
-    Position(fret=1, string=5, row=1),])
-    sleep(0.2)
-    guitar.set_muted(False)
-    print("D not 0 or 1")
-    sleep(4)
-    
-    guitar.set_muted(True)
-    sleep(0.1)
-    guitar.set_positions([
-    Position(fret=1, string=1, row=1),
-    Position(fret=1, string=2, row=1),
-    Position(fret=1, string=3, row=0),])
-    sleep(0.2)
-    guitar.set_muted(False)
-    print("E all")
-    sleep(4)
-"""
 
 for frame in frames:
     if len(frame.tabulations) > 0:
@@ -182,7 +157,4 @@ for frame in frames:
             guitar.set_positions(tab)
         else:
             guitar.set_positions(frame.tabulations[0])
-    sleep(0.25) #max(1 - (time() - start_time), 0))#frame["time"]/2000)
-
-
-    
+    sleep(0.25)

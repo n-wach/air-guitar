@@ -1,6 +1,5 @@
 from pidev import SerialMaster, Arduino
-from pidev import stepper
-from pidev import RPiMIB
+from ODriveEase import ODrive_Axis, a0
 from time import sleep
 from collections import namedtuple
 
@@ -58,8 +57,8 @@ class Guitar:
         self.last_out = None
         self.positions = []
         self.update()
-        self.stepper = stepper(port=0, speed=100)
-        self.stepper.home(0)
+        self.stepper = ODrive_Axis(a0)
+        self.stepper.home(0.1)
         self.stepper_position = 0
         self.current_fret = self.NUM_FRETS - 1
         
@@ -139,14 +138,4 @@ class Guitar:
             pistons[index] = True
         self.set_pistons(pistons)
         
-# g = Guitar(15)
-# g.go_to_fret(1)
-def cycle(time):
-    for i in range(0, 18):
-        p = [False]*18
-        p[i] = True
-        g.set_pistons(p)
-        sleep(time)
 
-
-        
