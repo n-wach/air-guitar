@@ -1,14 +1,8 @@
 #kivy 1.10.1
 
 <SongSelectMenu>:
-        text: "To Main Menu"
-        on_press: root.manager.current = 'main menu'
-        size_hint: None, None
-        size: root.width / 6, root.height / 12
-        background_color: 1, 1, 1, 1
-        background_normal: ''
-        pos: root.width / 2 - self.width / 2, root.height / 8 - self
-    
+
+
     main_menu_button: MainMenuButton
     play_button: PlayButton
     
@@ -19,7 +13,14 @@
             size: self.size
     
     Button:
-        id: MainMenuButton.height / 2
+        id: MainMenuButton
+        text: "To Main Menu"
+        on_press: root.manager.current = 'main menu'
+        size_hint: None, None
+        size: root.width / 6, root.height / 12
+        background_color: 1, 1, 1, 1
+        background_normal: ''
+        pos: root.width / 2 - self.width / 2, root.height / 8 - self.height / 2
         outline_color: 0, 0, 0, 1
         outline_width: 4
         text_color: 1, 1, 1, 1

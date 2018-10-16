@@ -15,13 +15,10 @@ from kivy.uix.screenmanager import ScreenManager, Screen
 
 
 class MainMenu(Screen):
-    song_select_menu_button = ObjectProperty(None)
-        
+
     def __init__(self, **kwargs):
         super(MainMenu, self).__init__(**kwargs)
         self.size = Window.size
-        self.song_select_menu_button.id = "go to song select menu"
-        self.song_select_menu_button.bind(on_release=guitar_menus.change_screens)
         
         
 class MainApp(App):
@@ -29,11 +26,11 @@ class MainApp(App):
     def build(self):
         sm = ScreenManager()
         sm.add_widget(MainMenu(name='main menu'))
-        sm.add_widget(SongSelectMenu(self.change_screens, name="song select menu"))
+        sm.add_widget(SongSelectMenu(name="song select menu"))
+        sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
+        sm.current = "main menu"
         return sm
-    
-    def change_screens(self, button):
-        pass
+
 
 if __name__ == "__main__":
     guitar_menus = MainApp()

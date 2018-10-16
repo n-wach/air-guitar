@@ -6,8 +6,9 @@ from kivy.uix.gridlayout import GridLayout
 from kivy.properties import NumericProperty, ObjectProperty
 from kivy.uix.label import Label
 from kivy.core.window import Window
+from kivy.uix.screenmanager import ScreenManager, Screen
 
-class AutonomousMusicPlayer(Widget):
+class AutonomousMusicPlayer(Screen):
     
     song_select_menu_button = ObjectProperty(None)
     

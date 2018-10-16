@@ -5,8 +5,9 @@
     song_select_menu_button: SongSelectMenuButton
     
     canvas:
+        Color:
+            rgba: 1, 0, 0, 0
         Rectangle:
-            color: 
             size: root.size
             
             
@@ -15,14 +16,20 @@
         id: SongSelectMenuButton
         text: "This is a button"
         size: root.width / 4, root.height / 16
+        size_hint: None, None
         background_normal: ''
         background_color: 1, 1, 1, 1
         outline_color: 0, 0, 0, 1
         outline_width: 4
-        x: root.center_x
+        center_x: root.center_x
         center_y: root.center_y / 2
         font_color: 1, 1, 1, 1
         bold: True
         font_size: 25
     
-
+    Image:
+        center_x: root.center_x
+        center_y: root.center_y * 3 / 2
+        source: "GUI/Images/Guitar.png"
+        size: 100, 100
+        size_hint: None, None

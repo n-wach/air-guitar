@@ -11,22 +11,15 @@ import os
 import json
 
 class SongSelectMenu(Screen):
-    
-    main_menu_button = ObjectProperty(None)
+
     play_button = ObjectProperty(None)
     
     song_grid = GridLayout(cols=1, spacing=10, size_hint=(1, None))
     song_viewer = ScrollView(size_hint=(None, None), size=(Window.width/2, Window.height/2))
     
-    def __init__(self, process_button_press_function, **kwargs):
+    def __init__(self, **kwargs):
         super(SongSelectMenu, self).__init__(**kwargs)
         self.size = Window.size
-        
-        self.main_menu_button.text = "To Main Menu"
-        self.main_menu_button.id = "go to main menu"
-        self.main_menu_button.bind(on_release=process_button_press_function)
-        self.play_button.id = "launch music player"
-        self.play_button.bind(on_release=process_button_press_function)
         
         self.song_grid.bind(minimum_height=self.song_grid.setter('height'))
         self.generate_song_list()
@@ -48,16 +41,22 @@ class SongSelectMenu(Screen):
                 self.song_grid.add_widget(butt)
             
     def select_song(self, button):
+        song_is_selected = button.is_selected
         self.deselect_songs()
-        #self.play_button.disabled = False
-        print("selected \"" + button.song_file +"\"")
-        button.select()
+        if song_is_selected:
+            button.deselect()
+        else:
+            button.select()
+            self.play_button.disabled = False
         
     def deselect_songs(self, keep_play_button_enabled=False):
         for b in self.song_buttons:
             b.deselect()
-        #if !keep_play_button_enabled:
-            #self.play_button.disabled = True
+        if not keep_play_button_enabled:
+            self.play_button.disabled = True
+
+    def on_pre_enter(self):
+        self.deselect_songs()
 
 
 class SelectableButton(Button):
