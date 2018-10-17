@@ -1,17 +1,152 @@
 from time import sleep
-from mido import MidiFile
+
 from Guitar import Guitar, Note, Position
+from mido import MidiFile
 
-print("Init")
-guitar = Guitar(15)
+g = Guitar(15)
 
-for i in [28, 27, 26, 25]:
-    guitar.arduino.set_pin([i, 1])
-    sleep(1)
-    guitar.arduino.set_pin([i, 0])
-    sleep(1)
+COMMAND_ON = 0
+COMMAND_OFF = 0
+MidiMessage = namedtuple("MidiMessage", ["note", "command", "time"])
 
-print("Test")
+
+class FretNode:
+    def __init__(self, fret):
+        self.fret = fret
+        self.next_fret = None
+
+
+
+
+class Frame:
+    def __init__(self, delay=0, previous=None):
+        self.duration = delay
+        self.start_time = 0
+        self.end_time = 0
+        self.constant_messages = []
+        self.rising_messages = []
+        self.previous = previous
+        self.fret_nodes = []
+        self.next = None
+        if previous is not None:
+            self.start_time = previous.end_time
+            # constants becomes union of all previous messages
+            self.constant_messages = previous.all_messages()
+
+    def finalize(self, nxt):
+        self.next = nxt
+        self.end_time = self.start_time + self.duration
+
+    def append_message(self, m):
+        self.rising_messages.append(m)
+
+    def remove_message(self, m):
+        if m in self.constant_messages:
+            self.constant_messages.remove(m)
+        else:
+            if m in self.rising_messages:
+                print("Trying to delete a message that was just added to the frame...")
+            else:
+                raise KeyError("Trying to delete a message that isn't present on the frame")
+
+    def all_messages(self):
+        return self.constant_messages + self.rising_messages
+
+    def possible_frets(self, play_mode):
+
+
+    def propagate_frets(self):
+        if len(self.all_messages()) == 0:
+            # all frets are playable
+            pass
+
+
+
+class Song:
+    """
+    THE CURRENT IMPLEMENTATION OF SONG REQUIRES THAT ALL MIDI FILES ARE PLAYABLE.
+    """
+    def __init__(self, song_def):
+        self.file_name = song_def["file_name"]
+        self.midi = MidiFile(self.file_name)
+
+        # filter messages
+        self.messages = []
+        for raw_msg in self.midi.tracks[1]:
+            if not raw_msg.is_meta:
+                self.add_raw_message(raw_msg)
+
+        # generate frames
+        self.frames = [Frame()]
+        for message in self.messages:
+            self.frame_message(message)
+
+    def frame_message(self, message):
+        if message.command == COMMAND_OFF:
+            self.frames[-1].remove_message(message)
+        elif message.command == COMMAND_ON:
+            self.frames[-1].append_message(message)
+
+        if message.time != 0:
+            self.new_frame(message.time)
+
+    def new_frame(self, delta_time):
+        last_frame = self.frames[-1]
+        last_frame.finalize()
+        self.frames.append(Frame(delta_time, last_frame))
+
+    def add_raw_message(self, m):
+        if m.type == "note_on":
+            if m.velocity == 0:
+                self.messages.append(MidiMessage(m.note, COMMAND_OFF, m.time))
+            else:
+                self.messages.append(MidiMessage(m.note, COMMAND_ON, m.time))
+        elif m.type == "note_off":
+            self.messages.append(MidiMessage(m.note, COMMAND_OFF, m.time))
+        else:
+            print("Unrecognized msg:", m)
+
+
+
+
+class Note:
+    """
+    A Note represents a musical Note produced by the Guitar that we want to play.
+    self.note is the midi representation of a note.  Which values correspond to which notes is given by Note.NOTES
+    self.positions lists all possible ways of playing a note.
+    """
+    NOTES = [
+        "C-1", "C#-1", "D-1", "D#-1", "E-1", "F-1", "F#-1", "G-1", "G#-1", "A-1", "A#-1", "B-1",
+        "C0", "C#0", "D0", "D#0", "E0", "F0", "F#0", "G0", "G#0", "A0", "A#0", "B0",
+        "C1", "C#1", "D1", "D#1", "E1", "F1", "F#1", "G1", "G#1", "A1", "A#1", "B1",
+        "C2", "C#2", "D2", "D#2", "E2", "F2", "F#2", "G2", "G#2", "A2", "A#2", "B2",
+        "C3", "C#3", "D3", "D#3", "E3", "F3", "F#3", "G3", "G#3", "A3", "A#3", "B3",
+        "C4", "C#4", "D4", "D#4", "E4", "F4", "F#4", "G4", "G#4", "A4", "A#4", "B4",
+        "C5", "C#5", "D5", "D#5", "E5", "F5", "F#5", "G5", "G#5", "A5", "A#5", "B5",
+        "C6", "C#6", "D6", "D#6", "E6", "F6", "F#6", "G6", "G#6", "A6", "A#6", "B6",
+        "C7", "C#7", "D7", "D#7", "E7", "F7", "F#7", "G7", "G#7", "A7", "A#7", "B7",
+        "C8", "C#8", "D8", "D#8", "E8", "F8", "F#8", "G8", "G#8", "A8", "A#8", "B8",
+        "C9", "C#9", "D9", "D#9", "E9", "F9", "F#9", "G9", "G#9", "A9", "A#9", "B9",
+    ]
+
+    def __init__(self, note):
+        self.note = note
+        self.positions = self.get_positions()
+
+    def get_positions(self):
+        positions = []
+        for string in range(Guitar.NUM_STRINGS):
+            rear_note = Guitar.REAR_STRING_NOTES[string]
+            for row in range(3):
+                fret = self.note - rear_note - row
+                if 0 < fret < Guitar.NUM_FRETS:
+                    p = Position(string=string, fret=fret, row=row)
+                    positions.append(p)
+        return positions
+
+    def __repr__(self):
+        return "<Note " + Note.NOTES[self.note] + ">"
+
 
 class Frame:
     def __init__(self, previous=None, time=0):

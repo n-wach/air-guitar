@@ -1,7 +1,7 @@
-from pidev import SerialMaster, Arduino
-from ODriveEase import ODrive_Axis, a0
-from time import sleep
 from collections import namedtuple
+
+from ODriveEase import ODrive_Axis, a0
+from pidev import SerialMaster, Arduino
 
 Position = namedtuple("Position", ["fret", "string", "row"])
 
@@ -45,8 +45,14 @@ class Guitar:
     NUM_FRETS = 11
     FRETS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     FRET_POSITIONS = [0, 458, 395, 335, 275, 220, 165, 115, 70, 27, 0]
-    # these notes are "unplayable" because they're the 
-    # result of strumming with no press which we can't do
+
+    REQUIRED_CALLABLES = ["set_pistons"]
+
+    PLAY_MODE_HAMMER = 0
+    PLAY_MODE_STRUM = 1
+
+    # these can't be played in hammer mode,
+    # but are really important during strum mode
     REAR_STRING_NOTES = [40, 45, 50, 55, 59, 64]
     
     def __init__(self, arduino_address):
@@ -61,7 +67,18 @@ class Guitar:
         self.stepper.home(0.1)
         self.stepper_position = 0
         self.current_fret = self.NUM_FRETS - 1
-        
+        self.play_mode = Guitar.PLAY_MODE_HAMMER
+
+    def check_callables(self):
+        for c in Guitar.REQUIRED_CALLABLES:
+            if not hasattr(self.arduino, c):
+                raise ValueError("Arduino missing required '" + c + "'!  Check address")
+
+    def set_play_mode(self, play_mode):
+        if self.play_mode != play_mode:
+            self.play_mode = play_mode
+            self.clear_positions()
+
     def go_to_fret(self, fret):
         if self.current_fret == fret:
             return

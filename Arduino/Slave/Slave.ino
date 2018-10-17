@@ -1,11 +1,15 @@
 #include "SerialSlave.h"
 
 #define ADDRESS 15
+#define NUM_PISTONS 24
 
+// TODO: Update these
 byte pistonPinMap[] = 
    {2, 64, 44, 63, 45, 62, 
     7, 18,  6, 19,  5, 65, 
-    4,  3, 12, 53, 11, 15};
+    4,  3, 12, 53, 11, 15,
+   10, 9, 25, 26, 27, 28};
+
 /* Index->Physical location map:
  * 
  * Top
@@ -15,18 +19,14 @@ byte pistonPinMap[] =
  * Bottom
  * 
  * Mute strings:
- * [ 0,  1,  2,  3,  4,  5]
+ * [ 18, 19, 20, 21, 22, 23]
  */
-
-byte mutePistonPinMap[] = {10, 9, 10, 9, 10, 9};
 
 void setup() {
   serialSlave.open(9600, ADDRESS, 40);
-  for(int i = 0; i < 18; i++){
+  for(int i = 0; i < NUM_PISTONS; i++){
     pinMode(pistonPinMap[i], OUTPUT);
   }
-  pinMode(9, OUTPUT);
-  pinMode(10, OUTPUT);
   Serial.begin(9600);
 }
 
@@ -36,8 +36,7 @@ void loop() {
 
 Callable callables[] = {
   {"set_pistons", setPistons},
-  {"set_pin", setPin},
-  {"set_muted", setMuteBar},
+  {"set_pin", setPin}
 };
 
 byte numberOfExternalCallables = sizeof(callables) / sizeof(Callable);
@@ -54,7 +53,7 @@ void setPistons(byte dataLength, byte *dataArray) {
     byte currentByte = dataArray[i];
     bool currentBit;
     for(int b = 0; b < 8; b++) {
-      if(i * 8 + b > sizeof(pistonPinMap)) {
+      if(i * 8 + b > NUM_PISTONS) {
         break;
       }
       byte mask = 1 << b;
@@ -62,17 +61,4 @@ void setPistons(byte dataLength, byte *dataArray) {
       digitalWrite(pistonPinMap[b + i*8], currentBit);
     }
   }
-}
-
-void setMuteBar(byte dataLength, byte *dataArray) {
-  digitalWrite(9, dataArray[0]);
-  digitalWrite(10, dataArray[0]);
-}
-
-
-//turns on specified piston and turns off mute piston that corresponds to that piston
-
-void setPiston(byte pistonNumber, boolean desiredState) {
-  digitalWrite(pistonPinMap[pistonNumber], desiredState);
-  //digitalWrite(mutePistonPinMap[pistonNumber % 6], !desiredState);
 }
