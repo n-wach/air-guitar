@@ -17,5 +17,4 @@ class AutonomousMusicPlayer(Screen):
     def __init__(self, **kwargs):
         super(AutonomousMusicPlayer, self).__init__(**kwargs)
         self.size = Window.size
-        #self.add_widget(Image(source="Images/Guitar.png", size=(100,100)))
 

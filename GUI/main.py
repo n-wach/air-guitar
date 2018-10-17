@@ -28,7 +28,7 @@ class MainApp(App):
         sm.add_widget(MainMenu(name='main menu'))
         sm.add_widget(SongSelectMenu(name="song select menu"))
         sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
-        sm.current = "autonomous music player"
+        sm.current = "main menu"
         return sm
 
 
