@@ -17,24 +17,23 @@
         id: SongSelectMenuButton
         text: "Song Select"
         on_press: root.manager.current = 'song select menu'
-        size_hint: None, None
-        size: root.width / 8, root.height / 16
-        background_normal: ''
+        size_hint: .3, None
+        height: self.width / 4
         background_color: 1, 1, 1, 1
-        pos: root.width / 2 - self.width / 2, root.height / 2 - self.height / 2
+        background_normal: ''
+        pos_hint: {"center_x":.5, "center_y":.5}
         outline_color: 0, 0, 0, 1
         outline_width: 4
         text_color: 1, 1, 1, 1
         bold: True
-        font_size: 25
+        font_size: self.height / 2
         
     Label:
-        size_hint: None, None
+        text: "Main Menu"
+        size_hint: None, 0.2
+        pos_hint: {"center_x":.5, "center_y":.25}
         outline_color: 0, 0, 0, 1
-        outline_width: 8
+        outline_width: self.font_size / 5
         bold: True
         color: 1, 1, 1, 1
-        text: "Main Menu"
-        font_size: 50
-        center_x: root.center_x
-        center_y: root.center_y * .5
+        font_size: self.height

@@ -10,20 +10,21 @@ from kivy.uix.screenmanager import Screen
 import os
 import json
 
+
 class SongSelectMenu(Screen):
 
     play_button = ObjectProperty(None)
     
     song_grid = GridLayout(cols=1, spacing=10, size_hint=(1, None))
-    song_viewer = ScrollView(size_hint=(None, None), size=(Window.width/2, Window.height/2))
-    
+    song_viewer = ScrollView(size_hint=(.8, .6), pos_hint={"center_x":.5, "top":.9})
+
     def __init__(self, **kwargs):
         super(SongSelectMenu, self).__init__(**kwargs)
         self.size = Window.size
         
         self.song_grid.bind(minimum_height=self.song_grid.setter('height'))
         self.generate_song_list()
-        self.song_viewer.center_x=self.center_x
+        self.song_viewer.center_x = self.center_x
         self.song_viewer.y= self.height * 3 / 8
         self.song_viewer.add_widget(self.song_grid)
         self.add_widget(self.song_viewer)
@@ -35,7 +36,10 @@ class SongSelectMenu(Screen):
         self.song_buttons = []
         for song in self.songs:
             if song["is_autonomous"]:
+                print("iterated through song generator")
                 butt = SongButton(song)
+                butt.height = butt.width *.3
+                butt.font_size = butt.height * .5
                 butt.bind(on_release=self.select_song)
                 self.song_buttons.append(butt)
                 self.song_grid.add_widget(butt)
@@ -75,6 +79,6 @@ class SelectableButton(Button):
 
 class SongButton(SelectableButton):
     def __init__(self, song, **kwargs):
-        super(SongButton, self).__init__(text=song["title"]+" file_name = "+song["file_name"], size_hint_y=None, height=40, background_normal='', color=(0, 0, 0, 1), bold=True, **kwargs)
+        super(SongButton, self).__init__(text=song["title"]+" file_name = "+song["file_name"], size_hint_y=None, background_normal='', color=(0, 0, 0, 1), bold=True, **kwargs)
         self.song_file = song["file_name"]
 
