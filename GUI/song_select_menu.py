@@ -10,13 +10,14 @@ from kivy.uix.screenmanager import Screen
 import os
 import json
 
+
 class SongSelectMenu(Screen):
 
     play_button = ObjectProperty(None)
     
     song_grid = GridLayout(cols=1, spacing=10, size_hint=(1, None))
     song_viewer = ScrollView(size_hint=(None, None), size=(Window.width/2, Window.height/2))
-    
+
     def __init__(self, **kwargs):
         super(SongSelectMenu, self).__init__(**kwargs)
         self.size = Window.size
