@@ -2,10 +2,17 @@
 
 <GuitarPlayingAnimation>:
 
+    canvas:
+        Color:
+            rgba: 1, 1, 1, .5
+        Rectangle:
+            size: self.size
+            pos: self.pos
+
     Image:
-        size_hint: 1, 1
+        size: root.size
+        center: root.center
         source: "Images/Guitar.png"
-        size: 500, 500
         allow_stretch: True
 
 

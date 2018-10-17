@@ -8,5 +8,6 @@ from kivy.uix.label import Label
 
 class GuitarPlayingAnimation(Widget):
 
-    def __init__(self, **kwargs):
-        super(GuitarPlayingAnimation, self).__init__(**kwargs)
+    #def __init__(self, **kwargs):
+    #    super(GuitarPlayingAnimation, self).__init__(**kwargs)
+    pass

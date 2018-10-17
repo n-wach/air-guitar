@@ -4,16 +4,19 @@
 
 <AutonomousMusicPlayer>:
     
-    song_select_menu_button: SongSelectMenuButton
+    #song_select_menu_button: SongSelectMenuButton
     
     canvas:
         Color:
             rgba: 1, 0, 0, 1
         Rectangle:
             size: root.size
-            
 
- 
+
+    GuitarPlayingAnimation:
+        size_hint: .90, .5
+        pos_hint: {"center_x": .5, "top": .95}
+
     Button:
         id: SongSelectMenuButton
         text: "Return to Menu"
@@ -27,8 +30,4 @@
         font_color: 1, 1, 1, 1
         bold: True
         font_size: 25
-    
-    GuitarPlayingAnimation:
-        #pos_hint: {"center_x": .5, "center_y": .75}
-        pos: 100, 500
-        size: 500, 500
+
