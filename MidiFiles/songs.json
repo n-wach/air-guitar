@@ -1,17 +1,17 @@
 [
 	{
-		"file_name": "to_the_moon.mid",
+		"file_name": "ToTheMoon.mid",
 		"title": "To The Moon",
 		"is_autonomous": true,
 		"album_cover": 
 	},
 	{
-		"file_name": "twinkle_twinkle.mid",
+		"file_name": "TwinkleTwinkle.mid",
 		"title": "Twinkle Twinkle",
 		"is_autonomous": true
 	},
 	{
-		"file_name": "stillRockAndRoll.mid",
+		"file_name": "StillRockAndRoll.mid",
 		"title": "Still Rock and Roll",
 		"is_autonomous": true
 	},
@@ -68,5 +68,24 @@
 		"title": "Unravel",
 		"is_autonomous": true,
 		"album_cover": "Unravel.jpg"
+	},
+	{
+		"file_name": "DarudeSandstorm.mid",
+		"title": "Darude Sandstorm",
+		"is_autonomous": true,
+		"album_cover": "DarudeSandstorm.jpg"
+	},
+	{
+		"file_name": "PlantsVsZombies.mid",
+		"title": "Plants Vs Zombies",
+		"is_autonomous": true,
+		"album_cover": "PlantsVsZombies.jpg"
+	},
+	{
+		"file_name": "Grasswalk.mid",
+		"title": "Grasswalk",
+		"is_autonomous": true,
+		"album_cover": "PlantsVsZombies.jpg"
 	}
+
 ]
