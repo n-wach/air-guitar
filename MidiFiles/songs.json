@@ -2,7 +2,8 @@
 	{
 		"file_name": "to_the_moon.mid",
 		"title": "To The Moon",
-		"is_autonomous": true
+		"is_autonomous": true,
+		"album_cover": 
 	},
 	{
 		"file_name": "twinkle_twinkle.mid",
@@ -13,6 +14,59 @@
 		"file_name": "stillRockAndRoll.mid",
 		"title": "Still Rock and Roll",
 		"is_autonomous": true
+	},
+	{
+		"file_name": "AllStar.mid",
+		"title": "All Star",
+		"is_autonomous": true,
+		"album_cover": "allstar.jpg"
+	},
+	{
+		"file_name": "CaliforniaGirls.mid",
+		"title": "California Girls",
+		"is_autonomous": true,
+		"album_cover": "CaliforniaGirls.jpg"
+	},
+	{
+		"file_name": "CountryRoads.mid",
+		"title": "Country Roads",
+		"is_autonomous": true,
+		"album_cover": "CountryRoads.jpg"
+	},
+	{
+		"file_name": "Despacito.mid",
+		"title": "Despacito",
+		"is_autonomous": true,
+		"album_cover": "Despacito.jpg"
+	},
+	{
+		"file_name": "HereComesTheSun.mid",
+		"title": "Here Comes The Sun",
+		"is_autonomous": true,
+		"album_cover": "HereComesTheSun.jpg"
+	},
+	{
+		"file_name": "Jinglebells.mid",
+		"title": "Jingle Bells",
+		"is_autonomous": true,
+		"album_cover": "Jinglebells.jpg"
+	},
+	{
+		"file_name": "MissionImpossible.mid",
+		"title": "Mission Impossible",
+		"is_autonomous": true,
+		"album_cover": "MissionImpossible.jpg"
+	},
+	{
+		"file_name": "OdeToJoy.mid",
+		"title": "Ode To Joy",
+		"is_autonomous": true,
+		"album_cover": "OdeToJoy.jpg"
+	},
+	{
+		"file_name": "Unravel.mid",
+		"title": "Unravel",
+		"is_autonomous": true,
+		"album_cover": "Unravel.jpg"
 	}
-
 ]
