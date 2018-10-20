@@ -1,7 +1,9 @@
+from collections import namedtuple
 from time import sleep
 
-from Guitar import Guitar, Note, Position
 from mido import MidiFile
+
+from .Guitar import Guitar, Note, Position
 
 g = Guitar(15)
 
@@ -10,12 +12,32 @@ COMMAND_OFF = 0
 MidiMessage = namedtuple("MidiMessage", ["note", "command", "time"])
 
 
+play_table = {}
+
+
+class PlayableMessage:
+    def __init__(self, midimsg, play_mode=Guitar.PLAY_MODE_HAMMER):
+        self.midimsg = midimsg
+        self.note = midimsg.note
+        self.set_positions(play_mode)
+
+    def set_positions(self, play_mode):
+        positions = []
+        for string in range(Guitar.NUM_STRINGS):
+            rear_note = Guitar.REAR_STRING_NOTES[string]
+            for row in range(Guitar.NUM_ROWS):
+                fret = self.note - rear_note - row
+                if fret > 0 and fret < Guitar.NUM_FRETS:
+                    p = Position(string=string, fret=fret, row=row)
+                    positions.append(p)
+        return positions
+
+
 class FretNode:
-    def __init__(self, fret):
+    def __init__(self, frame, fret):
+        self.frame = frame
         self.fret = fret
-        self.next_fret = None
-
-
+        self.next_frets = []
 
 
 class Frame:
@@ -52,14 +74,57 @@ class Frame:
     def all_messages(self):
         return self.constant_messages + self.rising_messages
 
-    def possible_frets(self, play_mode):
+    def generate_frets(self, play_mode):
+        frets = [FretNode(self, f) for f in range(Guitar.NUM_FRETS)]
 
+        tabulations = self.get_all_tabulations()
+        if len(tabulations) == 0:
+            print("No ways to play:", self.notes)
+
+
+
+        self.fret_nodes = frets
+
+    def possible_frets(self):
+        f = []
+        for t in self.tabulations:
+            if t[0].fret not in f:
+                f.append(t[0].fret)
+        return f
+
+    def get_all_tabulations(self):
+        positions = []
+        for note in self.all_messages():
+            ps = []
+            for p in note.positions:
+                ps.append(p)
+            positions.append(ps)
+
+        possible_tabulations = choices_of(positions)
+        tabulations = []
+        for tabulation in possible_tabulations:
+            if self.can_play_tabulation(tabulation):
+                tabulations.append(tabulation)
+        return tabulations
+
+
+    def can_play_tabulation(self, tabulation):
+        for p1 in range(0, len(tabulation) - 1):
+            for p2 in range(p1 + 1, len(tabulation)):
+                tab1 = tabulation[p1]
+                tab2 = tabulation[p2]
+                if not tab1.fret == tab2.fret:
+                    # piston can't be at two places at once.  that's what we have row for!
+                    return False
+                if tab1.string == tab2.string:
+                    # can't play on the same string!
+                    return False
+        return True
 
     def propagate_frets(self):
         if len(self.all_messages()) == 0:
             # all frets are playable
             pass
-
 
 
 class Song:
@@ -92,8 +157,9 @@ class Song:
 
     def new_frame(self, delta_time):
         last_frame = self.frames[-1]
-        last_frame.finalize()
-        self.frames.append(Frame(delta_time, last_frame))
+        n = Frame(delta_time, last_frame)
+        last_frame.finalize(n)
+        self.frames.append(n)
 
     def add_raw_message(self, m):
         if m.type == "note_on":
@@ -105,8 +171,6 @@ class Song:
             self.messages.append(MidiMessage(m.note, COMMAND_OFF, m.time))
         else:
             print("Unrecognized msg:", m)
-
-
 
 
 class Note:
@@ -208,19 +272,7 @@ class Frame:
             if n.note == remove_note.note:
                 self.notes.remove(n)
         self.tabulate()
-        
-    def can_play_tabulation(self, tabulation):
-        for p1 in range(0, len(tabulation) - 1):
-            for p2 in range(p1 + 1, len(tabulation)):
-                tab1 = tabulation[p1]
-                tab2 = tabulation[p2]
-                if not tab1.fret == tab2.fret:
-                    # piston can't be at two places at once.  that's what we have row for!
-                    return False
-                if tab1.string == tab2.string:
-                    # can't play on the same string!
-                    return False
-        return True
+
 
    
 def choices_of(groups):
@@ -271,7 +323,6 @@ def add_file_to_frames(file_name):
 
 
 add_file_to_frames("../MidiFiles/twinkle_twinkle.mid")
-
 """
 C3, E3, G3
 G3, B3, D3

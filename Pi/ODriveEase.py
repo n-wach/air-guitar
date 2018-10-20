@@ -1,18 +1,17 @@
-import odrive
-from odrive.enums import *
 import time
 
+from odrive.enums import *
 
-# Used to make using the ODrive easier Version 1.2
-# Last update October 11, 2018 by Blake Lazarine
+
+# Used to make using the ODrive easier Version 1.2.2
+# Last update October 18, 2018 by Blake Lazarine
 
 class ODrive_Axis(object):
 
     def __init__(self, axis):
         self.axis = axis
-        self.zero = 0
+        self.zero = 0;
         self.axis.controller.config.vel_limit = 20000
-        self.calibrate()
 
     def calibrate(self):
         self.axis.requested_state = AXIS_STATE_FULL_CALIBRATION_SEQUENCE
@@ -77,26 +76,36 @@ class ODrive_Axis(object):
     def get_vel_integrator_gain(self):
         return self.axis.controller.config.vel_integrator_gain
 
+    def is_busy(self):
+        if (abs(self.get_vel())) > 500:
+            return True
+        else:
+            return False
+
     # method to home ODrive using where the chassis is mechanically stopped
     # length is expected length of the track the ODrive takes
     # set length to -1 if you do not want the ODrive to check its homing
     # direction = 1 or -1 depending on which side of the track you want home to be at
     # use direction = 1 if you want the track to be of only positive location values
-    def home(self, current, length=-1, direction=1):
-        print("Homing")
-        self.set_current(current * -1 * direction)
-        time.sleep(0.05)
+    def home(self, current1, current2, length=-1, direction=1):
+        self.set_current(current1 * -1 * direction)
+        print('here')
+        time.sleep(1)
+        print('there')
         while self.is_busy():
-            #print(self.get_vel())
             pass
 
-        self.set_zero(self.get_pos())
+        time.sleep(1)
+
+        self.set_zero(self.get_raw_pos())
+        print(self.get_pos())
+
+        time.sleep(1)
 
         if not length == -1:
-            self.set_current(current * 1 * direction)
-            time.sleep(0.05)
+            self.set_current(current2 * 1 * direction)
+            time.sleep(1)
             while self.is_busy():
-                print("bla2")
                 pass
 
             # end pos should be length
@@ -109,16 +118,7 @@ class ODrive_Axis(object):
         print('ODrive homed correctly')
         return True
 
-    def is_busy(self):
-        if (self.get_vel()) > 0:
-            return False
-        else:
-            return True
 
+print('ODrive Ease Lib 1.2.2')
 
-print('ODrive Ease Lib 1.1')
-odrv0 = odrive.find_any()
-print(str(odrv0.vbus_voltage))
-a0 = odrv0.axis0
-# a0.calibrate()
 

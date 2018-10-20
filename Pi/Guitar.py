@@ -1,9 +1,12 @@
 from collections import namedtuple
+from time import sleep
 
-from ODriveEase import ODrive_Axis, a0
 from pidev import SerialMaster, Arduino
 
+from Pi.ODriveEase import ODrive_Axis, a0
+
 Position = namedtuple("Position", ["fret", "string", "row"])
+
 
 class Note:
     NOTES = [
@@ -40,20 +43,35 @@ class Note:
         
 
 class Guitar:
-    NUM_PISTONS = 18
+    """
+    A Guitar connects to an Arduino on a specified address using pidev.SerialMaster.
+    A Guitar does two things:
+        - Controls pistons (mutes and playing)
+        - Moves the piston assembly using ODrive
+    A Guitar is given a list of Positions and immediately plays them if it can.
+    A Guitar haw two different play modes:
+        - Hammer, where it makes noise by hammering strings
+        - Strum, where it relies on an external player to strum the strings.  In this mode, mute pistons are dropped
+    """
     NUM_STRINGS = 6
     NUM_FRETS = 11
+    NUM_ROWS = 3
+
+    NUM_PISTONS = NUM_STRINGS * NUM_ROWS
+    NUM_MUTES = NUM_STRINGS
+
+    ALL_PISTONS = NUM_PISTONS + NUM_MUTES
+
+    # FRETS[0] represents an open string.  If the Guitar is operating in Strum mode,
+    # these can be played if and only if no other active Positions use a string, and the string is not muted
     FRETS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     FRET_POSITIONS = [0, 458, 395, 335, 275, 220, 165, 115, 70, 27, 0]
-
-    REQUIRED_CALLABLES = ["set_pistons"]
-
-    PLAY_MODE_HAMMER = 0
-    PLAY_MODE_STRUM = 1
-
-    # these can't be played in hammer mode,
-    # but are really important during strum mode
+    # these notes are "unplayable" because they're the
+    # result of strumming with no press which we can't do
     REAR_STRING_NOTES = [40, 45, 50, 55, 59, 64]
+
+    MUTE_DELAY = 0.1
+    MUTE_PISTONS = [18, 19, 20, 21, 22, 23]
     
     def __init__(self, arduino_address):
         self.serial = SerialMaster()
@@ -110,7 +128,7 @@ class Guitar:
         self.last_out = out
             
         # print("Setting pistons: {0:b}".format(out))
-        bytes_out = out.to_bytes((Guitar.NUM_PISTONS + 7) // 8 , byteorder="little")
+        bytes_out = out.to_bytes((Guitar.NUM_PISTONS + 7) // 8, byteorder="little")
         
         # print(bytes_out)
         self.arduino.set_pistons(bytes_out)
@@ -140,19 +158,47 @@ class Guitar:
     def set_positions(self, positions):
         self.positions = positions
         self.update()
-        
-    def clear_positions(self):
-        self.positions = []
-        self.update()
-        
-    def update(self):
-        if len(self.positions) > 0:
-            if self.current_fret != self.positions[0].fret:
-                self.go_to_fret(self.positions[0].fret)
-        pistons = [False]*Guitar.NUM_PISTONS
-        for position in self.positions:
-            index = Guitar.NUM_STRINGS*position.row + position.string
-            pistons[index] = True
-        self.set_pistons(pistons)
-        
 
+    def clear_positions(self):
+        self.set_positions([])
+
+    def get_positions(self):
+        return self.positions
+
+    def get_motor_position(self):
+        return self.stepper.get_pos()
+
+    def update(self):
+        # external code should manage moving frets, but we do this to double check
+        if len(self.positions) > 0:
+            self.go_to_fret(self.positions[0].fret)
+
+        if self.play_mode == Guitar.PLAY_MODE_HAMMER:
+            pistons = [False] * Guitar.ALL_PISTONS
+            for position in self.positions:
+                index = Guitar.NUM_STRINGS * position.row + position.string
+                pistons[index] = True
+            self.set_pistons(pistons)
+
+        elif self.play_mode == Guitar.PLAY_MODE_STRUM:
+            pistons = [False] * Guitar.NUM_PISTONS
+            # set pistons based on positions
+            for position in self.positions:
+                index = Guitar.NUM_STRINGS * position.row + position.string
+                pistons[index] = True
+
+            # turn on mutes
+            for i in Guitar.MUTE_PISTONS:
+                # TODO only mute strings that will be hammered or released
+                pistons[i] = True
+
+            # send
+            self.set_pistons(pistons)
+
+            # wait
+            sleep(Guitar.MUTE_DELAY)
+
+            # now turn mutes off
+            for i in Guitar.MUTE_PISTONS:
+                pistons[i] = False
+            self.set_pistons(pistons)
