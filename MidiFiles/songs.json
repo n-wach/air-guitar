@@ -19,7 +19,7 @@
 		"file_name": "AllStar.mid",
 		"title": "All Star",
 		"is_autonomous": true,
-		"album_cover": "allstar.jpg"
+		"album_cover": "Allstar.jpg"
 	},
 	{
 		"file_name": "CaliforniaGirls.mid",
@@ -86,6 +86,90 @@
 		"title": "Grasswalk",
 		"is_autonomous": true,
 		"album_cover": "PlantsVsZombies.jpg"
+	},
+	{
+		"file_name": "AllTheSmallThings.mid",
+		"title": "All The Small Things",
+		"is_autonomous": true,
+		"album_cover": "AllTheSmallThings.jpg"
+	},
+	{
+		"file_name": "CaliforniaDreamin.mid",
+		"title": "California Dreamin",
+		"is_autonomous": true,
+		"album_cover": "CaliforniaDreamin.jpg"
+	},
+	{
+		"file_name": "DownUnder.mid",
+		"title": "Down Under",
+		"is_autonomous": true,
+		"album_cover": "DownUnder.jpg"
+	},
+	{
+		"file_name": "EyeOfTheTiger.mid",
+		"title": "Eye Of The Tiger",
+		"is_autonomous": true,
+		"album_cover": "EyeOfTheTiger.jpg"
+	},
+	{
+		"file_name": "LastChristmas.mid",
+		"title": "Last Christmas",
+		"is_autonomous": true,
+		"album_cover": "LastChristmas.jpg"
+	},
+	{
+		"file_name": "LoveStory.mid",
+		"title": "Love Story",
+		"is_autonomous": true,
+		"album_cover": "LoveStory.jpg"
+	},
+	{
+		"file_name": "MadWorld.mid",
+		"title": "Mad World",
+		"is_autonomous": true,
+		"album_cover": "MadWorld.jpg"
+	},
+	{
+		"file_name": "Megalovania.mid",
+		"title": "Megalovania",
+		"is_autonomous": true,
+		"album_cover": "Megalovania.jpg"
+	},
+	{
+		"file_name": "MrBrightside.mid",
+		"title": "Mr. Brightside",
+		"is_autonomous": true,
+		"album_cover": "MrBrightside.jpg"
+	},
+	{
+		"file_name": "PiratesOfTheCarribean.mid",
+		"title": "Pirates Of The Carribean",
+		"is_autonomous": true,
+		"album_cover": "PiratesOfTheCarribean.jpg"
+	},
+	{
+		"file_name": "ShootingStars.mid",
+		"title": "Shooting Stars",
+		"is_autonomous": true,
+		"album_cover": "ShootingStars.jpg"
+	},
+	{
+		"file_name": "Skyrim.mid",
+		"title": "Skyrim",
+		"is_autonomous": true,
+		"album_cover": "Skyrim.jpg"
+	},
+	{
+		"file_name": "Sweden.mid",
+		"title": "Sweden",
+		"is_autonomous": true,
+		"album_cover": "Sweden.jpg"
+	},
+	{
+		"file_name": "Wonderwall.mid",
+		"title": "Wonderwall",
+		"is_autonomous": true,
+		"album_cover": "Wonderwall.jpg"
 	}
 
 ]
