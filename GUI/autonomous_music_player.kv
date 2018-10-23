@@ -3,14 +3,15 @@
 #:include guitar_playing_animation.kv
 
 <AutonomousMusicPlayer>:
-    
+
     #song_select_menu_button: SongSelectMenuButton
-    
+
     canvas:
         Color:
             rgba: 1, 0, 0, 1
         Rectangle:
             size: root.size
+            pos: root.pos
 
 
     GuitarPlayingAnimation:
