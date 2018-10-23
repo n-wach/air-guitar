@@ -1,20 +1,59 @@
 # kivy 1.10.1
 
 <GuitarPlayingAnimation>:
-
-    canvas:
-        Color:
-            rgba: 1, 1, 1, .5
-        Rectangle:
-            size: self.size
-            pos: self.pos
-
-    Image:
-        id: Fretboard
+    FloatLayout:
         size: root.size
-        center: root.center
-        source: "Images/GuitarNeck.png"
-        allow_stretch: True
-        fretboard_center: self.y + self.height * .5
+        pos: root.pos
+
+        canvas:
+            Color:
+                rgba: 1, 1, 1, .5
+            Rectangle:
+                size: self.size
+                pos: self.pos
+        Image:
+
+            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+
+            source: "Images/GuitarNeck.png"
+            allow_stretch: True
+            size_hint: 1, 1
 
 
+        FloatLayout:
+            id: Pistons
+
+            canvas:
+                Color:
+                    rgba: 1, 0, 0, 0.5
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+            # pistons is an layout made up of two images instead of just one image so that part of it can be transparent
+            # and the other part opaque
+
+            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+            size_hint: .5, .5
+
+            Image:
+                canvas:
+                    Color:
+                        rgba: 0, 1, 0, 0.5
+                    Rectangle:
+                        pos: self.pos
+                        size: self.size
+
+                source: "Images/Pistons.png"
+                pos_hint: {"center_x": 0.5, "center_y": 0.5}
+
+            Image:
+                canvas:
+                    Color:
+                        rgba: 0, 0, 1, 0.5
+                    Rectangle:
+                        pos: self.pos
+                        size: self.size
+
+                source: "Images/Pistons.png"
+                pos_hint: {"center_x": 0.5, "center_y": 0.5}
