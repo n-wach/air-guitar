@@ -36,7 +36,6 @@ class SongSelectMenu(Screen):
         self.song_buttons = []
         for song in self.songs:
             if song["is_autonomous"]:
-                print("iterated through song generator")
                 butt = SongButton(song)
                 butt.height = butt.width *.3
                 butt.font_size = butt.height * .5
