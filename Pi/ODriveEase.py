@@ -1,5 +1,6 @@
 import time
 
+import odrive
 from odrive.enums import *
 
 
@@ -121,4 +122,15 @@ class ODrive_Axis(object):
 
 print('ODrive Ease Lib 1.2.2')
 
+odrv0 = odrive.find_any()
+
+if __name__ == "__main__":
+    print(odrv0)
+    print('yo')
+    ax = ODrive_Axis(odrv0.axis1)
+    ax.calibrate()
+    print('hi')
+    #ax.home(6, 2, 75770)
+    ax.set_pos(30000)
+    ax.set_current(0)
 

@@ -3,8 +3,9 @@ from time import sleep
 
 from pidev import SerialMaster, Arduino
 
-from Pi.ODriveEase import ODrive_Axis, a0
+#from Pi.ODriveEase import ODrive_Axis, odrv0
 
+# fret == -1 and row == -1 if can be played on any fret
 Position = namedtuple("Position", ["fret", "string", "row"])
 
 
@@ -22,22 +23,25 @@ class Note:
         "C8", "C#8", "D8", "D#8", "E8", "F8", "F#8", "G8", "G#8", "A8", "A#8", "B8",
         "C9", "C#9", "D9", "D#9", "E9", "F9", "F#9", "G9", "G#9", "A9", "A#9", "B9",
     ]
-        
-    def __init__(self, note):
+
+    def __init__(self, note, play_mode):
         self.note = note
+        self.play_mode = play_mode
         self.positions = self.get_positions()
-        
+
     def get_positions(self):
         positions = []
         for string in range(Guitar.NUM_STRINGS):
             rear_note = Guitar.REAR_STRING_NOTES[string]
+            if self.play_mode == Guitar.PLAY_MODE_STRUM and self.note == rear_note:
+                return [Position(-1, string, -1)]
             for row in range(3):
                 fret = self.note - rear_note - row
-                if fret > 0 and fret < Guitar.NUM_FRETS:
+                if 0 < fret < Guitar.NUM_FRETS:
                     p = Position(string=string, fret=fret, row=row)
                     positions.append(p)
         return positions
-    
+
     def __repr__(self):
         return "<Note " + Note.NOTES[self.note] + ">"
         
@@ -53,9 +57,13 @@ class Guitar:
         - Hammer, where it makes noise by hammering strings
         - Strum, where it relies on an external player to strum the strings.  In this mode, mute pistons are dropped
     """
+    PLAY_MODE_HAMMER = 0
+    PLAY_MODE_STRUM = 1
     NUM_STRINGS = 6
     NUM_FRETS = 11
     NUM_ROWS = 3
+
+    REQUIRED_CALLABLES = ["set_pistons"]
 
     NUM_PISTONS = NUM_STRINGS * NUM_ROWS
     NUM_MUTES = NUM_STRINGS
@@ -79,10 +87,12 @@ class Guitar:
         if not hasattr(self.arduino, "set_pistons"):
             raise ValueError("Arduino missing required Callables!  Check address")
         self.last_out = None
+        self.last_values = []
         self.positions = []
-        self.update()
-        self.stepper = ODrive_Axis(a0)
-        self.stepper.home(0.1)
+        self.stepper = ODrive_Axis(odrv0.axis1)
+        self.stepper.calibrate()
+        self.stepper.home(6, 2, 75770)
+        self.stepper.set_current(0)
         self.stepper_position = 0
         self.current_fret = self.NUM_FRETS - 1
         self.play_mode = Guitar.PLAY_MODE_HAMMER
@@ -103,34 +113,42 @@ class Guitar:
         self.set_pistons([False]*Guitar.NUM_PISTONS)
         new_position = self.FRET_POSITIONS[fret]
         delta = new_position - self.stepper_position
-        self.stepper.relative_move(delta)
+        #self.stepper.relative_move(delta)
         self.stepper_position = new_position
         self.current_fret = fret
-        
-    def set_muted(self, muted):
-        self.arduino.set_muted(muted)
         
     def distance_to(self, fret):
         return abs(self.stepper_position - Guitar.FRET_POSITIONS[fret])
 
     def set_pistons(self, values):
-        if len(values) != Guitar.NUM_PISTONS:
-            raise ValueError("Must set all pistons")
-            
+        if len(values) not in [Guitar.ALL_PISTONS, Guitar.NUM_PISTONS, Guitar.NUM_MUTES]:
+            raise ValueError("Must set either all pistons, mute pistons, or playing pistons")
+
+        offset = 0
+        if len(values) == Guitar.NUM_MUTES:
+            offset = Guitar.NUM_PISTONS
+
+        all_values = self.last_values
+        # set new values
+        for i in range(len(values)):
+            all_values[i + offset] = values[i]
+        self.last_values = all_values
+
+        # assemble bitmap
         out = 0
-        for i in range(Guitar.NUM_PISTONS):
+        for i in range(len(all_values)):
             out <<= 1
-            out |= values[-(i+1)]
-            
+            out |= all_values[-(i + 1)]
+
+        # avoid duplicate commands
         if out == self.last_out:
             return
-            
         self.last_out = out
-            
+
         # print("Setting pistons: {0:b}".format(out))
-        bytes_out = out.to_bytes((Guitar.NUM_PISTONS + 7) // 8, byteorder="little")
-        
-        # print(bytes_out)
+        # round number of bytes up
+        bytes_out = out.to_bytes((Guitar.ALL_PISTONS + 7) // 8, byteorder="little")
+
         self.arduino.set_pistons(bytes_out)
 
     #all positions MUST be in the same fret
@@ -202,3 +220,6 @@ class Guitar:
             for i in Guitar.MUTE_PISTONS:
                 pistons[i] = False
             self.set_pistons(pistons)
+
+
+
