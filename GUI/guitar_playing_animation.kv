@@ -5,16 +5,14 @@
         size: root.size
         pos: root.pos
 
-        canvas:
-            Color:
-                rgba: 1, 1, 1, .5
-            Rectangle:
-                size: self.size
-                pos: self.pos
+
         Image:
+            id: Fretboard
+
+            # used for positioning the pistons images
+            fretboard_center: 0.595
 
             pos_hint: {"center_x": 0.5, "center_y": 0.5}
-
             source: "Images/GuitarNeck.png"
             allow_stretch: True
             size_hint: 1, 1
@@ -23,23 +21,26 @@
         FloatLayout:
             id: Pistons
 
+            # pistons is a layout made up of two images instead of just one image so that part of it can be transparent
+            # and the other part opaque
+
+
+
             canvas:
                 Color:
-                    rgba: 1, 0, 0, 0.5
+                    rgba: 1, 1, 0, 0.5
                 Rectangle:
                     pos: self.pos
                     size: self.size
 
-            # pistons is an layout made up of two images instead of just one image so that part of it can be transparent
-            # and the other part opaque
-
-            pos_hint: {"center_x": 0.5, "center_y": 0.5}
-            size_hint: .5, .5
+            pos_hint: {"center_x": 0.5, "center_y": Fretboard.fretboard_center}
+            size_hint: None, .35
+            width: self.height * 0.63
 
             Image:
                 canvas:
                     Color:
-                        rgba: 0, 1, 0, 0.5
+                        rgba: 0, 1, 0, 0
                     Rectangle:
                         pos: self.pos
                         size: self.size
@@ -50,10 +51,11 @@
             Image:
                 canvas:
                     Color:
-                        rgba: 0, 0, 1, 0.5
+                        rgba: 0, 0, 1, 0
                     Rectangle:
                         pos: self.pos
                         size: self.size
 
-                source: "Images/Pistons.png"
+                source: "Images/AcrylicPlate.png"
                 pos_hint: {"center_x": 0.5, "center_y": 0.5}
+                size_hint: 1, 1
