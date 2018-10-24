@@ -16,6 +16,7 @@
         id: MainMenuButton
         text: "To Main Menu"
         on_press: root.manager.current = 'main menu'
+        on_press: root.manager.transition.direction = 'right'
         size_hint: .3, None
         height: self.width / 4
         background_color: 1, 1, 1, 1
@@ -31,6 +32,7 @@
         id: PlayButton
         text: "Play"
         on_press: root.manager.current = "autonomous music player"
+        on_press: root.manager.transition.direction = 'left'
         size_hint: .2, None
         height: self.width / 2
         pos_hint: {"center_x":.5, "center_y":.25}
