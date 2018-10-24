@@ -3,10 +3,10 @@ from time import sleep
 
 from pidev import SerialMaster, Arduino
 
-#from Pi.ODriveEase import ODrive_Axis, odrv0
+from Pi.ODriveEase import ODrive_Axis, odrv0
 
 # fret == -1 and row == -1 if can be played on any fret
-Position = namedtuple("Position", ["fret", "string", "row"])
+Position = namedtuple("Position", ["fret", "string", "row", "note"])
 
 
 class Note:
@@ -34,11 +34,11 @@ class Note:
         for string in range(Guitar.NUM_STRINGS):
             rear_note = Guitar.REAR_STRING_NOTES[string]
             if self.play_mode == Guitar.PLAY_MODE_STRUM and self.note == rear_note:
-                return [Position(-1, string, -1)]
+                return [Position(-1, string, -1, self)]
             for row in range(3):
                 fret = self.note - rear_note - row
                 if 0 < fret < Guitar.NUM_FRETS:
-                    p = Position(string=string, fret=fret, row=row)
+                    p = Position(string=string, fret=fret, row=row, note=self)
                     positions.append(p)
         return positions
 
@@ -60,7 +60,7 @@ class Guitar:
     PLAY_MODE_HAMMER = 0
     PLAY_MODE_STRUM = 1
     NUM_STRINGS = 6
-    NUM_FRETS = 11
+    NUM_FRETS = 10
     NUM_ROWS = 3
 
     REQUIRED_CALLABLES = ["set_pistons"]
@@ -72,8 +72,8 @@ class Guitar:
 
     # FRETS[0] represents an open string.  If the Guitar is operating in Strum mode,
     # these can be played if and only if no other active Positions use a string, and the string is not muted
-    FRETS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    FRET_POSITIONS = [0, 458, 395, 335, 275, 220, 165, 115, 70, 27, 0]
+    FRETS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    FRET_POSITIONS = [0, 74212, 63532, 53522, 43928, 35072, 27579, 18701, 11160, 4964]
     # these notes are "unplayable" because they're the
     # result of strumming with no press which we can't do
     REAR_STRING_NOTES = [40, 45, 50, 55, 59, 64]
@@ -87,15 +87,20 @@ class Guitar:
         if not hasattr(self.arduino, "set_pistons"):
             raise ValueError("Arduino missing required Callables!  Check address")
         self.last_out = None
-        self.last_values = []
+        self.last_values = [False]*Guitar.ALL_PISTONS
         self.positions = []
-        self.stepper = ODrive_Axis(odrv0.axis1)
-        self.stepper.calibrate()
-        self.stepper.home(6, 2, 75770)
-        self.stepper.set_current(0)
-        self.stepper_position = 0
-        self.current_fret = self.NUM_FRETS - 1
+        self.current_fret = Guitar.NUM_FRETS - 1
         self.play_mode = Guitar.PLAY_MODE_HAMMER
+        self.update()
+        print("Calibrating ODrive Stepper...")
+        self.stepper = ODrive_Axis(odrv0.axis1)
+        self.stepper.set_vel_gain(0.0005)
+        self.stepper.set_pos_gain(30)
+        self.stepper.set_vel_limit(1000000000000)
+        self.stepper.calibrate()
+        print("Done!")
+        self.stepper.home(6, 2, 75770)
+        self.stepper.set_curr_limit(15)
 
     def check_callables(self):
         for c in Guitar.REQUIRED_CALLABLES:
@@ -111,14 +116,8 @@ class Guitar:
         if self.current_fret == fret:
             return
         self.set_pistons([False]*Guitar.NUM_PISTONS)
-        new_position = self.FRET_POSITIONS[fret]
-        delta = new_position - self.stepper_position
-        #self.stepper.relative_move(delta)
-        self.stepper_position = new_position
+        self.stepper.set_pos(self.FRET_POSITIONS[fret])
         self.current_fret = fret
-        
-    def distance_to(self, fret):
-        return abs(self.stepper_position - Guitar.FRET_POSITIONS[fret])
 
     def set_pistons(self, values):
         if len(values) not in [Guitar.ALL_PISTONS, Guitar.NUM_PISTONS, Guitar.NUM_MUTES]:
@@ -151,7 +150,7 @@ class Guitar:
 
         self.arduino.set_pistons(bytes_out)
 
-    #all positions MUST be in the same fret
+    # all positions MUST be in the same fret
     def add_position(self, position):
         self.add_positions([position])
     
@@ -199,7 +198,7 @@ class Guitar:
             self.set_pistons(pistons)
 
         elif self.play_mode == Guitar.PLAY_MODE_STRUM:
-            pistons = [False] * Guitar.NUM_PISTONS
+            pistons = [False] * Guitar.ALL_PISTONS
             # set pistons based on positions
             for position in self.positions:
                 index = Guitar.NUM_STRINGS * position.row + position.string
@@ -217,8 +216,8 @@ class Guitar:
             sleep(Guitar.MUTE_DELAY)
 
             # now turn mutes off
-            for i in Guitar.MUTE_PISTONS:
-                pistons[i] = False
+            for p in self.positions:
+                pistons[Guitar.NUM_PISTONS + p.string] = False
             self.set_pistons(pistons)
 
 

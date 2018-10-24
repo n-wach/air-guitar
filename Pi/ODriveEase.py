@@ -11,12 +11,12 @@ class ODrive_Axis(object):
 
     def __init__(self, axis):
         self.axis = axis
-        self.zero = 0;
+        self.zero = 0
         self.axis.controller.config.vel_limit = 20000
 
     def calibrate(self):
         self.axis.requested_state = AXIS_STATE_FULL_CALIBRATION_SEQUENCE
-        while (self.axis.current_state != AXIS_STATE_IDLE):
+        while self.axis.current_state != AXIS_STATE_IDLE:
             time.sleep(0.1)
 
     def set_vel(self, vel):
@@ -88,20 +88,20 @@ class ODrive_Axis(object):
     # set length to -1 if you do not want the ODrive to check its homing
     # direction = 1 or -1 depending on which side of the track you want home to be at
     # use direction = 1 if you want the track to be of only positive location values
-    def home(self, current1, current2, length=-1, direction=1):
+    def home(self, current1, current2, length=-1, tolerance=200, direction=1):
         self.set_current(current1 * -1 * direction)
         print('here')
-        time.sleep(1)
+        time.sleep(0.2)
         print('there')
         while self.is_busy():
             pass
 
-        time.sleep(1)
+        time.sleep(0.2)
 
         self.set_zero(self.get_raw_pos())
         print(self.get_pos())
 
-        time.sleep(1)
+        time.sleep(0.2)
 
         if not length == -1:
             self.set_current(current2 * 1 * direction)
@@ -110,7 +110,7 @@ class ODrive_Axis(object):
                 pass
 
             # end pos should be length
-            if abs(self.get_pos() - length) > 50:
+            if abs(self.get_pos() - length) > tolerance:
                 print('ODrive could not home correctly')
                 # maybe throw a more formal error here
                 return False
@@ -126,10 +126,10 @@ odrv0 = odrive.find_any()
 
 if __name__ == "__main__":
     print(odrv0)
-    print('yo')
+    print('Calibrating...')
     ax = ODrive_Axis(odrv0.axis1)
     ax.calibrate()
-    print('hi')
+    print('Calibration complete')
     #ax.home(6, 2, 75770)
     ax.set_pos(30000)
     ax.set_current(0)

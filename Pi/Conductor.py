@@ -1,4 +1,5 @@
 from collections import namedtuple
+from time import sleep
 
 import networkx
 from mido import MidiFile
@@ -28,18 +29,23 @@ class FretNode:
         self.positions = positions
         self.next_frets = []
         self.id = FretNode.new_id
+        self.time = 0
         FretNode.new_id += 1
         graph.add_node(self)
 
     def connect_to(self, nxt):
+        self.time = self.frame.duration
         self.next_frets.append(nxt)
-        self.graph.add_edge(self, nxt, weight=1)
+        self.graph.add_edge(self, nxt, weight=abs(nxt.fret - self.fret))
 
     def __hash__(self):
         return hash("FretNode" + str(self.id))
 
     def __eq__(self, other):
-        return self.id == other.id
+        if isinstance(other, int):
+            return False
+        else:
+            return self.id == other.id
 
     def __str__(self):
         return "FretNode(fret=" + str(self.fret) + ", positions=" + str(self.positions) + ")"
@@ -162,7 +168,7 @@ class Song:
 
         # filter messages
         self.messages = []
-        for raw_msg in self.midi.tracks[1]:
+        for raw_msg in self.midi.tracks[-1]:
             if not raw_msg.is_meta:
                 self.add_raw_message(raw_msg)
 
@@ -181,13 +187,8 @@ class Song:
             self.new_frame(message.time)
             self.frames[-1].remove_message(message)
         elif message.command == COMMAND_ON:
-            self.frames[-1].append_message(message)
-
-        print(message)
-        print(self.frames[-1])
-
-        if message.time != 0:
             self.new_frame(message.time)
+            self.frames[-1].append_message(message)
 
     def new_frame(self, delta_time):
         last_frame = self.frames[-1]
@@ -230,7 +231,7 @@ class Song:
             self.graph.add_edge(node, self.last_node, weight=1)
 
     def path(self):
-        p = networkx.shortest_path(self.graph, self.first_node, self.last_node)
+        p = networkx.dijkstra_path(self.graph, self.first_node, self.last_node)
         return p[1:-1]
 
 
@@ -250,11 +251,21 @@ def choices_of(groups):
     return choices
 
 
-s = Song({"file_name": "../MidiFiles/twinkle_twinkle.mid"})
-s.prepare()
+mode = Guitar.PLAY_MODE_HAMMER
+0
+s = Song({"file_name": "../MidiFiles/Allstar2.mid"})
+s.prepare(mode)
 p = s.path()
-for n in p:
-    print(n)
+
+if p:
+    g = Guitar(15)
+    g.play_mode = mode
+    for n in p:
+        print(n)
+        g.go_to_fret(n.fret)
+        sleep(n.time/1000)
+        g.set_positions(n.positions)
+
 
 """
 C3, E3, G3
