@@ -17,6 +17,7 @@
         id: SongSelectMenuButton
         text: "Song Select"
         on_press: root.manager.current = 'song select menu'
+        on_press: root.manager.transition.direction = 'left'
         size_hint: .3, None
         height: self.width / 4
         background_color: 1, 1, 1, 1
