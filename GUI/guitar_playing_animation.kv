@@ -3,13 +3,16 @@
 <GuitarPlayingAnimation>:
 
     pistons: Pistons
+    move_button: MoveButton
+
+
 
 
     Image:
         id: Fretboard
 
         # used for positioning the pistons images
-        fretboard_center_y: 0.595
+        # fretboard_center_y: 0.595
         fretboard_width: self.width * .5
         fretboard_left: self.x + (self.width * 0.25)
 
@@ -19,13 +22,33 @@
         size_hint: 1, 1
 
 
+
+
+
+
+
     FloatLayout:
         id: Pistons
+
+        canvas:
+            Color:
+                rgba: 0, 1, 1, 0.5
+            #Rectangle:
+            #    size: self.size
+            #   pos: self.pos
+            Rectangle:
+                pos: self.center_x, self.center_y
+                size: 5, 500
+
 
         # pistons is a layout made up of two images instead of just one image so that part of it can be transparent
         # and the other part opaque
 
-        pos_hint: {"center_x": 0.5, "center_y": Fretboard.fretboard_center_y}
+        #center_x: 0
+        # center_x not working for some reason. Basically, this line is center_x = root.center_x
+        x: root.center_x - self.width / 2
+
+
         size_hint: None, .35
         width: self.height * 0.63
 
@@ -54,8 +77,15 @@
             size_hint: 10, 1.9
 
 
+
+
+
+
+
+
     Button:
+        id: MoveButton
         pos_hint: {"center_x": 0.5, "center_y": 0.5}
         size_hint: 0.1, 0.1
         text: "move pistons to highest fret"
-        on_press: root.move_pistons
+        on_press: root.move_pistons(1)
