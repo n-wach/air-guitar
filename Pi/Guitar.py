@@ -57,6 +57,7 @@ class Guitar:
         - Hammer, where it makes noise by hammering strings
         - Strum, where it relies on an external player to strum the strings.  In this mode, mute pistons are dropped
     """
+    ACCEPTABLE_FRET_PROXIMITY = 500
     PLAY_MODE_HAMMER = 0
     PLAY_MODE_STRUM = 1
     NUM_STRINGS = 6
@@ -90,6 +91,7 @@ class Guitar:
         self.last_values = [False]*Guitar.ALL_PISTONS
         self.positions = []
         self.current_fret = Guitar.NUM_FRETS - 1
+        self.desired_position = Guitar.FRET_POSITIONS[self.current_fret]
         self.play_mode = Guitar.PLAY_MODE_HAMMER
         self.update()
         print("Calibrating ODrive Stepper...")
@@ -116,8 +118,15 @@ class Guitar:
         if self.current_fret == fret:
             return
         self.set_pistons([False]*Guitar.NUM_PISTONS)
-        self.stepper.set_pos(self.FRET_POSITIONS[fret])
+        self.desired_position = self.FRET_POSITIONS[fret]
+        self.stepper.set_pos(self.desired_position)
+        self.wait_until_near_fret()
         self.current_fret = fret
+
+    def wait_until_near_fret(self):
+        while True:
+            if abs(self.get_motor_position() - self.desired_position) < Guitar.ACCEPTABLE_FRET_PROXIMITY:
+                break
 
     def set_pistons(self, values):
         if len(values) not in [Guitar.ALL_PISTONS, Guitar.NUM_PISTONS, Guitar.NUM_MUTES]:

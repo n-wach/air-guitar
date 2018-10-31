@@ -91,21 +91,21 @@ class ODrive_Axis(object):
     def home(self, current1, current2, length=-1, tolerance=200, direction=1):
         self.set_current(current1 * -1 * direction)
         print('here')
-        time.sleep(0.2)
+        time.sleep(2)
         print('there')
         while self.is_busy():
             pass
 
-        time.sleep(0.2)
+        time.sleep(.2)
 
         self.set_zero(self.get_raw_pos())
         print(self.get_pos())
 
-        time.sleep(0.2)
+        time.sleep(2)
 
         if not length == -1:
             self.set_current(current2 * 1 * direction)
-            time.sleep(1)
+            time.sleep(2)
             while self.is_busy():
                 pass
 
@@ -130,7 +130,6 @@ if __name__ == "__main__":
     ax = ODrive_Axis(odrv0.axis1)
     ax.calibrate()
     print('Calibration complete')
-    #ax.home(6, 2, 75770)
-    ax.set_pos(30000)
-    ax.set_current(0)
+    ax.home(6, 2, 75770)
+
 

@@ -48,7 +48,7 @@ class FretNode:
             return self.id == other.id
 
     def __str__(self):
-        return "FretNode(fret=" + str(self.fret) + ", positions=" + str(self.positions) + ")"
+        return "FretNode(fret={}, positions={}, time={})".format(self.fret, self.positions, self.time)
 
 
 class Frame:
@@ -108,7 +108,7 @@ class Frame:
         # tabulate
         tabulations = self.get_all_tabulations()
         if len(tabulations) == 0:
-            raise RuntimeError("No ways to play " + str(self))
+            raise RuntimeError("No way to play " + str(self))
         self.fret_nodes = tabulations
 
     def get_all_tabulations(self):
@@ -135,19 +135,26 @@ class Frame:
         return Guitar.FRETS
 
     def can_play_tabulation(self, tabulation):
-        for p1 in range(0, len(tabulation) - 1):
+        for p1 in range(0, len(tabulation)):
             tab1 = tabulation[p1]
             if tab1.fret == -1:
                 continue
+            if tab1.string == 0 and tab1.row == 2:
+                return False
+            if tab1.string == 4 and tab1.row == 2:
+                return False
+            if tab1.string == 3 and tab1.row == 0:
+                return False
             for p2 in range(p1 + 1, len(tabulation)):
                 tab2 = tabulation[p2]
+                if tab1.string == tab2.string:
+                    # can't play on the same string!
+                    return False
                 if tab2.fret == -1:
+                    # this can be played anywhere as long as the string isn't occupied
                     continue
                 if not tab1.fret == tab2.fret:
                     # piston can't be at two places at once.  that's what we have row for!
-                    return False
-                if tab1.string == tab2.string:
-                    # can't play on the same string!
                     return False
         return True
 
@@ -167,9 +174,14 @@ class Song:
         self.graph = networkx.DiGraph()
 
         # filter messages
+        self.tempo = 500000
         self.messages = []
         for raw_msg in self.midi.tracks[-1]:
-            if not raw_msg.is_meta:
+            if raw_msg.is_meta:
+                print(raw_msg)
+                if raw_msg.type == "set_tempo":
+                    self.tempo = raw_msg.tempo
+            else:
                 self.add_raw_message(raw_msg)
 
         # generate frames
@@ -197,13 +209,18 @@ class Song:
         self.frames.append(n)
 
     def add_raw_message(self, m):
+        tempo = self.tempo
+        ticks_per_beat = self.midi.ticks_per_beat
+        duration = tempo * m.time / ticks_per_beat / 1000000
+        # in seconds
+
         if m.type == "note_on":
             if m.velocity == 0:
-                self.messages.append(MidiMessage(m.note, COMMAND_OFF, m.time))
+                self.messages.append(MidiMessage(m.note, COMMAND_OFF, duration))
             else:
-                self.messages.append(MidiMessage(m.note, COMMAND_ON, m.time))
+                self.messages.append(MidiMessage(m.note, COMMAND_ON, duration))
         elif m.type == "note_off":
-            self.messages.append(MidiMessage(m.note, COMMAND_OFF, m.time))
+            self.messages.append(MidiMessage(m.note, COMMAND_OFF, duration))
         else:
             print("Unrecognized msg:", m)
 
@@ -231,9 +248,10 @@ class Song:
             self.graph.add_edge(node, self.last_node, weight=1)
 
     def path(self):
+        print("Pathing...")
         p = networkx.dijkstra_path(self.graph, self.first_node, self.last_node)
+        print("Found path")
         return p[1:-1]
-
 
 
 def choices_of(groups):
@@ -252,8 +270,11 @@ def choices_of(groups):
 
 
 mode = Guitar.PLAY_MODE_HAMMER
-0
-s = Song({"file_name": "../MidiFiles/Allstar2.mid"})
+
+s = Song({"file_name": "../MidiFiles/CountryRoads.mid"})
+"""
+
+"""
 s.prepare(mode)
 p = s.path()
 
@@ -262,8 +283,8 @@ if p:
     g.play_mode = mode
     for n in p:
         print(n)
-        g.go_to_fret(n.fret)
-        sleep(n.time/1000)
+        # moves and fires pistons
+        sleep(n.time)
         g.set_positions(n.positions)
 
 
@@ -271,21 +292,4 @@ if p:
 C3, E3, G3
 G3, B3, D3
 F3, A3, C3
-"""
-
-"""
-for frame in frames:
-    if len(frame.tabulations) > 0:
-        fret = guitar.current_fret
-        tab = None
-        for i in frame.tabulations:
-            if i[0].fret == fret:
-                tab = i
-                break
-                
-        if tab:
-            guitar.set_positions(tab)
-        else:
-            guitar.set_positions(frame.tabulations[0])
-    sleep(0.25)
 """
