@@ -1,4 +1,5 @@
 from collections import namedtuple
+from collections import OrderedDict
 from time import sleep
 import itertools
 
@@ -100,18 +101,32 @@ class Frame:
         self.simiplify()
 
     def simplify(self):
-        numerical_notes = []
-        malleable_note = []
-        for message in self.all_messages():
-            numerical_notes.append(message.note)
 
+        notes = self.all_notes()
+        unique_letter_notes = []
 
-        letter_notes = []
+        for note in notes:
+            if note not in unique_letter_notes:
+                unique_letter_notes.append(Note.NOTES(note))
 
-        for note in numerical_notes:
-            letter_notes.append(Note.NOTES(note))
+        # sort unique notes from low to high treating C as the lowest note, ignore octaves
+        note_values = {'C': 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10,
+                       "B": 11}
+        sorted_unique_notes = OrderedDict(sorted(unique_letter_notes.items(), key=lambda t: note_values[t]))
+
+        note_intervals = self.identify_note_intervals(sorted_unique_notes)
+
+        if len(note_intervals) > 4:
+            # not a recognizable chord
+            pass
+
+            for interval in note_intervals:
+                if
 
         m = MalleableNote(2, 1)
+
+        # identifying chord
+
 
 
         chord_root = "X"
@@ -120,6 +135,70 @@ class Frame:
         self.remove_message()
         return
 
+    def identify_note_intervals(self, notes):
+
+        # this function requires note1 to be lower than note2. Otherwise returns negative interval
+
+        note_values = {'C': 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10,
+                       "B": 11}
+        note_intervals = []
+        semitones_between = lambda note1, note2: note_values[note1] - note_values[note2]
+
+        for index in range(0, len(notes) - 1):
+            note = notes[index]
+            next_note = notes[index + 1]
+            note_intervals.append(semitones_between(note, next_note))
+
+        return note_intervals
+
+    def identify_chord_from_chord_intervals(self, intervals):
+
+        # This method will only identify root position chords. Whenever I say "unidentifiable" I mean unidentifiable as
+        #  a root position chord
+
+        if len(intervals) > 3:
+            print("Tried to identify chord with more than 3 intervals")
+
+        # these "is_chord" booleans are actually just guesses
+        is_sus_2_chord = False
+        is_sus_4_chord = False
+        is_standard_chord = False
+
+        for interval in intervals:
+            if interval == 3 or interval == 4:
+                # probably part of a major triad or minor triad or seventh chord
+                if is_sus_2_chord or is_sus_4_chord:
+                    break;
+                else:
+                    is_standard_chord = True
+            elif interval == 2:
+                # probably part of a sus_2 or sus_4 chord
+                if is_sus_4_chord and len(intervals) == 2:
+                    # this means that the previous interval was a perfect fourth and the chord is therefore a sus_2 chord
+                    return "sus_4"
+                elif is_standard_chord:
+                    break;
+                else:
+                    is_sus_2_chord = True
+            elif interval == 5:
+                # probably part of a sus_2 or sus_4 chord
+                if is_sus_2_chord and len(intervals) == 2:
+                    # this means that the previous interval was a major second and the chord is therefore a sus_2 chord
+                    return "sus_2"
+                elif is_standard_chord:
+                    break;
+                else:
+                    is_sus_4_chord = True
+            elif interval == 7:
+                # this probably is a power chord. Power chords are only 2 notes though, so if there are more than 2
+                # notes, there is more than 1 interval, and the chord is unidentifiable
+                if len(intervals) == 1:
+                    return "power"
+                else:
+                    break;
+            else:
+                break;
+        return "unidentified"
 
     def get_all_tabulations(self):
         positions = []
