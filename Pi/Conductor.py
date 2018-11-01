@@ -1,4 +1,5 @@
 import itertools
+import json
 from collections import namedtuple
 from time import sleep
 
@@ -28,8 +29,8 @@ class FretNode:
         FretNode.new_id += 1
         graph.add_node(self)
 
-    def connect_to(self, nxt):
-        self.graph.add_edge(self, nxt, weight=abs(nxt.fret - self.fret))
+    def connect_to(self, nxt, timing_data):
+        self.graph.add_edge(self, nxt, weight=timing_data[self.fret][nxt.fret])
 
     def __hash__(self):
         return hash("FretNode" + str(self.id))
@@ -207,10 +208,10 @@ class Song:
     def frame_message(self, message):
         if message.command == COMMAND_OFF:
             self.new_frame(message.time)
-            self.frames[-1].remove_note(Note(message, self.play_mode))
+            self.frames[-1].remove_note(Note(message.note, self.play_mode))
         elif message.command == COMMAND_ON:
             self.new_frame(message.time)
-            self.frames[-1].append_note(Note(message, self.play_mode))
+            self.frames[-1].append_note(Note(message.note, self.play_mode))
 
     def new_frame(self, delta_time):
         last_frame = self.frames[-1]
@@ -224,6 +225,10 @@ class Song:
         for frame in self.frames:
             frame.generate_current_frets()
 
+        print("Fetching timing data...")
+        with open("odrive_timing.json", "r") as f:
+            timing_data = json.loads(f.read())
+
         print("Adding edges...")
         # connect
         for frame in self.frames:
@@ -235,10 +240,10 @@ class Song:
                 else:
                     for previous_node in previous.fret_nodes:
                         if len(node.positions) == 0:
-                            previous_node.connect_to(node)
+                            previous_node.connect_to(node, timing_data)
                         else:
                             if node.fret == previous_node.fret:
-                                previous_node.connect_to(node)
+                                previous_node.connect_to(node, timing_data)
 
         for node in self.frames[-1].fret_nodes:
             self.graph.add_edge(node, self.last_node, weight=1)
@@ -251,7 +256,7 @@ class Song:
 
 mode = Guitar.PLAY_MODE_HAMMER
 
-s = Song({"file_name": "../MidiFiles/CountryRoads.mid"}, play_mode=mode)
+s = Song({"file_name": "../MidiFiles/Allstar2.midi"}, play_mode=mode)
 
 s.prepare()
 path = s.path()
