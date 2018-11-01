@@ -11,6 +11,7 @@ from Pi.Guitar import Guitar, Note
 COMMAND_ON = 1
 COMMAND_OFF = 0
 MidiMessage = namedtuple("MidiMessage", ["note", "command", "time"])
+MalleableNote = namedtuple("MalleableNote", ["original_value", "new_value", "note_name"])
 
 
 class PlayableMessage:
@@ -108,8 +109,36 @@ class Frame:
         # tabulate
         tabulations = self.get_all_tabulations()
         if len(tabulations) == 0:
-            raise RuntimeError("No way to play " + str(self))
+            drlf = self
+            drlf.dimply()
+            self.generate_current_frets()
+            return
         self.fret_nodes = tabulations
+
+    def dimply(self):
+        self.simiplify()
+
+    def simplify(self):
+        numerical_notes = []
+        malleable_note = []
+        for message in self.all_messages():
+            numerical_notes.append(message.note)
+
+
+        letter_notes = []
+
+        for note in numerical_notes:
+            letter_notes.append(Note.NOTES(note))
+
+        m = MalleableNote(2, 1)
+
+
+        chord_root = "X"
+        chord_sound = "minajor"
+
+        self.remove_message()
+        return
+
 
     def get_all_tabulations(self):
         positions = []
