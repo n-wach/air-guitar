@@ -34,8 +34,8 @@ class Note:
         for string in range(Guitar.NUM_STRINGS):
             rear_note = Guitar.REAR_STRING_NOTES[string]
             if self.play_mode == Guitar.PLAY_MODE_STRUM and self.note == rear_note:
-                return [Position(-1, string, -1, self)]
-            for row in range(3):
+                positions.append(Position(-1, string, -1, self))
+            for row in range(Guitar.NUM_ROWS):
                 fret = self.note - rear_note - row
                 if 0 < fret < Guitar.NUM_FRETS:
                     p = Position(string=string, fret=fret, row=row, note=self)
@@ -44,6 +44,9 @@ class Note:
 
     def __repr__(self):
         return "<Note " + Note.NOTES[self.note] + ">"
+
+    def __eq__(self, other):
+        return isinstance(other, Note) and self.note == other.note
         
 
 class Guitar:
@@ -53,11 +56,10 @@ class Guitar:
         - Controls pistons (mutes and playing)
         - Moves the piston assembly using ODrive
     A Guitar is given a list of Positions and immediately plays them if it can.
-    A Guitar haw two different play modes:
+    A Guitar has two different play modes:
         - Hammer, where it makes noise by hammering strings
         - Strum, where it relies on an external player to strum the strings.  In this mode, mute pistons are dropped
     """
-    ACCEPTABLE_FRET_PROXIMITY = 500
     PLAY_MODE_HAMMER = 0
     PLAY_MODE_STRUM = 1
     NUM_STRINGS = 6
@@ -75,12 +77,23 @@ class Guitar:
     # these can be played if and only if no other active Positions use a string, and the string is not muted
     FRETS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     FRET_POSITIONS = [0, 74212, 63532, 53522, 43928, 35072, 27579, 18701, 11160, 4964]
-    # these notes are "unplayable" because they're the
-    # result of strumming with no press which we can't do
+
     REAR_STRING_NOTES = [40, 45, 50, 55, 59, 64]
 
     MUTE_DELAY = 0.1
     MUTE_PISTONS = [18, 19, 20, 21, 22, 23]
+
+    STEPPER_VEL_GAIN = 0.0005
+    STEPPER_POS_GAIN = 30
+    STEPPER_VEL_LIMIT = 10**8
+    STEPPER_CURR_LIMIT = 15
+
+    STEPPER_HOME_SEEK_CURRENT = 6
+    STEPPER_HOME_VERIFY_CURRENT = 2
+    STEPPER_HOME_EXPECTED_DISTANCE = 75770
+    STEPPER_HOME_TOLERANCE = 200
+
+    STEPPER_FRET_TOLERANCE = 500
     
     def __init__(self, arduino_address):
         self.serial = SerialMaster()
@@ -96,13 +109,17 @@ class Guitar:
         self.update()
         print("Calibrating ODrive Stepper...")
         self.stepper = ODrive_Axis(odrv0.axis1)
-        self.stepper.set_vel_gain(0.0005)
-        self.stepper.set_pos_gain(30)
-        self.stepper.set_vel_limit(1000000000000)
+        self.stepper.set_vel_gain(Guitar.STEPPER_VEL_GAIN)
+        self.stepper.set_pos_gain(Guitar.STEPPER_POS_GAIN)
+        self.stepper.set_vel_limit(Guitar.STEPPER_VEL_LIMIT)
         self.stepper.calibrate()
-        print("Done!")
-        self.stepper.home(6, 2, 75770)
-        self.stepper.set_curr_limit(15)
+        print("Homing...")
+        self.stepper.home(Guitar.STEPPER_HOME_SEEK_CURRENT,
+                          Guitar.STEPPER_HOME_VERIFY_CURRENT,
+                          Guitar.STEPPER_HOME_EXPECTED_DISTANCE,
+                          tolerance=Guitar.STEPPER_HOME_TOLERANCE)
+        self.stepper.set_curr_limit(Guitar.STEPPER_CURR_LIMIT)
+        print("Guitar Ready.")
 
     def check_callables(self):
         for c in Guitar.REQUIRED_CALLABLES:
@@ -125,7 +142,7 @@ class Guitar:
 
     def wait_until_near_fret(self):
         while True:
-            if abs(self.get_motor_position() - self.desired_position) < Guitar.ACCEPTABLE_FRET_PROXIMITY:
+            if abs(self.get_motor_position() - self.desired_position) < Guitar.STEPPER_FRET_TOLERANCE:
                 break
 
     def set_pistons(self, values):
