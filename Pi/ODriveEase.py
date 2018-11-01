@@ -3,9 +3,18 @@ import time
 import odrive
 from odrive.enums import *
 
-
 # Used to make using the ODrive easier Version 1.2.2
 # Last update October 18, 2018 by Blake Lazarine
+
+odrv0 = None
+
+def find_odrive():
+    global odrv0
+    if odrv0 is None:
+        print('ODrive Ease Lib 1.2.2')
+        odrv0 = odrive.find_any()
+    return odrv0
+
 
 class ODrive_Axis(object):
 
@@ -120,9 +129,6 @@ class ODrive_Axis(object):
         return True
 
 
-print('ODrive Ease Lib 1.2.2')
-
-odrv0 = odrive.find_any()
 
 if __name__ == "__main__":
     print(odrv0)

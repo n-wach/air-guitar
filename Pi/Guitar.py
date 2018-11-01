@@ -1,9 +1,10 @@
+import json
 from collections import namedtuple
-from time import sleep
+from time import sleep, time
 
 from pidev import SerialMaster, Arduino
 
-from Pi.ODriveEase import ODrive_Axis, odrv0
+from Pi.ODriveEase import ODrive_Axis, find_odrive
 
 # fret == -1 and row == -1 if can be played on any fret
 Position = namedtuple("Position", ["fret", "string", "row", "note"])
@@ -108,6 +109,7 @@ class Guitar:
         self.play_mode = Guitar.PLAY_MODE_HAMMER
         self.update()
         print("Calibrating ODrive Stepper...")
+        odrv0 = find_odrive()
         self.stepper = ODrive_Axis(odrv0.axis1)
         self.stepper.set_vel_gain(Guitar.STEPPER_VEL_GAIN)
         self.stepper.set_pos_gain(Guitar.STEPPER_POS_GAIN)
@@ -120,6 +122,17 @@ class Guitar:
                           tolerance=Guitar.STEPPER_HOME_TOLERANCE)
         self.stepper.set_curr_limit(Guitar.STEPPER_CURR_LIMIT)
         print("Guitar Ready.")
+
+    def go_through_pistons(self):
+        pistons = [False] * Guitar.ALL_PISTONS
+        for i in range(Guitar.ALL_PISTONS):
+            pistons[i] = True
+            self.set_pistons(pistons)
+            sleep(0.5)
+            pistons = [False] * Guitar.ALL_PISTONS
+            self.set_pistons(pistons)
+            sleep(0.5)
+
 
     def check_callables(self):
         for c in Guitar.REQUIRED_CALLABLES:
@@ -247,4 +260,21 @@ class Guitar:
             self.set_pistons(pistons)
 
 
+def time_frets(guitar, file="odrive_timing.json", t=0.25):
+    timing_data = [[0]*Guitar.NUM_FRETS]*Guitar.NUM_FRETS
+    for origin_fret in Guitar.FRETS[1:]:
+        for destination_fret in Guitar.FRETS[1:]:
+            if origin_fret == destination_fret:
+                continue
+            else:
+                guitar.go_to_fret(origin_fret)
+                sleep(t)
+                start_time = time()
+                guitar.go_to_fret(destination_fret)
+                total_time = time() - start_time
+                sleep(t)
+                timing_data[origin_fret][destination_fret] = total_time
+
+    with open(file, "w") as f:
+        f.write(json.dumps(timing_data))
 

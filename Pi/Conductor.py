@@ -1,12 +1,11 @@
+import itertools
 from collections import namedtuple
 from time import sleep
-import itertools
 
 import networkx
 from mido import MidiFile
 
 from Pi.Guitar import Guitar, Note
-
 
 COMMAND_ON = 1
 COMMAND_OFF = 0
@@ -159,7 +158,7 @@ class StandardizedMidiFile:
 
     def process(self):
         tempo = 500000  # default MIDI tempo
-        ticks_per_beat = self.raw_midi.ticks_per_beeat
+        ticks_per_beat = self.raw_midi.ticks_per_beat
         # we only play the last track
         for msg in self.raw_midi.tracks[-1]:
             duration = tempo * msg.time / ticks_per_beat / 1000000  # in seconds
