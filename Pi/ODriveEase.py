@@ -8,6 +8,7 @@ from odrive.enums import *
 
 odrv0 = None
 
+
 def find_odrive():
     global odrv0
     if odrv0 is None:
@@ -16,7 +17,7 @@ def find_odrive():
     return odrv0
 
 
-class ODrive_Axis(object):
+class ODriveAxis(object):
 
     def __init__(self, axis):
         self.axis = axis
@@ -53,6 +54,12 @@ class ODrive_Axis(object):
         self.axis.requested_state = AXIS_STATE_CLOSED_LOOP_CONTROL
         self.axis.controller.config.control_mode = CTRL_MODE_POSITION_CONTROL
         self.axis.controller.pos_setpoint = desired_pos
+
+    def go_to(self, pos, tolerance):
+        self.set_pos(pos)
+        while abs(self.get_pos() - pos) > tolerance:
+            pass
+        return
 
     def set_curr_limit(self, val):
         self.axis.motor.config.current_lim = val
@@ -97,40 +104,36 @@ class ODrive_Axis(object):
     # set length to -1 if you do not want the ODrive to check its homing
     # direction = 1 or -1 depending on which side of the track you want home to be at
     # use direction = 1 if you want the track to be of only positive location values
-    def home(self, current1, current2, length=-1, tolerance=200, direction=1):
+    def home(self, current1=6, current2=2, length=-1, tolerance=200, direction=1, delay=0.1):
         self.set_current(current1 * -1 * direction)
-        print('here')
-        time.sleep(2)
-        print('there')
+        time.sleep(delay)
         while self.is_busy():
             pass
 
-        time.sleep(.2)
+        time.sleep(delay)
 
         self.set_zero(self.get_raw_pos())
-        print(self.get_pos())
 
-        time.sleep(2)
+        time.sleep(delay)
 
         if not length == -1:
             self.set_current(current2 * 1 * direction)
-            time.sleep(2)
+            time.sleep(delay)
             while self.is_busy():
                 pass
 
-            # end pos should be length
-            if abs(self.get_pos() - length) > tolerance:
-                print('ODrive could not home correctly')
-                # maybe throw a more formal error here
+            # end pos should be length (within tolerance)
+            delta = self.get_pos() - length
+            if abs(delta) > tolerance:
+                print("ODrive could not home correctly: off by", delta)
                 return False
 
-        self.set_pos(0)
-        print('ODrive homed correctly')
+        print("ODrive homed correctly")
         return True
 
 
-
 if __name__ == "__main__":
+    find_odrive()
     print(odrv0)
     print('Calibrating...')
     ax = ODrive_Axis(odrv0.axis1)

@@ -3,7 +3,6 @@ from collections import namedtuple
 from time import sleep, time
 
 from pidev import SerialMaster, Arduino
-
 from Pi.ODriveEase import ODrive_Axis, find_odrive
 
 # fret == -1 and row == -1 if can be played on any fret
@@ -11,6 +10,7 @@ Position = namedtuple("Position", ["fret", "string", "row", "note"])
 
 
 class Note:
+    NOTES_IN_OCTAVE = 12
     NOTES = [
         "C-1", "C#-1", "D-1", "D#-1", "E-1", "F-1", "F#-1", "G-1", "G#-1", "A-1", "A#-1", "B-1",
         "C0", "C#0", "D0", "D#0", "E0", "F0", "F#0", "G0", "G#0", "A0", "A#0", "B0",
@@ -46,6 +46,9 @@ class Note:
     def __repr__(self):
         return "<Note " + Note.NOTES[self.note] + ">"
 
+    def __cmp__(self, other):
+        return self.note.__cmp__(other.note)
+
     def __eq__(self, other):
         return isinstance(other, Note) and self.note == other.note
         
@@ -61,29 +64,40 @@ class Guitar:
         - Hammer, where it makes noise by hammering strings
         - Strum, where it relies on an external player to strum the strings.  In this mode, mute pistons are dropped
     """
+    TIMING_DATA_PATH = "odrive_timing.json"
+
+    with open(TIMING_DATA_PATH, "r") as file:
+        TIMING_DATA = json.loads(file.read())
+
     PLAY_MODE_HAMMER = 0
     PLAY_MODE_STRUM = 1
-    NUM_STRINGS = 6
-    NUM_FRETS = 10
-    NUM_ROWS = 3
 
-    REQUIRED_CALLABLES = ["set_pistons"]
+    NUM_STRINGS = 6
+
+    # FRETS[0] represents an open string.  If the Guitar is operating in Strum mode,
+    # these can be played if and only if no other active Positions use a string, and the string is not muted
+    NUM_FRETS = 10
+    FRETS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    FRET_POSITIONS = [0, 74212, 63532, 53522, 43928, 35072, 27579, 18701, 11160, 4964]
+
+    NUM_ROWS = 3
+    ROWS = [0, 1, 2]
 
     NUM_PISTONS = NUM_STRINGS * NUM_ROWS
     NUM_MUTES = NUM_STRINGS
 
     ALL_PISTONS = NUM_PISTONS + NUM_MUTES
 
-    # FRETS[0] represents an open string.  If the Guitar is operating in Strum mode,
-    # these can be played if and only if no other active Positions use a string, and the string is not muted
-    FRETS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-    FRET_POSITIONS = [0, 74212, 63532, 53522, 43928, 35072, 27579, 18701, 11160, 4964]
-
     REAR_STRING_NOTES = [40, 45, 50, 55, 59, 64]
+
+    MIN_NOTE = min(REAR_STRING_NOTES) - max(FRETS) - max(ROWS)
+    # in PLAY_MODE_STRUM, we can play 1 lower (subtract 1)
+    MAX_NOTE = max(REAR_STRING_NOTES)
 
     MUTE_DELAY = 0.1
     MUTE_PISTONS = [18, 19, 20, 21, 22, 23]
 
+    # recalculate odrive timings after editing any of these values!
     STEPPER_VEL_GAIN = 0.0005
     STEPPER_POS_GAIN = 30
     STEPPER_VEL_LIMIT = 10**8
@@ -95,32 +109,64 @@ class Guitar:
     STEPPER_HOME_TOLERANCE = 200
 
     STEPPER_FRET_TOLERANCE = 500
-    
-    def __init__(self, arduino_address):
-        self.serial = SerialMaster()
-        self.arduino = Arduino(self.serial, arduino_address)
-        if not hasattr(self.arduino, "set_pistons"):
-            raise ValueError("Arduino missing required Callables!  Check address")
+
+    REQUIRED_CALLABLES = ["set_pistons"]
+
+    def __init__(self, arduino_address=15, emulate_hardware=False, play_mode=PLAY_MODE_HAMMER):
+        self.emulate_hardware = emulate_hardware
+
+        # connect arduino
+        if not emulate_hardware:
+            self.serial = SerialMaster()
+            self.arduino = Arduino(self.serial, arduino_address)
+            self.check_callables()
+        else:
+            class EmulatedSerial(object):
+                pass
+            self.serial = EmulatedSerial()
+
+            class EmulatedArduino(object):
+                def set_pistons(self, pistons):
+                    print("Emulated set_pistons", pistons)
+            self.arduino = EmulatedArduino()
+
+        self.play_mode = play_mode
+        # positions != last_values to force retransmission
+        self.last_values = [True]*Guitar.ALL_PISTONS
         self.last_out = None
-        self.last_values = [False]*Guitar.ALL_PISTONS
         self.positions = []
         self.current_fret = Guitar.NUM_FRETS - 1
-        self.desired_position = Guitar.FRET_POSITIONS[self.current_fret]
-        self.play_mode = Guitar.PLAY_MODE_HAMMER
+        self.desired_fret = self.current_fret
         self.update()
-        print("Calibrating ODrive Stepper...")
-        odrv0 = find_odrive()
-        self.stepper = ODrive_Axis(odrv0.axis1)
-        self.stepper.set_vel_gain(Guitar.STEPPER_VEL_GAIN)
-        self.stepper.set_pos_gain(Guitar.STEPPER_POS_GAIN)
-        self.stepper.set_vel_limit(Guitar.STEPPER_VEL_LIMIT)
-        self.stepper.calibrate()
-        print("Homing...")
-        self.stepper.home(Guitar.STEPPER_HOME_SEEK_CURRENT,
-                          Guitar.STEPPER_HOME_VERIFY_CURRENT,
-                          Guitar.STEPPER_HOME_EXPECTED_DISTANCE,
-                          tolerance=Guitar.STEPPER_HOME_TOLERANCE)
-        self.stepper.set_curr_limit(Guitar.STEPPER_CURR_LIMIT)
+
+        # connect stepper motor
+        if not emulate_hardware:
+            print("Calibrating ODrive Stepper...")
+            odrv0 = find_odrive()
+            self.stepper = ODrive_Axis(odrv0.axis1)
+            self.stepper.set_vel_gain(Guitar.STEPPER_VEL_GAIN)
+            self.stepper.set_pos_gain(Guitar.STEPPER_POS_GAIN)
+            self.stepper.set_vel_limit(Guitar.STEPPER_VEL_LIMIT)
+            self.stepper.calibrate()
+            print("Homing...")
+            self.stepper.home(Guitar.STEPPER_HOME_SEEK_CURRENT,
+                              Guitar.STEPPER_HOME_VERIFY_CURRENT,
+                              Guitar.STEPPER_HOME_EXPECTED_DISTANCE,
+                              tolerance=Guitar.STEPPER_HOME_TOLERANCE)
+            self.stepper.set_curr_limit(Guitar.STEPPER_CURR_LIMIT)
+        else:
+            class EmulatedODriveAxis(object):
+                def __init__(self, guitar):
+                    self.guitar = guitar
+
+                def go_to(self, pos, tolerance):
+                    print("Emulated _go_to", pos, tolerance)
+                    sleep(Guitar.TIMING_DATA[self.guitar.current_fret][self.guitar.desired_fret])
+
+                def get_pos(self):
+                    return Guitar.FRET_POSITIONS[self.guitar.current_fret]
+            self.stepper = EmulatedODriveAxis(self)
+
         print("Guitar Ready.")
 
     def go_through_pistons(self):
@@ -132,7 +178,6 @@ class Guitar:
             pistons = [False] * Guitar.ALL_PISTONS
             self.set_pistons(pistons)
             sleep(0.5)
-
 
     def check_callables(self):
         for c in Guitar.REQUIRED_CALLABLES:
@@ -148,15 +193,9 @@ class Guitar:
         if self.current_fret == fret:
             return
         self.set_pistons([False]*Guitar.NUM_PISTONS)
-        self.desired_position = self.FRET_POSITIONS[fret]
-        self.stepper.set_pos(self.desired_position)
-        self.wait_until_near_fret()
+        self.desired_fret = fret
+        self.stepper.go_to(Guitar.FRET_POSITIONS[self.desired_fret], Guitar.STEPPER_FRET_TOLERANCE)
         self.current_fret = fret
-
-    def wait_until_near_fret(self):
-        while True:
-            if abs(self.get_motor_position() - self.desired_position) < Guitar.STEPPER_FRET_TOLERANCE:
-                break
 
     def set_pistons(self, values):
         if len(values) not in [Guitar.ALL_PISTONS, Guitar.NUM_PISTONS, Guitar.NUM_MUTES]:
@@ -259,8 +298,10 @@ class Guitar:
                 pistons[Guitar.NUM_PISTONS + p.string] = False
             self.set_pistons(pistons)
 
+            # user strums here
 
-def time_frets(guitar, file="odrive_timing.json", t=0.25):
+
+def time_frets(guitar, t=0.25):
     timing_data = [[0]*Guitar.NUM_FRETS]*Guitar.NUM_FRETS
     for origin_fret in Guitar.FRETS[1:]:
         for destination_fret in Guitar.FRETS[1:]:
@@ -275,6 +316,6 @@ def time_frets(guitar, file="odrive_timing.json", t=0.25):
                 sleep(t)
                 timing_data[origin_fret][destination_fret] = total_time
 
-    with open(file, "w") as f:
+    with open(Guitar.TIMING_DATA_PATH, "w") as f:
         f.write(json.dumps(timing_data))
 

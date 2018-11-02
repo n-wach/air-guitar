@@ -2,15 +2,17 @@ import itertools
 import json
 from collections import namedtuple
 from time import sleep
+import itertools
 
 import networkx
 from mido import MidiFile
 
 from Pi.Guitar import Guitar, Note
 
+
 COMMAND_ON = 1
 COMMAND_OFF = 0
-MidiMessage = namedtuple("MidiMessage", ["note", "command", "time"])
+MidiMessage = namedtuple("MidiMessage", ["note", "command", "duration"])
 
 
 class FretNode:
@@ -100,7 +102,11 @@ class Frame:
                         tabs.append(fret_node)
 
             if len(tabs) == 0:
-                raise RuntimeError("No way to play " + str(self))
+                print("No way to play", self, "->", end="")
+                self.simplify()
+                print("Simplified:", self)
+                self.generate_current_frets()
+                return
             self.fret_nodes = tabs
 
     def possible_tab_frets(self, tab):
@@ -144,6 +150,14 @@ class Frame:
     def __str__(self):
         return "Frame(rising={}, sustained={}, duration={})".format(self.rising_notes, self.sustained_notes, self.duration)
 
+    def simplify(self):
+        if len(self.sustained_notes) > 0:
+            self.remove_note(min(self.sustained_notes))
+        elif len(self.rising_notes) > 0:
+            self.remove_note(min(self.rising_notes))
+        else:
+            raise ConductorException("No way to simplify")
+
 
 class StandardizedMidiFile:
     """
@@ -156,6 +170,12 @@ class StandardizedMidiFile:
         self.raw_midi = MidiFile(self.file_name)
         self.messages = []
         self.process()
+
+        # statistics
+        self.notes = None
+        self.min_note = None
+        self.max_note = None
+        self.update_note_stats()
 
     def process(self):
         tempo = 500000  # default MIDI tempo
@@ -173,6 +193,21 @@ class StandardizedMidiFile:
             else:
                 print("Unrecognized msg:", msg)
 
+    def update_note_stats(self):
+        self.notes = [message.note for message in self.messages]
+        self.min_note = min(self.notes)
+        self.max_note = max(self.notes)
+
+    def shift_messages(self, offset):
+        new_messages = []
+        for m in self.messages:
+            new_messages.append(MidiMessage(m.note + offset, m.command, m.duration))
+        self.messages = new_messages
+        self.update_note_stats()
+
+
+class ConductorException(RuntimeError):
+    pass
 
 class Song:
     """
@@ -188,10 +223,20 @@ class Song:
     Call networkx.dijkstra_path with our graph and start/end nodes. This returns the path with minimum total travel time
     We run through this list, sending the FretNodes to the Guitar to be played.
     """
-    def __init__(self, song_def, play_mode=Guitar.PLAY_MODE_HAMMER):
+    def __init__(self, song_def, guitar):
         self.file_name = song_def["file_name"]
-        self.play_mode = play_mode
+        self.guitar = guitar
+        self.play_mode = guitar.play_mode
         self.midi = StandardizedMidiFile(self.file_name)
+
+        while self.midi.max_note > Guitar.MAX_NOTE:
+            self.midi.shift_messages(-Note.NOTES_IN_OCTAVE)
+
+        while self.midi.min_note < Guitar.MIN_NOTE:
+            self.midi.shift_messages(Note.NOTES_IN_OCTAVE)
+
+        if self.midi.max_note > Guitar.MAX_NOTE:
+            raise ConductorException("Song out of range of Guitar")
 
         self.graph = networkx.DiGraph()
 
@@ -206,11 +251,11 @@ class Song:
             self.frame_message(message)
 
     def frame_message(self, message):
+        # TODO: is new_frame necessary for every message?
+        self.new_frame(message.duration)
         if message.command == COMMAND_OFF:
-            self.new_frame(message.time)
             self.frames[-1].remove_note(Note(message.note, self.play_mode))
         elif message.command == COMMAND_ON:
-            self.new_frame(message.time)
             self.frames[-1].append_note(Note(message.note, self.play_mode))
 
     def new_frame(self, delta_time):
@@ -254,16 +299,14 @@ class Song:
         return p[1:-1]
 
 
-mode = Guitar.PLAY_MODE_HAMMER
+g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=True)
 
-s = Song({"file_name": "../MidiFiles/Allstar2.midi"}, play_mode=mode)
+s = Song({"file_name": "../MidiFiles/CountryRoads.mid"}, g)
 
 s.prepare()
 path = s.path()
 print("Playing...")
 if path:
-    g = Guitar(15)
-    g.play_mode = mode
     for path_node in path:
         print(path_node)
         # moves and fires pistons
