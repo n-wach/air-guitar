@@ -1,4 +1,5 @@
 from kivy.app import App
+from kivy.uix.image import Image
 from kivy.uix.widget import Widget
 from kivy.uix.button import Button
 from kivy.uix.scrollview import ScrollView
@@ -7,6 +8,8 @@ from kivy.properties import NumericProperty, ObjectProperty
 from kivy.uix.label import Label
 from kivy.core.window import Window
 from kivy.uix.screenmanager import ScreenManager, Screen
+from guitar_playing_animation import GuitarPlayingAnimation
+
 
 class AutonomousMusicPlayer(Screen):
     
