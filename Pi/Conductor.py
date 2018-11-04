@@ -5,7 +5,7 @@ from time import sleep
 import itertools
 
 import networkx
-from mido import MidiFile
+import mido
 
 from Pi.Guitar import Guitar, Note
 
@@ -25,13 +25,16 @@ class FretNode:
     def __init__(self, frame, graph, fret, positions):
         self.frame = frame
         self.graph = graph
+        self.in_graph = False
         self.fret = fret
         self.positions = positions
         self.id = FretNode.new_id
         FretNode.new_id += 1
-        graph.add_node(self)
 
     def connect_to(self, nxt, timing_data):
+        if not self.in_graph:
+            self.graph.add_node(self)
+            self.in_graph = True
         self.graph.add_edge(self, nxt, weight=timing_data[self.fret][nxt.fret])
 
     def __hash__(self):
@@ -73,6 +76,9 @@ class Frame:
             else:
                 raise KeyError("Trying to remove a note that isn't present on the frame: " + str(note))
 
+        if self.next and note in self.next.all_notes():
+            self.next.remove_note(note)
+
     def all_notes(self):
         return self.sustained_notes + self.rising_notes
 
@@ -80,34 +86,55 @@ class Frame:
         """
         populate self.fret_nodes with all places where we can play the frame's notes
         """
+        ways = self.ways_to_play_notes(self.all_notes())
+
+        if len(ways) == 0:
+            notes_to_try_removing = sorted(self.sustained_notes) + sorted(self.rising_notes)
+            for note in notes_to_try_removing:
+                notes = self.all_notes()
+                notes.remove(note)
+                ways = self.ways_to_play_notes(notes)
+                if len(ways) > 0:
+                    self.remove_note(note)
+                    self.generate_current_frets()
+                    return
+
+            print("No way to play ", self, " by removing a single note")
+            return
+
+        self.fret_nodes = ways
+
+    def ways_to_play_notes(self, notes):
+        tabs = []
         # we can play nothing from anywhere on the guitar...
-        if len(self.all_notes()) == 0:
-            self.fret_nodes = []
+        if len(notes) == 0:
             for fret in Guitar.FRETS:
                 fret_node = FretNode(self, self.graph, fret, [])
-                self.fret_nodes.append(fret_node)
+                tabs.append(fret_node)
         else:
             # tabulate
-            positions = [note.positions for note in self.all_notes()]
-            tabs = []
+            positions = [note.positions for note in notes]
 
             # get all the ways we can pick one position for each note
             possible_tabs = itertools.product(*positions)
 
             # go through each combination and see if it's playable
+            previous_frets = [fret_node.fret for fret_node in self.previous.fret_nodes]
             for tab in possible_tabs:
                 if self.can_play_tab(tab):
                     for fret in self.possible_tab_frets(tab):
-                        fret_node = FretNode(self, self.graph, fret, tab)
-                        tabs.append(fret_node)
+                        if fret in previous_frets:
+                            fret_node = FretNode(self, self.graph, fret, tab)
+                            tabs.append(fret_node)
+        return tabs
 
-            if len(tabs) == 0:
-                print("No way to play", self, "->", end="")
-                self.simplify()
-                print("Simplified:", self)
-                self.generate_current_frets()
-                return
-            self.fret_nodes = tabs
+    def simplify(self):
+        if len(self.sustained_notes) > 0:
+            self.remove_note(min(self.sustained_notes))
+        elif len(self.rising_notes) > 0:
+            self.remove_note(min(self.rising_notes))
+        else:
+            raise ConductorException("No way to simplify")
 
     def possible_tab_frets(self, tab):
         """
@@ -121,9 +148,11 @@ class Frame:
         return Guitar.FRETS
 
     def can_play_tab(self, tab):
+        return True
         for p1 in range(0, len(tab)):
             tab1 = tab[p1]
             # TODO: these pistons are broken so we can never play tabs that use them
+            # when hardware is fixed, remove this if statement and change above for loop to range(0, len(tab) - 1)
             if (tab1.string, tab1.row) in [(0, 2), (4, 2), (3, 0)]:
                 return False
             for p2 in range(p1 + 1, len(tab)):
@@ -150,14 +179,6 @@ class Frame:
     def __str__(self):
         return "Frame(rising={}, sustained={}, duration={})".format(self.rising_notes, self.sustained_notes, self.duration)
 
-    def simplify(self):
-        if len(self.sustained_notes) > 0:
-            self.remove_note(min(self.sustained_notes))
-        elif len(self.rising_notes) > 0:
-            self.remove_note(min(self.rising_notes))
-        else:
-            raise ConductorException("No way to simplify")
-
 
 class StandardizedMidiFile:
     """
@@ -167,7 +188,7 @@ class StandardizedMidiFile:
     """
     def __init__(self, file_name):
         self.file_name = file_name
-        self.raw_midi = MidiFile(self.file_name)
+        self.raw_midi = mido.MidiFile(self.file_name)
         self.messages = []
         self.process()
 
@@ -181,7 +202,7 @@ class StandardizedMidiFile:
         tempo = 500000  # default MIDI tempo
         ticks_per_beat = self.raw_midi.ticks_per_beat
         # we only play the last track
-        for msg in self.raw_midi.tracks[-1]:
+        for msg in mido.merge_tracks(self.raw_midi.tracks):
             duration = tempo * msg.time / ticks_per_beat / 1000000  # in seconds
             if msg.type == "set_tempo":
                 tempo = msg.tempo
@@ -208,6 +229,7 @@ class StandardizedMidiFile:
 
 class ConductorException(RuntimeError):
     pass
+
 
 class Song:
     """
@@ -247,12 +269,15 @@ class Song:
         self.graph.add_node(self.last_node)
         first_frame = Frame(self.graph)
         self.frames = [first_frame]
+        self.new_frame(0)
         for message in self.midi.messages:
             self.frame_message(message)
 
     def frame_message(self, message):
         # TODO: is new_frame necessary for every message?
-        self.new_frame(message.duration)
+        if message.duration > 0:
+            self.new_frame(message.duration)
+
         if message.command == COMMAND_OFF:
             self.frames[-1].remove_note(Note(message.note, self.play_mode))
         elif message.command == COMMAND_ON:
@@ -298,18 +323,38 @@ class Song:
         p = networkx.dijkstra_path(self.graph, self.first_node, self.last_node)
         return p[1:-1]
 
+    def play(self, mirror_to=None, send_to=None):
+        self.prepare()
+        path = self.path()
+        print("Playing...")
+        notes_on = []
+        output = None
+        if mirror_to:
+            output = mirror_to
+        elif send_to:
+            output = send_to
+        if path:
+            for path_node in path:
+                print(path_node)
+                # moves and fires pistons
+                sleep(path_node.frame.duration)
+                if send_to is not None:
+                    g.set_positions(path_node.positions)
+                if output:
+                    current_notes = [n.note for n in path_node.frame.all_notes()]
+                    for note in notes_on:
+                        if note not in current_notes:
+                            output.send(mido.messages.Message("note_off", note=note))
+                    for note in current_notes:
+                        if note not in notes_on:
+                            output.send(mido.messages.Message("note_on", note=note))
+                    notes_on = current_notes
+
 
 g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=True)
 
-s = Song({"file_name": "../MidiFiles/CountryRoads.mid"}, g)
+s = Song({"file_name": "../MidiFiles/Despacito2.mid"}, g)
 
-s.prepare()
-path = s.path()
-print("Playing...")
-if path:
-    for path_node in path:
-        print(path_node)
-        # moves and fires pistons
-        sleep(path_node.frame.duration)
-        g.set_positions(path_node.positions)
+with mido.open_output(mido.get_output_names()[0]) as o:
+    s.play(mirror_to=o)
 
