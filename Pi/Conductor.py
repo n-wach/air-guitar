@@ -1,20 +1,15 @@
 import itertools
 import json
 from collections import namedtuple
-from collections import OrderedDict
-from time import sleep
-import itertools
+from time import sleep, time
 
+import mido
 import networkx
-from mido import MidiFile
 
 from Pi.Guitar import Guitar, Note
 
-
 COMMAND_ON = 1
 COMMAND_OFF = 0
-
-MalleableNote = namedtuple("MalleableNote", ["original_value", "new_value", "note_name"])
 MidiMessage = namedtuple("MidiMessage", ["note", "command", "duration"])
 
 
@@ -28,13 +23,16 @@ class FretNode:
     def __init__(self, frame, graph, fret, positions):
         self.frame = frame
         self.graph = graph
+        self.in_graph = False
         self.fret = fret
         self.positions = positions
         self.id = FretNode.new_id
         FretNode.new_id += 1
-        graph.add_node(self)
 
     def connect_to(self, nxt, timing_data):
+        if not self.in_graph:
+            self.graph.add_node(self)
+            self.in_graph = True
         self.graph.add_edge(self, nxt, weight=timing_data[self.fret][nxt.fret])
 
     def __hash__(self):
@@ -64,7 +62,8 @@ class Frame:
             self.sustained_notes = previous.all_notes()
 
     def append_note(self, note):
-        self.rising_notes.append(note)
+        if note not in self.rising_notes:
+            self.rising_notes.append(note)
 
     def remove_note(self, note):
         if note in self.sustained_notes:
@@ -74,7 +73,10 @@ class Frame:
                 self.rising_notes.remove(note)
                 print("Attempting to delete a note that was just added to the frame:", note)
             else:
-                raise KeyError("Trying to remove a note that isn't present on the frame: " + str(note))
+                print("Trying to remove a note that isn't present on the frame: " + str(note))
+
+        if self.next and note in self.next.all_notes():
+            self.next.remove_note(note)
 
     def all_notes(self):
         return self.sustained_notes + self.rising_notes
@@ -83,151 +85,40 @@ class Frame:
         """
         populate self.fret_nodes with all places where we can play the frame's notes
         """
-        # we can play nothing from anywhere on the guitar...
-        if len(self.all_notes()) == 0:
-            self.fret_nodes = []
-            for fret in Guitar.FRETS:
-                fret_node = FretNode(self, self.graph, fret, [])
-                self.fret_nodes.append(fret_node)
-            return
+        ways = self.ways_to_play_notes(self.all_notes())
 
-        # tabulate
-        tabulations = self.get_all_tabulations()
-        if len(tabulations) == 0:
-            drlf = self
-            drlf.dimply()
+        if len(ways) == 0:
+            notes_to_try_removing = sorted(self.sustained_notes) + sorted(self.rising_notes)
+            for note in notes_to_try_removing:
+                notes = self.all_notes()
+                notes.remove(note)
+                ways = self.ways_to_play_notes(notes)
+                if len(ways) > 0:
+                    self.remove_note(note)
+                    self.generate_current_frets()
+                    return
+            self.remove_note(notes_to_try_removing[0])
             self.generate_current_frets()
             return
-        self.fret_nodes = tabulations
 
-    def dimply(self):
-        self.simiplify()
+        self.fret_nodes = ways
 
-    def simplify(self):
+    def ways_to_play_notes(self, notes):
+        tabs = []
+        if self.previous and len(self.sustained_notes) != 0:
+            previous_frets = [fret_node.fret for fret_node in self.previous.fret_nodes]
+        else:
+            previous_frets = Guitar.FRETS
 
-        notes = self.all_notes()
-        unique_letter_notes = []
-
-        for note in notes:
-            if note not in unique_letter_notes:
-                unique_letter_notes.append(Note.NOTES(note))
-
-        # sort unique notes from low to high treating C as the lowest note, ignore octaves
-        note_values = {'C': 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10,
-                       "B": 11}
-        sorted_unique_notes = OrderedDict(sorted(unique_letter_notes.items(), key=lambda t: note_values[t]))
-
-        note_intervals = self.identify_note_intervals(sorted_unique_notes)
-
-        if len(note_intervals) > 4:
-            # not a recognizable chord
-            pass
-
-            for interval in note_intervals:
-                if
-
-        m = MalleableNote(2, 1)
-
-        # identifying chord
-
-
-
-        chord_root = "X"
-        chord_sound = "minajor"
-
-        self.remove_message()
-        return
-
-    def identify_note_intervals(self, notes):
-
-        # this function requires note1 to be lower than note2. Otherwise returns negative interval
-
-        note_values = {'C': 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10,
-                       "B": 11}
-        note_intervals = []
-        semitones_between = lambda note1, note2: note_values[note1] - note_values[note2]
-
-        for index in range(0, len(notes) - 1):
-            note = notes[index]
-            next_note = notes[index + 1]
-            note_intervals.append(semitones_between(note, next_note))
-
-        return note_intervals
-
-    def identify_chord_from_chord_intervals(self, intervals):
-
-        # This method will only identify root position chords. Whenever I say "unidentifiable" I mean unidentifiable as
-        #  a root position chord
-
-        if len(intervals) > 3:
-            print("Tried to identify chord with more than 3 intervals")
-
-        # these "is_chord" booleans are actually just guesses
-        is_sus_2_chord = False
-        is_sus_4_chord = False
-        is_standard_chord = False
-
-        for interval in intervals:
-            if interval == 3 or interval == 4:
-                # probably part of a major triad or minor triad or seventh chord
-                if is_sus_2_chord or is_sus_4_chord:
-                    break;
-                else:
-                    is_standard_chord = True
-            elif interval == 2:
-                # probably part of a sus_2 or sus_4 chord
-                if is_sus_4_chord and len(intervals) == 2:
-                    # this means that the previous interval was a perfect fourth and the chord is therefore a sus_2 chord
-                    return "sus_4"
-                elif is_standard_chord:
-                    break;
-                else:
-                    is_sus_2_chord = True
-            elif interval == 5:
-                # probably part of a sus_2 or sus_4 chord
-                if is_sus_2_chord and len(intervals) == 2:
-                    # this means that the previous interval was a major second and the chord is therefore a sus_2 chord
-                    return "sus_2"
-                elif is_standard_chord:
-                    break;
-                else:
-                    is_sus_4_chord = True
-            elif interval == 7:
-                # this probably is a power chord. Power chords are only 2 notes though, so if there are more than 2
-                # notes, there is more than 1 interval, and the chord is unidentifiable
-                if len(intervals) == 1:
-                    return "power"
-                else:
-                    break;
-            else:
-                break;
-        return "unidentified"
-
-    def get_all_tabulations(self):
-        positions = []
-        print("TABULATION")
-        for note in self.notes:
-            print(note, ":", note.positions)
-            positions.append(note.positions)
-        print("END TABULATION")
-
-        possible_tabulations = choices_of(positions)
-        tabulations = []
-        for tabulation in possible_tabulations:
-            if self.can_play_tabulation(tabulation):
-                for fret in self.frets_that_can_play_tabulation(tabulation):
-                    fret_node = FretNode(self, self.graph, fret, tabulation)
-                    tabulations.append(fret_node)
-        return tabulations
-
-    def frets_that_can_play_tabulation(self, tabulation):
-        for p in tabulation:
-            if p.fret != -1:
-                return [p.fret]
+        # we can play nothing from anywhere on the guitar...
+        if len(notes) == 0:
+            for fret in Guitar.FRETS:
+                if fret in previous_frets:
+                    fret_node = FretNode(self, self.graph, fret, [])
+                    tabs.append(fret_node)
         else:
             # tabulate
-            positions = [note.positions for note in self.all_notes()]
-            tabs = []
+            positions = [note.positions for note in notes]
 
             # get all the ways we can pick one position for each note
             possible_tabs = itertools.product(*positions)
@@ -236,16 +127,18 @@ class Frame:
             for tab in possible_tabs:
                 if self.can_play_tab(tab):
                     for fret in self.possible_tab_frets(tab):
-                        fret_node = FretNode(self, self.graph, fret, tab)
-                        tabs.append(fret_node)
+                        if fret in previous_frets:
+                            fret_node = FretNode(self, self.graph, fret, tab)
+                            tabs.append(fret_node)
+        return tabs
 
-            if len(tabs) == 0:
-                print("No way to play", self, "->", end="")
-                self.simplify()
-                print("Simplified:", self)
-                self.generate_current_frets()
-                return
-            self.fret_nodes = tabs
+    def simplify(self):
+        if len(self.sustained_notes) > 0:
+            self.remove_note(min(self.sustained_notes))
+        elif len(self.rising_notes) > 0:
+            self.remove_note(min(self.rising_notes))
+        else:
+            raise ConductorException("No way to simplify")
 
     def possible_tab_frets(self, tab):
         """
@@ -262,6 +155,7 @@ class Frame:
         for p1 in range(0, len(tab)):
             tab1 = tab[p1]
             # TODO: these pistons are broken so we can never play tabs that use them
+            # when hardware is fixed, remove this if statement and change above for loop to range(0, len(tab) - 1)
             if (tab1.string, tab1.row) in [(0, 2), (4, 2), (3, 0)]:
                 return False
             for p2 in range(p1 + 1, len(tab)):
@@ -297,7 +191,7 @@ class StandardizedMidiFile:
     """
     def __init__(self, file_name):
         self.file_name = file_name
-        self.raw_midi = MidiFile(self.file_name)
+        self.raw_midi = mido.MidiFile(self.file_name)
         self.messages = []
         self.process()
 
@@ -311,7 +205,12 @@ class StandardizedMidiFile:
         tempo = 500000  # default MIDI tempo
         ticks_per_beat = self.raw_midi.ticks_per_beat
         # we only play the last track
-        for msg in self.raw_midi.tracks[-1]:
+        try:
+            track = mido.merge_tracks(self.raw_midi.tracks)
+        except TypeError:
+            track = self.raw_midi.tracks[-1]
+
+        for msg in track:
             duration = tempo * msg.time / ticks_per_beat / 1000000  # in seconds
             if msg.type == "set_tempo":
                 tempo = msg.tempo
@@ -321,7 +220,10 @@ class StandardizedMidiFile:
             elif msg.type == "note_on":
                 self.messages.append(MidiMessage(msg.note, COMMAND_ON, duration))
             else:
-                print("Unrecognized msg:", msg)
+                try:
+                    print("Unrecognized msg:", msg)
+                except AttributeError:
+                    print("Unprintable message")
 
     def update_note_stats(self):
         self.notes = [message.note for message in self.messages]
@@ -329,15 +231,35 @@ class StandardizedMidiFile:
         self.max_note = max(self.notes)
 
     def shift_messages(self, offset):
+        print("SHIFTING TRACK BY", offset)
         new_messages = []
         for m in self.messages:
             new_messages.append(MidiMessage(m.note + offset, m.command, m.duration))
         self.messages = new_messages
         self.update_note_stats()
 
+    def fit_between(self, min_, max_, octave=Note.NOTES_IN_OCTAVE):
+        # self.shift_messages(Note.NOTES_IN_OCTAVE*8)
+
+        while self.min_note < min_:
+            self.shift_messages(Note.NOTES_IN_OCTAVE)
+
+        while self.max_note > max_:
+            self.shift_messages(-Note.NOTES_IN_OCTAVE)
+
+        new_messages = []
+        for m in self.messages:
+            n = m.note
+            while n < min_:
+                n += octave
+            new_messages.append(MidiMessage(n, m.command, m.duration))
+
+        self.messages = new_messages
+
 
 class ConductorException(RuntimeError):
     pass
+
 
 class Song:
     """
@@ -357,16 +279,10 @@ class Song:
         self.file_name = song_def["file_name"]
         self.guitar = guitar
         self.play_mode = guitar.play_mode
+        self._path = None
         self.midi = StandardizedMidiFile(self.file_name)
 
-        while self.midi.max_note > Guitar.MAX_NOTE:
-            self.midi.shift_messages(-Note.NOTES_IN_OCTAVE)
-
-        while self.midi.min_note < Guitar.MIN_NOTE:
-            self.midi.shift_messages(Note.NOTES_IN_OCTAVE)
-
-        if self.midi.max_note > Guitar.MAX_NOTE:
-            raise ConductorException("Song out of range of Guitar")
+        self.midi.fit_between(Guitar.MIN_NOTE, Guitar.MAX_NOTE)
 
         self.graph = networkx.DiGraph()
 
@@ -377,16 +293,25 @@ class Song:
         self.graph.add_node(self.last_node)
         first_frame = Frame(self.graph)
         self.frames = [first_frame]
+        self.new_frame(0)
         for message in self.midi.messages:
             self.frame_message(message)
 
     def frame_message(self, message):
         # TODO: is new_frame necessary for every message?
-        self.new_frame(message.duration)
+        if message.duration > 0:
+            self.new_frame(message.duration)
+
+        note = Note(message.note, self.play_mode)
+
         if message.command == COMMAND_OFF:
-            self.frames[-1].remove_note(Note(message.note, self.play_mode))
+            self.frames[-1].remove_note(note)
+            if len(self.frames[-1].all_notes()) == 0:
+                self.new_frame(message.duration)
         elif message.command == COMMAND_ON:
-            self.frames[-1].append_note(Note(message.note, self.play_mode))
+            if note in self.frames[-2].all_notes():
+                self.new_frame(0.025)
+            self.frames[-1].append_note(note)
 
     def new_frame(self, delta_time):
         last_frame = self.frames[-1]
@@ -424,22 +349,52 @@ class Song:
             self.graph.add_edge(node, self.last_node, weight=1)
 
     def path(self):
-        print("Pathing...")
-        p = networkx.dijkstra_path(self.graph, self.first_node, self.last_node)
-        return p[1:-1]
+        if not self._path:
+            print("Pathing...")
+            self.prepare()
+            self._path = networkx.dijkstra_path(self.graph, self.first_node, self.last_node)[1:-1]
+        return self._path
+
+    def play(self, mirror_to=None, send_to=None):
+        path = self.path()
+        print("Playing...")
+        notes_on = []
+        output = None
+        if mirror_to:
+            output = mirror_to
+        elif send_to:
+            output = send_to
+        if path:
+            start_time = time()
+            for path_node in path:
+                print(path_node)
+                move_time = 0 # time() - start_time
+                # moves and fires pistons
+                sleep(max(path_node.frame.duration - move_time, 0))
+                if send_to is None:
+                    g.set_positions(path_node.positions)
+                if output:
+                    current_notes = [n.note for n in path_node.frame.all_notes()]
+                    for note in notes_on:
+                        if note not in current_notes:
+                            output.send(mido.messages.Message("note_off", note=note))
+                    for note in current_notes:
+                        if note not in notes_on:
+                            output.send(mido.messages.Message("note_on", note=note))
+                    notes_on = current_notes
+                #start_time = time()
+                #if len(path_node.positions) == 0 and path.index(path_node) + 1 < len(path):
+                #    g.go_to_fret(path[path.index(path_node) + 1].fret)
 
 
-g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=True)
+g = Guitar(15, play_mode=Guitar.PLAY_MODE_STRUM, emulate_hardware=False)
 
-s = Song({"file_name": "../MidiFiles/CountryRoads.mid"}, g)
+try:
+    s = Song({"file_name": "../MidiFiles/DbChord.mid"}, g)
 
-s.prepare()
-path = s.path()
-print("Playing...")
-if path:
-    for path_node in path:
-        print(path_node)
-        # moves and fires pistons
-        sleep(path_node.frame.duration)
-        g.set_positions(path_node.positions)
+    while True:
+        with mido.open_output(mido.get_output_names()[0]) as o:
+            s.play(mirror_to=o)
+finally:
+    g.go_to_fret(4)
 

@@ -3,7 +3,8 @@ from collections import namedtuple
 from time import sleep, time
 
 from pidev import SerialMaster, Arduino
-from Pi.ODriveEase import ODrive_Axis, find_odrive
+
+from Pi.ODriveEase import ODriveAxis, find_odrive
 
 # fret == -1 and row == -1 if can be played on any fret
 Position = namedtuple("Position", ["fret", "string", "row", "note"])
@@ -46,12 +47,22 @@ class Note:
     def __repr__(self):
         return "<Note " + Note.NOTES[self.note] + ">"
 
-    def __cmp__(self, other):
-        return self.note.__cmp__(other.note)
+    def __lt__(self, other):
+        return self.note.__lt__(other.note)
+
+    def __le__(self, other):
+        return self.note.__le__(other.note)
 
     def __eq__(self, other):
         return isinstance(other, Note) and self.note == other.note
-        
+
+    def __ge__(self, other):
+        return self.note.__ge__(other.note)
+
+    def __gt__(self, other):
+        return self.note.__gt__(other.note)
+
+
 
 class Guitar:
     """
@@ -71,6 +82,7 @@ class Guitar:
 
     PLAY_MODE_HAMMER = 0
     PLAY_MODE_STRUM = 1
+    PLAY_MODE_MUTE_HAMMER = 2
 
     NUM_STRINGS = 6
 
@@ -90,9 +102,9 @@ class Guitar:
 
     REAR_STRING_NOTES = [40, 45, 50, 55, 59, 64]
 
-    MIN_NOTE = min(REAR_STRING_NOTES) - max(FRETS) - max(ROWS)
     # in PLAY_MODE_STRUM, we can play 1 lower (subtract 1)
-    MAX_NOTE = max(REAR_STRING_NOTES)
+    MIN_NOTE = min(REAR_STRING_NOTES) + 1
+    MAX_NOTE = max(REAR_STRING_NOTES) + max(FRETS) + max(ROWS)
 
     MUTE_DELAY = 0.1
     MUTE_PISTONS = [18, 19, 20, 21, 22, 23]
@@ -143,7 +155,7 @@ class Guitar:
         if not emulate_hardware:
             print("Calibrating ODrive Stepper...")
             odrv0 = find_odrive()
-            self.stepper = ODrive_Axis(odrv0.axis1)
+            self.stepper = ODriveAxis(odrv0.axis1)
             self.stepper.set_vel_gain(Guitar.STEPPER_VEL_GAIN)
             self.stepper.set_pos_gain(Guitar.STEPPER_POS_GAIN)
             self.stepper.set_vel_limit(Guitar.STEPPER_VEL_LIMIT)
@@ -166,6 +178,8 @@ class Guitar:
                 def get_pos(self):
                     return Guitar.FRET_POSITIONS[self.guitar.current_fret]
             self.stepper = EmulatedODriveAxis(self)
+
+        self.go_to_fret(1)
 
         print("Guitar Ready.")
 
@@ -273,6 +287,14 @@ class Guitar:
             for position in self.positions:
                 index = Guitar.NUM_STRINGS * position.row + position.string
                 pistons[index] = True
+            self.set_pistons(pistons)
+
+        elif self.play_mode == Guitar.PLAY_MODE_MUTE_HAMMER:
+            pistons = [False] * Guitar.NUM_PISTONS + [True] * Guitar.NUM_MUTES
+            for position in self.positions:
+                index = Guitar.NUM_STRINGS * position.row + position.string
+                pistons[index] = True
+                pistons[Guitar.NUM_PISTONS + position.string] = False
             self.set_pistons(pistons)
 
         elif self.play_mode == Guitar.PLAY_MODE_STRUM:
