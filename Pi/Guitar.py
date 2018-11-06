@@ -106,7 +106,7 @@ class Guitar:
     MIN_NOTE = min(REAR_STRING_NOTES) + 1
     MAX_NOTE = max(REAR_STRING_NOTES) + max(FRETS) + max(ROWS)
 
-    MUTE_DELAY = 0.5
+    MUTE_DELAY = 0.1
     MUTE_PISTONS = [18, 19, 20, 21, 22, 23]
 
     # recalculate odrive timings after editing any of these values!
@@ -178,6 +178,8 @@ class Guitar:
                 def get_pos(self):
                     return Guitar.FRET_POSITIONS[self.guitar.current_fret]
             self.stepper = EmulatedODriveAxis(self)
+
+        self.go_to_fret(1)
 
         print("Guitar Ready.")
 
