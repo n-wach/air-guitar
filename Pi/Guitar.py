@@ -2,9 +2,9 @@ import json
 from collections import namedtuple
 from time import sleep, time
 
-from pidev import SerialMaster, Arduino
+#from pidev import SerialMaster, Arduino
 
-from Pi.ODriveEase import ODriveAxis, find_odrive
+#from Pi.ODriveEase import ODriveAxis, find_odrive
 
 # fret == -1 and row == -1 if can be played on any fret
 Position = namedtuple("Position", ["fret", "string", "row", "note"])
@@ -63,7 +63,6 @@ class Note:
         return self.note.__gt__(other.note)
 
 
-
 class Guitar:
     """
     A Guitar connects to an Arduino on a specified address using pidev.SerialMaster.
@@ -112,7 +111,7 @@ class Guitar:
     # recalculate odrive timings after editing any of these values!
     STEPPER_VEL_GAIN = 0.0005
     STEPPER_POS_GAIN = 30
-    STEPPER_VEL_LIMIT = 10**8
+    STEPPER_VEL_LIMIT = 10 ** 8
     STEPPER_CURR_LIMIT = 15
 
     STEPPER_HOME_SEEK_CURRENT = 6
@@ -135,16 +134,18 @@ class Guitar:
         else:
             class EmulatedSerial(object):
                 pass
+
             self.serial = EmulatedSerial()
 
             class EmulatedArduino(object):
                 def set_pistons(self, pistons):
                     print("Emulated set_pistons", pistons)
+
             self.arduino = EmulatedArduino()
 
         self.play_mode = play_mode
         # positions != last_values to force retransmission
-        self.last_values = [True]*Guitar.ALL_PISTONS
+        self.last_values = [True] * Guitar.ALL_PISTONS
         self.last_out = None
         self.positions = []
         self.current_fret = Guitar.NUM_FRETS - 1
@@ -177,6 +178,7 @@ class Guitar:
 
                 def get_pos(self):
                     return Guitar.FRET_POSITIONS[self.guitar.current_fret]
+
             self.stepper = EmulatedODriveAxis(self)
 
         self.go_to_fret(1)
@@ -206,7 +208,7 @@ class Guitar:
     def go_to_fret(self, fret):
         if self.current_fret == fret:
             return
-        self.set_pistons([False]*Guitar.NUM_PISTONS)
+        self.set_pistons([False] * Guitar.NUM_PISTONS)
         self.desired_fret = fret
         self.stepper.go_to(Guitar.FRET_POSITIONS[self.desired_fret], Guitar.STEPPER_FRET_TOLERANCE)
         self.current_fret = fret
@@ -245,7 +247,7 @@ class Guitar:
     # all positions MUST be in the same fret
     def add_position(self, position):
         self.add_positions([position])
-    
+
     def add_positions(self, positions):
         print(self.positions)
         for position in positions:
@@ -255,7 +257,7 @@ class Guitar:
                     raise ValueError("All positions must be in the same fret!")
             self.positions.append(position)
         self.update()
-        
+
     def remove_position(self, position):
         self.remove_positions([position])
 
@@ -263,7 +265,7 @@ class Guitar:
         for p in positions:
             self.positions.remove(p)
         self.update()
-        
+
     def set_positions(self, positions):
         self.positions = positions
         self.update()
@@ -324,7 +326,7 @@ class Guitar:
 
 
 def time_frets(guitar, t=0.25):
-    timing_data = [[0]*Guitar.NUM_FRETS]*Guitar.NUM_FRETS
+    timing_data = [[0] * Guitar.NUM_FRETS] * Guitar.NUM_FRETS
     for origin_fret in Guitar.FRETS[1:]:
         for destination_fret in Guitar.FRETS[1:]:
             if origin_fret == destination_fret:
@@ -340,4 +342,3 @@ def time_frets(guitar, t=0.25):
 
     with open(Guitar.TIMING_DATA_PATH, "w") as f:
         f.write(json.dumps(timing_data))
-
