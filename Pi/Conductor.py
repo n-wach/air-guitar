@@ -1,14 +1,12 @@
 import itertools
 import json
 from collections import namedtuple
-from time import sleep
-import itertools
+from time import sleep, time
 
-import networkx
 import mido
+import networkx
 
 from Pi.Guitar import Guitar, Note
-
 
 COMMAND_ON = 1
 COMMAND_OFF = 0
@@ -64,7 +62,8 @@ class Frame:
             self.sustained_notes = previous.all_notes()
 
     def append_note(self, note):
-        self.rising_notes.append(note)
+        if note not in self.rising_notes:
+            self.rising_notes.append(note)
 
     def remove_note(self, note):
         if note in self.sustained_notes:
@@ -74,7 +73,7 @@ class Frame:
                 self.rising_notes.remove(note)
                 print("Attempting to delete a note that was just added to the frame:", note)
             else:
-                raise KeyError("Trying to remove a note that isn't present on the frame: " + str(note))
+                print("Trying to remove a note that isn't present on the frame: " + str(note))
 
         if self.next and note in self.next.all_notes():
             self.next.remove_note(note)
@@ -98,19 +97,25 @@ class Frame:
                     self.remove_note(note)
                     self.generate_current_frets()
                     return
-
-            print("No way to play ", self, " by removing a single note")
+            self.remove_note(notes_to_try_removing[0])
+            self.generate_current_frets()
             return
 
         self.fret_nodes = ways
 
     def ways_to_play_notes(self, notes):
         tabs = []
+        if self.previous and len(self.sustained_notes) != 0:
+            previous_frets = [fret_node.fret for fret_node in self.previous.fret_nodes]
+        else:
+            previous_frets = Guitar.FRETS
+
         # we can play nothing from anywhere on the guitar...
         if len(notes) == 0:
             for fret in Guitar.FRETS:
-                fret_node = FretNode(self, self.graph, fret, [])
-                tabs.append(fret_node)
+                if fret in previous_frets:
+                    fret_node = FretNode(self, self.graph, fret, [])
+                    tabs.append(fret_node)
         else:
             # tabulate
             positions = [note.positions for note in notes]
@@ -119,7 +124,6 @@ class Frame:
             possible_tabs = itertools.product(*positions)
 
             # go through each combination and see if it's playable
-            previous_frets = [fret_node.fret for fret_node in self.previous.fret_nodes]
             for tab in possible_tabs:
                 if self.can_play_tab(tab):
                     for fret in self.possible_tab_frets(tab):
@@ -148,7 +152,6 @@ class Frame:
         return Guitar.FRETS
 
     def can_play_tab(self, tab):
-        return True
         for p1 in range(0, len(tab)):
             tab1 = tab[p1]
             # TODO: these pistons are broken so we can never play tabs that use them
@@ -202,7 +205,12 @@ class StandardizedMidiFile:
         tempo = 500000  # default MIDI tempo
         ticks_per_beat = self.raw_midi.ticks_per_beat
         # we only play the last track
-        for msg in mido.merge_tracks(self.raw_midi.tracks):
+        try:
+            track = mido.merge_tracks(self.raw_midi.tracks)
+        except TypeError:
+            track = self.raw_midi.tracks[-1]
+
+        for msg in track:
             duration = tempo * msg.time / ticks_per_beat / 1000000  # in seconds
             if msg.type == "set_tempo":
                 tempo = msg.tempo
@@ -212,7 +220,10 @@ class StandardizedMidiFile:
             elif msg.type == "note_on":
                 self.messages.append(MidiMessage(msg.note, COMMAND_ON, duration))
             else:
-                print("Unrecognized msg:", msg)
+                try:
+                    print("Unrecognized msg:", msg)
+                except AttributeError:
+                    print("Unprintable message")
 
     def update_note_stats(self):
         self.notes = [message.note for message in self.messages]
@@ -220,11 +231,28 @@ class StandardizedMidiFile:
         self.max_note = max(self.notes)
 
     def shift_messages(self, offset):
+        print("SHIFTING TRACK BY", offset)
         new_messages = []
         for m in self.messages:
             new_messages.append(MidiMessage(m.note + offset, m.command, m.duration))
         self.messages = new_messages
         self.update_note_stats()
+
+    def fit_between(self, min_, max_, octave=Note.NOTES_IN_OCTAVE):
+        while self.min_note < min_:
+            self.shift_messages(Note.NOTES_IN_OCTAVE)
+
+        while self.max_note > max_:
+            self.shift_messages(-Note.NOTES_IN_OCTAVE)
+
+        new_messages = []
+        for m in self.messages:
+            n = m.note
+            while n < min_:
+                n += octave
+            new_messages.append(MidiMessage(n, m.command, m.duration))
+
+        self.messages = new_messages
 
 
 class ConductorException(RuntimeError):
@@ -249,16 +277,10 @@ class Song:
         self.file_name = song_def["file_name"]
         self.guitar = guitar
         self.play_mode = guitar.play_mode
+        self._path = None
         self.midi = StandardizedMidiFile(self.file_name)
 
-        while self.midi.max_note > Guitar.MAX_NOTE:
-            self.midi.shift_messages(-Note.NOTES_IN_OCTAVE)
-
-        while self.midi.min_note < Guitar.MIN_NOTE:
-            self.midi.shift_messages(Note.NOTES_IN_OCTAVE)
-
-        if self.midi.max_note > Guitar.MAX_NOTE:
-            raise ConductorException("Song out of range of Guitar")
+        self.midi.fit_between(Guitar.MIN_NOTE, Guitar.MAX_NOTE)
 
         self.graph = networkx.DiGraph()
 
@@ -278,10 +300,16 @@ class Song:
         if message.duration > 0:
             self.new_frame(message.duration)
 
+        note = Note(message.note, self.play_mode)
+
         if message.command == COMMAND_OFF:
-            self.frames[-1].remove_note(Note(message.note, self.play_mode))
+            self.frames[-1].remove_note(note)
+            if len(self.frames[-1].all_notes()) == 0:
+                self.new_frame(message.duration)
         elif message.command == COMMAND_ON:
-            self.frames[-1].append_note(Note(message.note, self.play_mode))
+            if note in self.frames[-2].all_notes():
+                self.new_frame(0.025)
+            self.frames[-1].append_note(note)
 
     def new_frame(self, delta_time):
         last_frame = self.frames[-1]
@@ -319,12 +347,13 @@ class Song:
             self.graph.add_edge(node, self.last_node, weight=1)
 
     def path(self):
-        print("Pathing...")
-        p = networkx.dijkstra_path(self.graph, self.first_node, self.last_node)
-        return p[1:-1]
+        if not self._path:
+            print("Pathing...")
+            self.prepare()
+            self._path = networkx.dijkstra_path(self.graph, self.first_node, self.last_node)[1:-1]
+        return self._path
 
     def play(self, mirror_to=None, send_to=None):
-        self.prepare()
         path = self.path()
         print("Playing...")
         notes_on = []
@@ -334,11 +363,13 @@ class Song:
         elif send_to:
             output = send_to
         if path:
+            start_time = time()
             for path_node in path:
                 print(path_node)
+                move_time = time() - start_time
                 # moves and fires pistons
-                sleep(path_node.frame.duration)
-                if send_to is not None:
+                sleep(max(path_node.frame.duration - move_time, 0))
+                if send_to is None:
                     g.set_positions(path_node.positions)
                 if output:
                     current_notes = [n.note for n in path_node.frame.all_notes()]
@@ -349,12 +380,19 @@ class Song:
                         if note not in notes_on:
                             output.send(mido.messages.Message("note_on", note=note))
                     notes_on = current_notes
+                start_time = time()
+                if len(path_node.positions) == 0 and path.index(path_node) + 1 < len(path):
+                    g.go_to_fret(path[path.index(path_node) + 1].fret)
 
 
-g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=True)
+g = Guitar(15, play_mode=Guitar.PLAY_MODE_STRUM, emulate_hardware=False)
 
-s = Song({"file_name": "../MidiFiles/Despacito2.mid"}, g)
+try:
+    s = Song({"file_name": "../MidiFiles/1546C.mid"}, g)
 
-with mido.open_output(mido.get_output_names()[0]) as o:
-    s.play(mirror_to=o)
+    while True:
+        with mido.open_output(mido.get_output_names()[0]) as o:
+            s.play(mirror_to=o)
+finally:
+    g.go_to_fret(4)
 
