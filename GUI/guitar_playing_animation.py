@@ -1,13 +1,8 @@
-from kivy.app import App
-from kivy.uix.widget import Widget
-from kivy.uix.image import Image
 from kivy.uix.button import Button
 from kivy.properties import NumericProperty, ObjectProperty
 from kivy.uix.floatlayout import FloatLayout
 from kivy.clock import Clock
 from kivy.vector import Vector
-from kivy.uix.label import Label
-from kivy.animation import Animation
 
 
 class GuitarPlayingAnimation(FloatLayout):
@@ -37,4 +32,5 @@ class GuitarPlayingAnimation(FloatLayout):
 
     def move_pistons_image_to_match_hardware(self, delta_time):
         self.pistons.pos_hint = {"pos": self.fretboard_origin + self.fretboard_vector * self.multiplier}
-        self.multiplier += 0.001
+        if self.multiplier < 1:
+            self.multiplier += 0.002

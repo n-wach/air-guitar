@@ -3,79 +3,34 @@
 <GuitarPlayingAnimation>:
 
     pistons: Pistons
-    guitar_neck: GuitarNeck
-
-
 
 
     Image:
-        id: GuitarNeck
-
-        # used for positioning the pistons images
-        fretboard_center_y: 0.549
-
         pos_hint: {"center_x": 0.5, "center_y": 0.5}
         source: "Images/GuitarNeck.png"
         allow_stretch: True
         size_hint: 1, 1
 
 
-
-
-
-
-
     FloatLayout:
         id: Pistons
-
-        canvas:
-            Color:
-                rgba: 0, 1, 1, 0
-            Rectangle:
-                size: self.size
-                pos: self.pos
-            #Rectangle:
-            #    pos: self.center_x, self.center_y
-            #    size: 5, 500
-
 
         # pistons is a layout made up of two images instead of just one image so that part of it can be transparent
         # and the other part opaque
 
-        # center_x not working for some reason. Basically, this line is center_x = root.center_x
-        x: root.x + root.width * .685
-        y: 0
-        #pos_hint: {"center_y": root.guitar_neck.fretboard_center_y}
+        pos_hint: {"pos": (.335, .407)}
 
         size_hint: None, .31
         width: self.height * 0.63
 
         Image:
-            canvas:
-                Color:
-                    rgba: 1, 1, 1, 0
-                Rectangle:
-                    pos: self.pos
-                    size: self.size
-
             source: "Images/Pistons.png"
             pos_hint: {"center_x": 0.5, "center_y": 0.5}
             size_hint: 1, 1
 
         Image:
-            canvas:
-                Color:
-                    rgba: 0, 0, 1, 0
-                Rectangle:
-                    pos: self.pos
-                    size: self.size
             allow_stretch: True
             source: "Images/AcrylicPlate.png"
             pos_hint: {"center_x": 0.5, "center_y": 0.5}
             size_hint: 1, 1
 
-    Button:
-        pos_hint: {"center_x": 0.5, "center_y": 0.5}
-        size_hint: 0.1, 0.1
-        text: "stop"
-        on_press: root.stop_tracking_pistons()
