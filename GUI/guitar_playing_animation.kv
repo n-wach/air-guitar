@@ -3,18 +3,16 @@
 <GuitarPlayingAnimation>:
 
     pistons: Pistons
-    move_button: MoveButton
+    guitar_neck: GuitarNeck
 
 
 
 
     Image:
-        id: Fretboard
+        id: GuitarNeck
 
         # used for positioning the pistons images
-        # fretboard_center_y: 0.595
-        fretboard_width: self.width * .5
-        fretboard_left: self.x + (self.width * 0.25)
+        fretboard_center_y: 0.549
 
         pos_hint: {"center_x": 0.5, "center_y": 0.5}
         source: "Images/GuitarNeck.png"
@@ -32,37 +30,37 @@
 
         canvas:
             Color:
-                rgba: 0, 1, 1, 0.5
-            #Rectangle:
-            #    size: self.size
-            #   pos: self.pos
+                rgba: 0, 1, 1, 0
             Rectangle:
-                pos: self.center_x, self.center_y
-                size: 5, 500
+                size: self.size
+                pos: self.pos
+            #Rectangle:
+            #    pos: self.center_x, self.center_y
+            #    size: 5, 500
 
 
         # pistons is a layout made up of two images instead of just one image so that part of it can be transparent
         # and the other part opaque
 
-        #center_x: 0
         # center_x not working for some reason. Basically, this line is center_x = root.center_x
-        x: root.center_x - self.width / 2
+        x: root.x + root.width * .685
+        y: 0
+        #pos_hint: {"center_y": root.guitar_neck.fretboard_center_y}
 
-
-        size_hint: None, .35
+        size_hint: None, .31
         width: self.height * 0.63
 
         Image:
             canvas:
                 Color:
-                    rgba: 0, 1, 0, 0
+                    rgba: 1, 1, 1, 0
                 Rectangle:
                     pos: self.pos
                     size: self.size
 
             source: "Images/Pistons.png"
-            pos_hint: {"center_x": 0.4, "center_y": 0.5}
-            size_hint: 10, 3
+            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+            size_hint: 1, 1
 
         Image:
             canvas:
@@ -74,18 +72,10 @@
             allow_stretch: True
             source: "Images/AcrylicPlate.png"
             pos_hint: {"center_x": 0.5, "center_y": 0.5}
-            size_hint: 10, 1.9
-
-
-
-
-
-
-
+            size_hint: 1, 1
 
     Button:
-        id: MoveButton
         pos_hint: {"center_x": 0.5, "center_y": 0.5}
         size_hint: 0.1, 0.1
-        text: "move pistons to highest fret"
-        on_press: root.move_pistons(1)
+        text: "stop"
+        on_press: root.stop_tracking_pistons()

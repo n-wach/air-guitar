@@ -14,8 +14,14 @@ from guitar_playing_animation import GuitarPlayingAnimation
 class AutonomousMusicPlayer(Screen):
     
     song_select_menu_button = ObjectProperty(None)
+    guitar_animation = ObjectProperty(None)
     
     def __init__(self, **kwargs):
         super(AutonomousMusicPlayer, self).__init__(**kwargs)
         self.size = Window.size
 
+    def on_enter(self):
+        self.guitar_animation.start_tracking_pistons()
+
+    def on_leave(self):
+        self.guitar_animation.stop_tracking_pistons()
