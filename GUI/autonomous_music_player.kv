@@ -4,8 +4,9 @@
 
 <AutonomousMusicPlayer>:
 
-    #song_select_menu_button: SongSelectMenuButton
     guitar_animation: GuitarAnimation
+    music_manager: MusicManager
+
 
     canvas:
         Color:
@@ -17,21 +18,13 @@
 
     GuitarPlayingAnimation:
         id: GuitarAnimation
-        size_hint: .90, .5
+        size_hint: .9, .7
         pos_hint: {"center_x": .5, "top": .95}
 
-    Button:
-        id: SongSelectMenuButton
-        text: "Return to Menu"
-        on_press: root.manager.current = "song select menu"
-        on_press: root.manager.transition.direction = "right"
-        size_hint: .25, .1
-        pos_hint: {"center_x": .5, "center_y":.25}
-        background_normal: ''
-        background_color: 1, 1, 1, 1
-        outline_color: 0, 0, 0, 1
-        outline_width: 4
-        font_color: 1, 1, 1, 1
-        bold: True
-        font_size: 25
+    BoxLayout:
+        id: MusicManager
+        orientation: "horizontal"
+        spacing: 25
+        size_hint: .3, .2
+        pos_hint: {"center": (0.5, 0.2)}
 
