@@ -14,7 +14,6 @@ from kivy.uix.screenmanager import ScreenManager, Screen
 from guitar_playing_animation import GuitarPlayingAnimation
 
 
-
 class MainMenu(Screen):
 
     def __init__(self, **kwargs):
@@ -31,7 +30,6 @@ class MainApp(App):
         sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
         sm.current = "autonomous music player"
         return sm
-        #return GuitarPlayingAnimation()
 
 
 if __name__ == "__main__":
