@@ -341,3 +341,6 @@ def time_frets(guitar, t=0.25):
     with open(Guitar.TIMING_DATA_PATH, "w") as f:
         f.write(json.dumps(timing_data))
 
+
+#g = Guitar(15)
+#g.set_pistons([True]*24)

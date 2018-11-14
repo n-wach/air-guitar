@@ -154,16 +154,12 @@ class Frame:
     def can_play_tab(self, tab):
         for p1 in range(0, len(tab)):
             tab1 = tab[p1]
-            # TODO: these pistons are broken so we can never play tabs that use them
-            # when hardware is fixed, remove this if statement and change above for loop to range(0, len(tab) - 1)
-            if (tab1.string, tab1.row) in [(0, 2), (4, 2), (3, 0)]:
-                return False
             for p2 in range(p1 + 1, len(tab)):
                 tab2 = tab[p2]
                 if tab1.string == tab2.string:
                     # can't play on the same string!
                     return False
-                if tab2.fret == -1 or tab1.fret == 0:
+                if tab2.fret == -1 or tab1.fret == -1:
                     # we have to do the tab1 check down here because of the string check
                     # this can be played anywhere as long as the string isn't occupied
                     continue
@@ -282,7 +278,7 @@ class Song:
         self._path = None
         self.midi = StandardizedMidiFile(self.file_name)
 
-        self.midi.fit_between(Guitar.MIN_NOTE, Guitar.MAX_NOTE)
+        self.midi.fit_between(Guitar.MIN_NOTE - (1 if guitar.play_mode == Guitar.PLAY_MODE_STRUM else 0), Guitar.MAX_NOTE)
 
         self.graph = networkx.DiGraph()
 
@@ -390,11 +386,11 @@ class Song:
 g = Guitar(15, play_mode=Guitar.PLAY_MODE_STRUM, emulate_hardware=False)
 
 try:
-    s = Song({"file_name": "../MidiFiles/DbChord.mid"}, g)
+    s = Song({"file_name": "../MidiFiles/7CountryMilitary.mid"}, g)
 
     while True:
         with mido.open_output(mido.get_output_names()[0]) as o:
-            s.play(mirror_to=o)
+            s.play()
 finally:
     g.go_to_fret(4)
 
