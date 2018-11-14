@@ -3,6 +3,9 @@ import json
 from collections import namedtuple
 from time import sleep, time
 
+from music21.chord import Chord
+from music21.pitch import Pitch
+
 import mido
 import networkx
 
@@ -46,8 +49,9 @@ class FretNode:
 
 
 class Frame:
-    def __init__(self, graph, delay=0, previous=None):
+    def __init__(self, graph, song, delay=0, previous=None):
         self.duration = delay
+        self.song = song
         self.start_time = 0
         self.end_time = 0
         self.sustained_notes = []  # these are already being played
@@ -62,6 +66,8 @@ class Frame:
             self.sustained_notes = previous.all_notes()
 
     def append_note(self, note):
+        if note in self.sustained_notes:
+            self.sustained_notes.remove(note)
         if note not in self.rising_notes:
             self.rising_notes.append(note)
 
@@ -88,16 +94,9 @@ class Frame:
         ways = self.ways_to_play_notes(self.all_notes())
 
         if len(ways) == 0:
-            notes_to_try_removing = sorted(self.sustained_notes) + sorted(self.rising_notes)
-            for note in notes_to_try_removing:
-                notes = self.all_notes()
-                notes.remove(note)
-                ways = self.ways_to_play_notes(notes)
-                if len(ways) > 0:
-                    self.remove_note(note)
-                    self.generate_current_frets()
-                    return
-            self.remove_note(notes_to_try_removing[0])
+            print("simplifying", self)
+            self.simplify()
+            print("simplified", self)
             self.generate_current_frets()
             return
 
@@ -133,12 +132,116 @@ class Frame:
         return tabs
 
     def simplify(self):
-        if len(self.sustained_notes) > 0:
-            self.remove_note(min(self.sustained_notes))
-        elif len(self.rising_notes) > 0:
-            self.remove_note(min(self.rising_notes))
-        else:
-            raise ConductorException("No way to simplify")
+
+        chord_notes = []
+
+        # add all notes but the top note to our chord to be analyzed because the top note is probably the melody
+
+        for note in self.all_notes():
+            chord_notes.append(Note.NOTES[note.note])
+
+        # removing top note
+        # can use min(array of notes)
+        top_pitch = Pitch(chord_notes[0])
+        for note in chord_notes:
+            if Pitch(note) > top_pitch:
+                top_pitch = Pitch(note)
+
+        melody_note = top_pitch.nameWithOctave
+        chord_notes.remove(top_pitch.nameWithOctave)
+
+        chord = Chord(chord_notes)
+
+        # first step for simplifying is removing duplicate notes. that's what the next block of code does
+
+        new_chord = chord.__deepcopy__().removeRedundantPitchClasses(inPlace=False).removeRedundantPitches(inPlace=False)
+
+        if not self.chords_are_equal(chord, new_chord):
+            self.change_frame_notes_to_chord_and_melody(new_chord, melody_note)
+            return
+
+        # second step is to move every pitch besides the bass pitch to within an octave above the bass pitch
+        # at this point, there are no redundant notes in the chord. Otherwise, this method would have already returned.
+
+        new_chord = self.move_pitches_to_octave_above_bass(chord.__deepcopy__())
+        if not self.chords_are_equal(chord, new_chord):
+            self.change_frame_notes_to_chord_and_melody(new_chord, melody_note)
+            return
+
+        # third step is to deal with funky chords that the aren't really very analyzable, and so will actually be
+        # by the fourth step. I do this before the fourth step because the funky notes are less important than the core
+        # notes of the chord that music21 can analyze.
+
+        new_chord = self.remove_funky_notes_from_chord(chord.__deepcopy__())
+        if not self.chords_are_equal(chord, new_chord):
+            self.change_frame_notes_to_chord_and_melody(new_chord, melody_note)
+            return
+
+        # fourth step is to remove the least musically important unique note.
+
+        new_chord = self.remove_least_important_note(chord.__deepcopy__())
+
+        if not self.chords_are_equal(chord, new_chord):
+            self.change_frame_notes_to_chord_and_melody(new_chord, melody_note)
+            return
+
+        # tried to simplify a frame with only one note, which is the melody note that was excluded in the beginning
+        print("Couldn't simplify further. Maybe tried to simplify one note frame?")
+        return
+
+    def change_frame_notes_to_chord_and_melody(self, chord, melody_note):
+        # in order to preserve the accuracy of the sustained_notes and rising_notes lists, we can only remove notes,
+        # not add them.
+
+        new_notes = []
+        for pitch in chord.pitches:
+            new_notes.append(pitch.nameWithOctave)
+        new_notes.append(melody_note)
+
+        old_notes = []
+        for note in self.all_notes():
+            old_notes.append(Note.NOTES[note.note])
+
+        for note in old_notes:
+            if note not in new_notes:
+                self.remove_note(Note(Pitch(note).midi, self.song.guitar.play_mode))
+
+    @staticmethod
+    def chords_are_equal(c1, c2):
+        # also requires order that pitches are in the same order in both chords
+        if len(c1) != len(c2):
+            return False
+        for i in range(0, len(c1.pitches)):
+            if c1.pitches[i] not in c2.pitches:
+                return False
+        return True
+
+    @staticmethod
+    def move_pitches_to_octave_above_bass(input_chord):
+        bass_pitch = input_chord.bass()
+
+        for pitch in input_chord.pitches:
+            pitch.octave = bass_pitch.octave
+            if pitch < bass_pitch:
+                pitch.octave += 1
+        return input_chord
+
+    @staticmethod
+    def remove_funky_notes_from_chord(chord):
+        normal_notes = []
+        for i in range (1, 8):
+            normal_note = chord.getChordStep(i)
+            if normal_note is not None:
+                normal_notes.append(normal_note)
+        return Chord(normal_notes)
+
+    @staticmethod
+    def remove_least_important_note(chord):
+        chord_steps_in_order_of_increasing_importance = [6, 2, 4, 7, 3, 5, 1]
+        for c in chord_steps_in_order_of_increasing_importance:
+            if chord.getChordStep(c) is not None:
+                chord.remove(chord.getChordStep(c))
+                return chord
 
     def possible_tab_frets(self, tab):
         """
@@ -287,7 +390,7 @@ class Song:
         self.graph.add_node(self.first_node)
         self.last_node = "track_end"
         self.graph.add_node(self.last_node)
-        first_frame = Frame(self.graph)
+        first_frame = Frame(self.graph, self)
         self.frames = [first_frame]
         self.new_frame(0)
         for message in self.midi.messages:
@@ -311,7 +414,7 @@ class Song:
 
     def new_frame(self, delta_time):
         last_frame = self.frames[-1]
-        new = Frame(self.graph, delta_time, last_frame)
+        new = Frame(self.graph, self, delta_time, last_frame)
         last_frame.finalize(new)
         self.frames.append(new)
 
@@ -366,7 +469,7 @@ class Song:
                 print(path_node)
                 move_time = 0 # time() - start_time
                 # moves and fires pistons
-                sleep(max(path_node.frame.duration - move_time, 0))
+                sleep(max(path_node.frame.duration/2 - move_time, 0))
                 if send_to is None:
                     g.set_positions(path_node.positions)
                 if output:
@@ -383,7 +486,7 @@ class Song:
                 #    g.go_to_fret(path[path.index(path_node) + 1].fret)
 
 
-g = Guitar(15, play_mode=Guitar.PLAY_MODE_STRUM, emulate_hardware=False)
+g = Guitar(15, play_mode=Guitar.PLAY_MODE_STRUM, emulate_hardware=True)
 
 try:
     s = Song({"file_name": "../MidiFiles/7CountryMilitary.mid"}, g)
@@ -393,4 +496,3 @@ try:
             s.play()
 finally:
     g.go_to_fret(4)
-
