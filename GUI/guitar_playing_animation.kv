@@ -1,9 +1,11 @@
 # kivy 1.10.1
 
+#:include piston.kv
+
 <GuitarPlayingAnimation>:
 
+    pistons_plate: PistonsPlate
     pistons: Pistons
-
 
     Image:
         pos_hint: {"center_x": 0.5, "center_y": 0.5}
@@ -13,24 +15,23 @@
 
 
     FloatLayout:
-        id: Pistons
+        id: PistonsPlate
 
         # pistons is a layout made up of two images instead of just one image so that part of it can be transparent
         # and the other part opaque
 
         pos_hint: {"pos": (.335, .407)}
 
-        size_hint: None, .31
-        width: self.height * 0.63
+        size_hint: .1, .31
 
-        Image:
-            source: "Images/Pistons.png"
+        GridLayout:
+            id: Pistons
+            cols: 3
+            spacing: self.width * .2, self.height * .05
+            size_hint: 1, .6
             pos_hint: {"center_x": 0.5, "center_y": 0.5}
-            size_hint: 1, 1
 
         Image:
-            allow_stretch: True
             source: "Images/AcrylicPlate.png"
             pos_hint: {"center_x": 0.5, "center_y": 0.5}
             size_hint: 1, 1
-

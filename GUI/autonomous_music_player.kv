@@ -18,7 +18,9 @@
 
     GuitarPlayingAnimation:
         id: GuitarAnimation
-        size_hint: .9, .7
+        size_hint: .9, None
+        # giving GuitarAnimation the same aspect ration as internal guitar image
+        height: self.width * 531/1070
         pos_hint: {"center_x": .5, "top": .95}
 
     BoxLayout:
