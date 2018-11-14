@@ -26,7 +26,6 @@ class GuitarPlayingAnimation(FloatLayout):
 
         for i in range(0, 18):
             self.piston_widgets_list.append(Piston())
-        #self.add_widget(Piston())
 
     def start_tracking_pistons(self):
         self.fretboard_origin = Vector(self.fretboard_left_boundary_multipliers)
