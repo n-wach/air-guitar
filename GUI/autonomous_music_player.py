@@ -27,7 +27,7 @@ class AutonomousMusicPlayer(Screen):
         self.music_manager.add_widget(self.pause_button)
         self.music_manager.add_widget(self.stop_button)
 
-    def on_enter(self):
+    def on_pre_enter(self):
         self.guitar_animation.start_tracking_pistons()
 
     def on_leave(self):

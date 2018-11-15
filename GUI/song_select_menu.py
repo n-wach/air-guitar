@@ -1,83 +1,60 @@
 from kivy.app import App
 from kivy.uix.widget import Widget
 from kivy.uix.button import Button
-from kivy.uix.scrollview import ScrollView
+import json
 from kivy.uix.gridlayout import GridLayout
 from kivy.properties import NumericProperty, ObjectProperty
 from kivy.uix.label import Label
 from kivy.core.window import Window
 from kivy.uix.screenmanager import Screen
+from song_viewer import SongViewer
 import os
-import json
 
 
 class SongSelectMenu(Screen):
 
     play_button = ObjectProperty(None)
-    
-    song_grid = GridLayout(cols=1, spacing=10, size_hint=(1, None))
-    song_viewer = ScrollView(size_hint=(.8, .6), pos_hint={"center_x":.5, "top":.9})
+    song_viewer = ObjectProperty(None)
 
     def __init__(self, **kwargs):
         super(SongSelectMenu, self).__init__(**kwargs)
-        self.size = Window.size
-        
-        self.song_grid.bind(minimum_height=self.song_grid.setter('height'))
-        self.generate_song_list()
-        self.song_viewer.center_x = self.center_x
-        self.song_viewer.y= self.height * 3 / 8
-        self.song_viewer.add_widget(self.song_grid)
-        self.add_widget(self.song_viewer)
-        
-    def generate_song_list(self):
+
         song_file = open("../MidiFiles/songs.json")
         self.songs = json.loads(song_file.read())
         song_file.close()
-        self.song_buttons = []
-        for song in self.songs:
-            if song["is_autonomous"]:
-                butt = SongButton(song)
-                butt.height = butt.width *.3
-                butt.font_size = butt.height * .5
-                butt.bind(on_release=self.select_song)
-                self.song_buttons.append(butt)
-                self.song_grid.add_widget(butt)
-            
-    def select_song(self, button):
-        song_is_selected = button.is_selected
-        self.deselect_songs()
-        if song_is_selected:
-            button.deselect()
-        else:
-            button.select()
-            self.play_button.disabled = False
-        
-    def deselect_songs(self, keep_play_button_enabled=False):
-        for b in self.song_buttons:
-            b.deselect()
-        if not keep_play_button_enabled:
-            self.play_button.disabled = True
+        self.mode = ""
+        self.has_been_opened_before = False
 
     def on_pre_enter(self):
-        self.deselect_songs()
+        # this is not in __init__ because none of the widgets described in song_select_menu.kv file haven't been made
+        # when __init__ runs.
+        if not self.has_been_opened_before:
+            self.change_mode("autonomous")
+            # allows song_viewer to enable and disable play button
+            self.song_viewer.play_button = self.play_button
 
+    def change_mode(self, mode):
+        if mode == self.mode:
+            return
 
-class SelectableButton(Button):
-    def __init__(self, **kwargs):
-        super(SelectableButton, self).__init__(**kwargs)
-        self.is_selected = False
-        self.background_color = (1, 1, 1, 1)
-    
-    def select(self):
-        self.is_selected = True
-        self.background_color = (1, 0, 0, 1)
-    
-    def deselect(self):
-        self.is_selected = False
-        self.background_color = (1, 1, 1, 1)
+        self.mode = mode
 
-class SongButton(SelectableButton):
-    def __init__(self, song, **kwargs):
-        super(SongButton, self).__init__(text=song["title"]+" file_name = "+song["file_name"], size_hint_y=None, background_normal='', color=(0, 0, 0, 1), bold=True, **kwargs)
-        self.song_file = song["file_name"]
+        songs_to_be_displayed = []
+
+        if mode == "autonomous":
+            for song in self.songs:
+                try:
+                    if song["is_autonomous"]:
+                        songs_to_be_displayed.append(song)
+                except KeyError:
+                    pass
+        elif mode == "strum":
+            for song in self.songs:
+                try:
+                    if song["is_strum"]:
+                        songs_to_be_displayed.append(song)
+                except KeyError:
+                    pass
+        self.song_viewer.generate_buttons(songs_to_be_displayed)
+
 
