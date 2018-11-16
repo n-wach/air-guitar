@@ -7,5 +7,14 @@
     GridLayout:
         id: SongGrid
         cols: 1
-        spacing: self.height * .05
+        spacing: self.parent.height * .05
+        row_default_height: self.parent.height * .2
         size_hint: 1, None
+
+<SongButton>:
+    canvas:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            size: self.size
+            pos: root.pos
