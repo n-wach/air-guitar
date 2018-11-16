@@ -23,12 +23,12 @@ class SongViewer(ScrollView):
             
     def select_song(self, button):
         song_is_selected = button.is_selected
-        self.deselect_songs()
+        self.deselect_buttons()
         if not song_is_selected:
             button.select()
             self.play_button.disabled = False
 
-    def deselect_songs(self, keep_play_button_enabled=False):
+    def deselect_buttons(self, keep_play_button_enabled=False):
         for b in self.song_buttons:
             b.deselect()
         if not keep_play_button_enabled:

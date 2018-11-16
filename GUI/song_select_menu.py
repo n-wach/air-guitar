@@ -29,9 +29,11 @@ class SongSelectMenu(Screen):
         # this is not in __init__ because none of the widgets described in song_select_menu.kv file haven't been made
         # when __init__ runs.
         if not self.has_been_opened_before:
-            self.change_mode("autonomous")
             # allows song_viewer to enable and disable play button
             self.song_viewer.play_button = self.play_button
+
+            self.change_mode("autonomous")
+
 
     def change_mode(self, mode):
         if mode == self.mode:
@@ -56,5 +58,6 @@ class SongSelectMenu(Screen):
                 except KeyError:
                     pass
         self.song_viewer.generate_buttons(songs_to_be_displayed)
+        self.song_viewer.deselect_buttons()
 
 
