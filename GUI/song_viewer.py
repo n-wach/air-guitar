@@ -23,7 +23,7 @@ class SongViewer(ScrollView):
         self.song_grid.clear_widgets()
 
         for song in song_list:
-            sbutt = SongButton(song, font_size=self.height*0.2, on_press=self.select_song, size_hint=(None, None))#, width=self.width)
+            sbutt = SongButton(song, on_press=self.select_song)#, width=self.width)
             print(sbutt.events())
             sbutt.bind(on_press=self.select_song)
             self.song_buttons.append(sbutt)
@@ -58,25 +58,19 @@ class SelectableButton(Button):
         self.background_color = (1, 1, 1, 1)
 
 
-class SongButton(Widget):
+class SongButton(ButtonBehavior, Widget):
 
-    def __init__(self, song, font_size=15, **kwargs): # height=30,
+    album_art = ObjectProperty(None)
+    song_info = ObjectProperty(None)
+
+    def __init__(self, song, **kwargs):
         super(SongButton, self).__init__(**kwargs)
-        with self.canvas:
-            Color((1, 1, 1, 1))
-            Rectangle(pos=self.pos, size=self.size)
-        self.font_size = font_size
-        #self.add_widget(Label(text=song["title"] + " file_name = " + song["file_name"], bold=True, color=(0, 0, 0, 1),
-                              #size_hint=(0.5, 0.6), pos_hint={"right": 0.95, "center_y": 0.5}, font_size=self.font_size))
-        #self.add_widget(
-            #Image(source=song["album_art_path"], size_hint=(0.3, 0.8), pos_hint={"x": 0.05, "center_y": 0.5}))
         self.song_file = song["file_name"]
+        self.album_art.source = song["album_art_path"]
+        self.song_info.text = song["title"]
         self.is_selected = False
         self.background_color = (1, 1, 1, 1)
-        self.bind(background_color=self.test)
-
-    def test(self, *args):
-        print("test method for songbutton called")
+        self.height = 10
 
     def select(self):
         self.is_selected = True
@@ -86,6 +80,4 @@ class SongButton(Widget):
         self.is_selected = False
         self.background_color = (1, 1, 1, 1)
 
-    def on_press(self):
-        print("on_press called")
-        self.on_press
+

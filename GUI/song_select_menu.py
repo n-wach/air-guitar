@@ -32,6 +32,7 @@ class SongSelectMenu(Screen):
             # allows song_viewer to enable and disable play button
             self.song_viewer.play_button = self.play_button
             self.change_mode("autonomous")
+        self.song_viewer.deselect_buttons()
 
     def change_mode(self, mode):
         if mode == self.mode:
