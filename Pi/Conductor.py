@@ -9,7 +9,7 @@ from music21.pitch import Pitch
 import mido
 import networkx
 
-from Pi.Guitar import Guitar, Note
+from Pi.Guitar import Guitar, Note, Position
 
 COMMAND_ON = 1
 COMMAND_OFF = 0
@@ -66,10 +66,10 @@ class Frame:
             self.sustained_notes = previous.all_notes()
 
     def append_note(self, note):
-        if note in self.sustained_notes:
-            self.sustained_notes.remove(note)
-        if note not in self.rising_notes:
-            self.rising_notes.append(note)
+        # if note in self.sustained_notes:
+        #     self.sustained_notes.remove(note)
+        # if note not in self.rising_notes:
+        self.rising_notes.append(note)
 
     def remove_note(self, note):
         if note in self.sustained_notes:
@@ -127,7 +127,7 @@ class Frame:
                 if self.can_play_tab(tab):
                     for fret in self.possible_tab_frets(tab):
                         if fret in previous_frets:
-                            fret_node = FretNode(self, self.graph, fret, tab)
+                            fret_node = FretNode(self, self.graph, fret, list(tab))
                             tabs.append(fret_node)
         return tabs
 
@@ -277,6 +277,10 @@ class Frame:
         """
         self.next = nxt
         self.end_time = self.start_time + self.duration
+        notes = self.all_notes()
+        for note in set(notes):
+            while self.all_notes().count(note) > 1:
+                self.remove_note(note)
 
     def __str__(self):
         return "Frame(rising={}, sustained={}, duration={})".format(self.rising_notes, self.sustained_notes, self.duration)
@@ -401,15 +405,17 @@ class Song:
         if message.duration > 0:
             self.new_frame(message.duration)
 
+        min_time = 0.025
+        fancy_frame = self.guitar.play_mode != Guitar.PLAY_MODE_STRUM
         note = Note(message.note, self.play_mode)
 
         if message.command == COMMAND_OFF:
             self.frames[-1].remove_note(note)
-            if len(self.frames[-1].all_notes()) == 0:
-                self.new_frame(message.duration)
+            if len(self.frames[-1].all_notes()) == 0 and self.frames[-1].duration == 0 and fancy_frame:
+                self.new_frame(max(min_time, message.duration))
         elif message.command == COMMAND_ON:
-            if note in self.frames[-2].all_notes():
-                self.new_frame(0.025)
+            if note in self.frames[-2].all_notes() and self.frames[-1].duration == 0 and fancy_frame:
+                self.new_frame(min_time)
             self.frames[-1].append_note(note)
 
     def new_frame(self, delta_time):
@@ -452,6 +458,15 @@ class Song:
             print("Pathing...")
             self.prepare()
             self._path = networkx.dijkstra_path(self.graph, self.first_node, self.last_node)[1:-1]
+            for path_node in self._path:
+                if len(path_node.positions) > 0:
+                    if path_node.positions[0].fret == -1:
+                        p = path_node.positions[0]
+                        path_node.positions[0] = Position(fret=path_node.fret,
+                                                                 string=p.string,
+                                                                 row=p.row,
+                                                                 note=p.note)
+
         return self._path
 
     def play(self, mirror_to=None, send_to=None):
@@ -469,8 +484,9 @@ class Song:
                 print(path_node)
                 move_time = 0 # time() - start_time
                 # moves and fires pistons
-                sleep(max(path_node.frame.duration/2 - move_time, 0))
+                sleep(max(path_node.frame.duration - move_time, 0))
                 if send_to is None:
+
                     g.set_positions(path_node.positions)
                 if output:
                     current_notes = [n.note for n in path_node.frame.all_notes()]
@@ -486,13 +502,13 @@ class Song:
                 #    g.go_to_fret(path[path.index(path_node) + 1].fret)
 
 
-g = Guitar(15, play_mode=Guitar.PLAY_MODE_STRUM, emulate_hardware=True)
+g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
 
 try:
-    s = Song({"file_name": "../MidiFiles/7CountryMilitary.mid"}, g)
+    s = Song({"file_name": "../MidiFiles/Pirates.mid"}, g)
 
     while True:
-        with mido.open_output(mido.get_output_names()[0]) as o:
-            s.play()
+        with mido.open_output(mido.get_output_names()[1]) as o:
+            s.play(mirror_to=o)
 finally:
     g.go_to_fret(4)

@@ -2,9 +2,9 @@ import json
 from collections import namedtuple
 from time import sleep, time
 
-#from pidev import SerialMaster, Arduino
+from pidev import SerialMaster, Arduino
 
-#from Pi.ODriveEase import ODriveAxis, find_odrive
+from Pi.ODriveEase import ODriveAxis, find_odrive
 
 # fret == -1 and row == -1 if can be played on any fret
 Position = namedtuple("Position", ["fret", "string", "row", "note"])
@@ -36,13 +36,16 @@ class Note:
         for string in range(Guitar.NUM_STRINGS):
             rear_note = Guitar.REAR_STRING_NOTES[string]
             if self.play_mode == Guitar.PLAY_MODE_STRUM and self.note == rear_note:
-                positions.append(Position(-1, string, -1, self))
+                return [Position(-1, string, -1, self)]
             for row in range(Guitar.NUM_ROWS):
                 fret = self.note - rear_note - row
                 if 0 < fret < Guitar.NUM_FRETS:
                     p = Position(string=string, fret=fret, row=row, note=self)
                     positions.append(p)
         return positions
+
+    def __hash__(self):
+        return hash(self.note)
 
     def __repr__(self):
         return "<Note " + Note.NOTES[self.note] + ">"
