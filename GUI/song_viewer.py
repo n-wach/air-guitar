@@ -18,7 +18,7 @@ class SongViewer(ScrollView):
         self.song_grid.clear_widgets()
 
         for song in song_list:
-            sbutt = SongButton(song, on_press=self.select_song)#, width=self.width)
+            sbutt = SongButton(song, on_press=self.select_song)
             sbutt.bind(on_press=self.select_song)
             self.song_buttons.append(sbutt)
             self.song_grid.add_widget(sbutt)
