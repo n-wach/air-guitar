@@ -1,21 +1,175 @@
 [
 	{
-		"file_name": "to_the_moon.mid",
+		"file_name": "ToTheMoon.mid",
 		"title": "To The Moon",
 		"is_autonomous": true,
-		"album_art_path": "../Album Covers/test.jpg"
+		"album_cover": 
 	},
 	{
-		"file_name": "twinkle_twinkle.mid",
+		"file_name": "TwinkleTwinkle.mid",
 		"title": "Twinkle Twinkle",
-		"is_autonomous": true,
-		"album_art_path": "../Album Covers/test2.jpg"
+		"is_autonomous": true
 	},
 	{
-		"file_name": "stillRockAndRoll.mid",
+		"file_name": "StillRockAndRoll.mid",
 		"title": "Still Rock and Roll",
+		"is_autonomous": true
+	},
+	{
+		"file_name": "AllStar.mid",
+		"title": "All Star",
 		"is_autonomous": true,
-		"album_art_path": "../Album Covers/test3.jpg"
+		"album_cover": "Allstar.jpg"
+	},
+	{
+		"file_name": "CaliforniaGirls.mid",
+		"title": "California Girls",
+		"is_autonomous": true,
+		"album_cover": "CaliforniaGirls.jpg"
+	},
+	{
+		"file_name": "CountryRoads.mid",
+		"title": "Country Roads",
+		"is_autonomous": true,
+		"album_cover": "CountryRoads.jpg"
+	},
+	{
+		"file_name": "Despacito.mid",
+		"title": "Despacito",
+		"is_autonomous": true,
+		"album_cover": "Despacito.jpg"
+	},
+	{
+		"file_name": "HereComesTheSun.mid",
+		"title": "Here Comes The Sun",
+		"is_autonomous": true,
+		"album_cover": "HereComesTheSun.jpg"
+	},
+	{
+		"file_name": "Jinglebells.mid",
+		"title": "Jingle Bells",
+		"is_autonomous": true,
+		"album_cover": "Jinglebells.jpg"
+	},
+	{
+		"file_name": "MissionImpossible.mid",
+		"title": "Mission Impossible",
+		"is_autonomous": true,
+		"album_cover": "MissionImpossible.jpg"
+	},
+	{
+		"file_name": "OdeToJoy.mid",
+		"title": "Ode To Joy",
+		"is_autonomous": true,
+		"album_cover": "OdeToJoy.jpg"
+	},
+	{
+		"file_name": "Unravel.mid",
+		"title": "Unravel",
+		"is_autonomous": true,
+		"album_cover": "Unravel.jpg"
+	},
+	{
+		"file_name": "DarudeSandstorm.mid",
+		"title": "Darude Sandstorm",
+		"is_autonomous": true,
+		"album_cover": "DarudeSandstorm.jpg"
+	},
+	{
+		"file_name": "PlantsVsZombies.mid",
+		"title": "Plants Vs Zombies",
+		"is_autonomous": true,
+		"album_cover": "PlantsVsZombies.jpg"
+	},
+	{
+		"file_name": "Grasswalk.mid",
+		"title": "Grasswalk",
+		"is_autonomous": true,
+		"album_cover": "PlantsVsZombies.jpg"
+	},
+	{
+		"file_name": "AllTheSmallThings.mid",
+		"title": "All The Small Things",
+		"is_autonomous": true,
+		"album_cover": "AllTheSmallThings.jpg"
+	},
+	{
+		"file_name": "CaliforniaDreamin.mid",
+		"title": "California Dreamin",
+		"is_autonomous": true,
+		"album_cover": "CaliforniaDreamin.jpg"
+	},
+	{
+		"file_name": "DownUnder.mid",
+		"title": "Down Under",
+		"is_autonomous": true,
+		"album_cover": "DownUnder.jpg"
+	},
+	{
+		"file_name": "EyeOfTheTiger.mid",
+		"title": "Eye Of The Tiger",
+		"is_autonomous": true,
+		"album_cover": "EyeOfTheTiger.jpg"
+	},
+	{
+		"file_name": "LastChristmas.mid",
+		"title": "Last Christmas",
+		"is_autonomous": true,
+		"album_cover": "LastChristmas.jpg"
+	},
+	{
+		"file_name": "LoveStory.mid",
+		"title": "Love Story",
+		"is_autonomous": true,
+		"album_cover": "LoveStory.jpg"
+	},
+	{
+		"file_name": "MadWorld.mid",
+		"title": "Mad World",
+		"is_autonomous": true,
+		"album_cover": "MadWorld.jpg"
+	},
+	{
+		"file_name": "Megalovania.mid",
+		"title": "Megalovania",
+		"is_autonomous": true,
+		"album_cover": "Megalovania.jpg"
+	},
+	{
+		"file_name": "MrBrightside.mid",
+		"title": "Mr. Brightside",
+		"is_autonomous": true,
+		"album_cover": "MrBrightside.jpg"
+	},
+	{
+		"file_name": "PiratesOfTheCarribean.mid",
+		"title": "Pirates Of The Carribean",
+		"is_autonomous": true,
+		"album_cover": "PiratesOfTheCarribean.jpg"
+	},
+	{
+		"file_name": "ShootingStars.mid",
+		"title": "Shooting Stars",
+		"is_autonomous": true,
+		"album_cover": "ShootingStars.jpg"
+	},
+	{
+		"file_name": "Skyrim.mid",
+		"title": "Skyrim",
+		"is_autonomous": true,
+		"album_cover": "Skyrim.jpg"
+	},
+	{
+		"file_name": "Sweden.mid",
+		"title": "Sweden",
+		"is_autonomous": true,
+		"album_cover": "Sweden.jpg"
+	},
+	{
+		"file_name": "Wonderwall.mid",
+		"title": "Wonderwall",
+		"is_autonomous": true,
+		"album_cover": "Wonderwall.jpg"
 	}
 
 ]
