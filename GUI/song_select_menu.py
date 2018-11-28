@@ -14,6 +14,7 @@ class SongSelectMenu(Screen):
         song_file = open("../MidiFiles/songs.json")
         self.songs = json.loads(song_file.read())
         song_file.close()
+        self.songs = sorted(self.songs, key=lambda kv: kv["title"])
         self.mode = ""
         self.song_viewer.play_button = self.play_button
         self.change_mode("autonomous")
