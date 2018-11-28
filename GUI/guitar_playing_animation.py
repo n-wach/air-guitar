@@ -1,6 +1,4 @@
-from kivy.uix.button import Button
-from kivy.uix.image import Image
-from kivy.properties import NumericProperty, ObjectProperty
+from kivy.properties import ObjectProperty
 from kivy.uix.floatlayout import FloatLayout
 from kivy.clock import Clock
 from kivy.vector import Vector
@@ -10,7 +8,7 @@ from piston import Piston
 
 class GuitarPlayingAnimation(FloatLayout):
     # Paul told me to put the trues in there
-    fretboard_left_boundary_multipliers = (.305, .407)
+    fretboard_left_boundary_multipliers = (.32, .407)
     fretboard_right_boundary_multipliers = (.72, .395)
     pistons_plate = ObjectProperty(None)
     pistons = ObjectProperty(None)

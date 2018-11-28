@@ -13,7 +13,7 @@ class MainApp(App):
         sm.add_widget(SongSelectMenu(name="song select menu"))
         Builder.load_file("autonomous_music_player.kv")
         sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
-        sm.current = "song select menu"
+        sm.current = "autonomous music player"
         return sm
 
 
