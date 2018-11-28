@@ -26,7 +26,6 @@ class SongSelectMenu(Screen):
             return
 
         self.mode = mode
-
         songs_to_be_displayed = []
 
         if mode == "autonomous":
@@ -43,6 +42,7 @@ class SongSelectMenu(Screen):
                         songs_to_be_displayed.append(song)
                 except KeyError:
                     pass
+
         self.song_viewer.generate_buttons(songs_to_be_displayed)
         self.song_viewer.deselect_buttons()
 

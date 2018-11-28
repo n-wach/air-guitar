@@ -1,13 +1,8 @@
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.button import Button
 from kivy.properties import ObjectProperty
-from kivy.uix.image import Image
-from kivy.uix.floatlayout import FloatLayout
-from kivy.uix.label import Label
 from kivy.uix.widget import Widget
 from kivy.uix.behaviors import ButtonBehavior
-from kivy.graphics import Color, Rectangle
-from float_button import FloatButton
 
 
 class SongViewer(ScrollView):
@@ -24,7 +19,6 @@ class SongViewer(ScrollView):
 
         for song in song_list:
             sbutt = SongButton(song, on_press=self.select_song)#, width=self.width)
-            print(sbutt.events())
             sbutt.bind(on_press=self.select_song)
             self.song_buttons.append(sbutt)
             self.song_grid.add_widget(sbutt)
