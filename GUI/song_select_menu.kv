@@ -12,22 +12,6 @@
             rgba: 0, 0, 0, 1
         Rectangle:
             size: self.size
-
-    Button:
-        id: MainMenuButton
-        text: "To Main Menu"
-        on_press: root.manager.current = 'main menu'
-        on_press: root.manager.transition.direction = 'right'
-        size_hint: .3, None
-        height: self.width / 4
-        background_color: 1, 1, 1, 1
-        background_normal: ''
-        pos_hint: {"center_x":.5, "center_y":.1}
-        outline_color: 0, 0, 0, 1
-        outline_width: 4
-        text_color: 1, 1, 1, 1
-        bold: True
-        font_size: self.height / 2
         
     Button:
         id: PlayButton
