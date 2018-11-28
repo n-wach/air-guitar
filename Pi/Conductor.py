@@ -3,11 +3,10 @@ import json
 from collections import namedtuple
 from time import sleep, time
 
-from music21.chord import Chord
-from music21.pitch import Pitch
-
 import mido
 import networkx
+from music21.chord import Chord
+from music21.pitch import Pitch
 
 from Pi.Guitar import Guitar, Note, Position
 

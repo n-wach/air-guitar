@@ -1,10 +1,9 @@
-from kivy.uix.button import Button
-from kivy.uix.image import Image
-from kivy.properties import NumericProperty, ObjectProperty
-from kivy.uix.floatlayout import FloatLayout
 from kivy.clock import Clock
-from kivy.vector import Vector
 from kivy.graphics import Color, Ellipse
+from kivy.properties import ObjectProperty
+from kivy.uix.floatlayout import FloatLayout
+from kivy.vector import Vector
+
 from piston import Piston
 
 

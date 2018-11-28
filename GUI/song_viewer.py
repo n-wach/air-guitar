@@ -1,13 +1,8 @@
-from kivy.uix.scrollview import ScrollView
-from kivy.uix.button import Button
 from kivy.properties import ObjectProperty
-from kivy.uix.image import Image
-from kivy.uix.floatlayout import FloatLayout
-from kivy.uix.label import Label
-from kivy.uix.widget import Widget
 from kivy.uix.behaviors import ButtonBehavior
-from kivy.graphics import Color, Rectangle
-from float_button import FloatButton
+from kivy.uix.button import Button
+from kivy.uix.scrollview import ScrollView
+from kivy.uix.widget import Widget
 
 
 class SongViewer(ScrollView):
