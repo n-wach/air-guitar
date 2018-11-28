@@ -1,9 +1,21 @@
+<<<<<<< Updated upstream
 from pidev import SerialMaster, Arduino
 from ODriveEase import ODrive_Axis, a0
 from time import sleep
 from collections import namedtuple
 
 Position = namedtuple("Position", ["fret", "string", "row"])
+import json
+from collections import namedtuple
+from time import sleep, time
+
+#from pidev import SerialMaster, Arduino
+
+#from Pi.ODriveEase import ODriveAxis, find_odrive
+
+# fret == -1 and row == -1 if can be played on any fret
+Position = namedtuple("Position", ["fret", "string", "row", "note"])
+
 
 class Note:
     NOTES = [

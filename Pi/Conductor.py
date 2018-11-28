@@ -158,3 +158,10 @@ for frame in frames:
         else:
             guitar.set_positions(frame.tabulations[0])
     sleep(0.25)
+g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=True)
+
+try:
+    s = Song({"file_name": "../MidiFiles/Darude.mid"}, g)
+    #s.play()
+finally:
+    g.go_to_fret(4)
