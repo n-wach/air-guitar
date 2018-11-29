@@ -2,6 +2,7 @@
 
 #:include guitar_playing_animation.kv
 
+
 <AutonomousMusicPlayer>:
 
     guitar_animation: GuitarAnimation
@@ -19,7 +20,7 @@
     GuitarPlayingAnimation:
         id: GuitarAnimation
         size_hint: .9, None
-        # giving GuitarAnimation the same aspect ration as internal guitar image
+        # giving GuitarAnimation the same aspect ratio as guitar image
         height: self.width * 531/1070
         pos_hint: {"center_x": .5, "top": .95}
 
@@ -29,4 +30,13 @@
         spacing: 25
         size_hint: .3, .2
         pos_hint: {"center": (0.5, 0.2)}
+        pause_play_button: PausePlayButton
 
+        IconButton:
+            id: PausePlayButton
+            source: "Images/PauseButton.png"
+            on_press: root.toggle_pause_play()
+
+        IconButton:
+            source: "Images/StopButton.png"
+            on_press: root.exit()
