@@ -1,3 +1,6 @@
+import os
+os.environ["DISPLAY"] = ":0.0"
+
 from autonomous_music_player import AutonomousMusicPlayer
 from kivy.app import App
 from kivy.core.window import Window

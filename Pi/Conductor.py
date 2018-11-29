@@ -506,8 +506,6 @@ g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
 try:
     s = Song({"file_name": "../MidiFiles/Pirates.mid"}, g)
 
-    while True:
-        with mido.open_output(mido.get_output_names()[1]) as o:
-            s.play(mirror_to=o)
+    s.play()
 finally:
     g.go_to_fret(4)

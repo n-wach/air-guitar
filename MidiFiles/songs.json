@@ -2,8 +2,7 @@
 	{
 		"file_name": "ToTheMoon.mid",
 		"title": "To The Moon",
-		"is_autonomous": true,
-		"album_cover": 
+		"is_autonomous": true
 	},
 	{
 		"file_name": "TwinkleTwinkle.mid",

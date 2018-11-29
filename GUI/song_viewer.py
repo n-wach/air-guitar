@@ -61,7 +61,7 @@ class SongButton(ButtonBehavior, Widget):
     def __init__(self, song, **kwargs):
         super(SongButton, self).__init__(**kwargs)
         self.song_file = song["file_name"]
-        self.album_art.source = song["album_art_path"]
+        self.album_art.source = "" #song["album_art_path"]
         self.song_info.text = song["title"]
         self.is_selected = False
         self.background_color = (1, 1, 1, 1)
