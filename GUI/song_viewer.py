@@ -1,8 +1,8 @@
-from kivy.properties import ObjectProperty
-from kivy.uix.behaviors import ButtonBehavior
-from kivy.uix.button import Button
 from kivy.uix.scrollview import ScrollView
+from kivy.uix.button import Button
+from kivy.properties import ObjectProperty
 from kivy.uix.widget import Widget
+from kivy.uix.behaviors import ButtonBehavior
 
 
 class SongViewer(ScrollView):
@@ -18,8 +18,7 @@ class SongViewer(ScrollView):
         self.song_grid.clear_widgets()
 
         for song in song_list:
-            sbutt = SongButton(song, on_press=self.select_song)#, width=self.width)
-            print(sbutt.events())
+            sbutt = SongButton(song, on_press=self.select_song)
             sbutt.bind(on_press=self.select_song)
             self.song_buttons.append(sbutt)
             self.song_grid.add_widget(sbutt)
@@ -61,7 +60,10 @@ class SongButton(ButtonBehavior, Widget):
     def __init__(self, song, **kwargs):
         super(SongButton, self).__init__(**kwargs)
         self.song_file = song["file_name"]
-        self.album_art.source = "" #song["album_art_path"]
+        try:
+            self.album_art.source = "../Album Covers/" + song["album_cover"]
+        except KeyError:
+            self.album_art.source = "../Album Covers/NoArt.jpg"
         self.song_info.text = song["title"]
         self.is_selected = False
         self.background_color = (1, 1, 1, 1)

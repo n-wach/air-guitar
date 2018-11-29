@@ -1,28 +1,19 @@
-import os
-os.environ["DISPLAY"] = ":0.0"
-
-from autonomous_music_player import AutonomousMusicPlayer
 from kivy.app import App
-from kivy.core.window import Window
-from kivy.uix.screenmanager import ScreenManager, Screen
 from song_select_menu import SongSelectMenu
+from autonomous_music_player import AutonomousMusicPlayer
+from kivy.uix.screenmanager import ScreenManager
+from kivy.lang import Builder
 
 
-class MainMenu(Screen):
-
-    def __init__(self, **kwargs):
-        super(MainMenu, self).__init__(**kwargs)
-        self.size = Window.size
-        
-        
 class MainApp(App):
     
     def build(self):
         sm = ScreenManager()
-        sm.add_widget(MainMenu(name='main menu'))
+        Builder.load_file("song_select_menu.kv")
         sm.add_widget(SongSelectMenu(name="song select menu"))
+        Builder.load_file("autonomous_music_player.kv")
         sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
-        sm.current = "song select menu"
+        sm.current = "autonomous music player"
         return sm
 
 

@@ -1,15 +1,14 @@
-from kivy.clock import Clock
-from kivy.graphics import Color, Ellipse
 from kivy.properties import ObjectProperty
 from kivy.uix.floatlayout import FloatLayout
+from kivy.clock import Clock
 from kivy.vector import Vector
-
+from kivy.graphics import Color, Ellipse
 from piston import Piston
 
 
 class GuitarPlayingAnimation(FloatLayout):
     # Paul told me to put the trues in there
-    fretboard_left_boundary_multipliers = (.305, .407)
+    fretboard_left_boundary_multipliers = (.32, .407)
     fretboard_right_boundary_multipliers = (.72, .395)
     pistons_plate = ObjectProperty(None)
     pistons = ObjectProperty(None)
@@ -53,7 +52,7 @@ class GuitarPlayingAnimation(FloatLayout):
             self.multiplier += 0.002
 
     def update_pistons(self, delta_time):
-        if delta_time > 0.015:
+        if delta_time > 0.009:
             piston_array = [1, 1, 0,
                             0, 0, 0,
                             0, 0, 0,
@@ -69,13 +68,8 @@ class GuitarPlayingAnimation(FloatLayout):
                             0, 0, 0]
 
         for p in range(0, len(piston_array)):
-            if piston_array[p]:
-                color = (1, 0, 0, 1)
-            else:
-                color = (0, 0, 0, 1)
             current_piston = self.piston_widgets_list[p]
-            current_piston.canvas.clear()
-            with current_piston.canvas:
-                Color(*color)
-                d = current_piston.height
-                Ellipse(pos=(current_piston.x + d/2, current_piston.y), size=(d, d))
+            if piston_array[p]:
+                current_piston.color = (1, 0, 0, 1)
+            else:
+                current_piston.color = (0, 0, 0, 1)

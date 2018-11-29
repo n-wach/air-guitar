@@ -1,7 +1,7 @@
 import json
-
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
+from song_viewer import SongViewer
 
 
 class SongSelectMenu(Screen):
@@ -11,20 +11,15 @@ class SongSelectMenu(Screen):
 
     def __init__(self, **kwargs):
         super(SongSelectMenu, self).__init__(**kwargs)
-
         song_file = open("../MidiFiles/songs.json")
         self.songs = json.loads(song_file.read())
         song_file.close()
+        self.songs = sorted(self.songs, key=lambda kv: kv["title"])
         self.mode = ""
-        self.has_been_opened_before = False
+        self.song_viewer.play_button = self.play_button
+        self.change_mode("autonomous")
 
     def on_pre_enter(self):
-        # this is not in __init__ because none of the widgets described in song_select_menu.kv file haven't been made
-        # when __init__ runs.
-        if not self.has_been_opened_before:
-            # allows song_viewer to enable and disable play button
-            self.song_viewer.play_button = self.play_button
-            self.change_mode("autonomous")
         self.song_viewer.deselect_buttons()
 
     def change_mode(self, mode):
@@ -32,7 +27,6 @@ class SongSelectMenu(Screen):
             return
 
         self.mode = mode
-
         songs_to_be_displayed = []
 
         if mode == "autonomous":
@@ -49,6 +43,7 @@ class SongSelectMenu(Screen):
                         songs_to_be_displayed.append(song)
                 except KeyError:
                     pass
+
         self.song_viewer.generate_buttons(songs_to_be_displayed)
         self.song_viewer.deselect_buttons()
 
