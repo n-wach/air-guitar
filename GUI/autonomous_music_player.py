@@ -1,8 +1,9 @@
+import json
 from kivy.properties import ObjectProperty
 from kivy.core.window import Window
 from kivy.uix.screenmanager import ScreenManager, Screen
 from guitar_playing_animation import GuitarPlayingAnimation
-from icon_button import IconButton
+from icon_button import IconButton\
 
 
 class AutonomousMusicPlayer(Screen):
@@ -38,8 +39,9 @@ class AutonomousMusicPlayer(Screen):
         else:
             print("invalid mode: ", self.mode)
 
-    def exit(self):
+    def exit(self, song_finished=False):
         # TODO
         # stop song and record that song was stopped and at what time
+
         self.manager.transition.direction = "right"
         self.manager.current = "song select menu"
