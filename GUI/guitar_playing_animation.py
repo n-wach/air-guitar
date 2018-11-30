@@ -1,8 +1,7 @@
+from kivy.clock import Clock
 from kivy.properties import ObjectProperty
 from kivy.uix.floatlayout import FloatLayout
-from kivy.clock import Clock
 from kivy.vector import Vector
-from kivy.graphics import Color, Ellipse
 from piston import Piston
 
 

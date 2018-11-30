@@ -481,11 +481,10 @@ class Song:
             start_time = time()
             for path_node in path:
                 print(path_node)
-                move_time = 0 # time() - start_time
+                move_time = time() - start_time
                 # moves and fires pistons
-                sleep(max(path_node.frame.duration - move_time, 0))
+                sleep(max(path_node.frame.duration - move_time, 0.015))
                 if send_to is None:
-
                     g.set_positions(path_node.positions)
                 if output:
                     current_notes = [n.note for n in path_node.frame.all_notes()]
@@ -496,15 +495,15 @@ class Song:
                         if note not in notes_on:
                             output.send(mido.messages.Message("note_on", note=note))
                     notes_on = current_notes
-                #start_time = time()
-                #if len(path_node.positions) == 0 and path.index(path_node) + 1 < len(path):
-                #    g.go_to_fret(path[path.index(path_node) + 1].fret)
+                start_time = time()
+                if len(path_node.positions) == 0 and path.index(path_node) + 1 < len(path):
+                    g.go_to_fret(path[path.index(path_node) + 1].fret)
 
 
 g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
 
 try:
-    s = Song({"file_name": "../MidiFiles/Pirates.mid"}, g)
+    s = Song({"file_name": "../MidiFiles/Despacito2.mid"}, g)
 
     s.play()
 finally:
