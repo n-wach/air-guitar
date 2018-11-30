@@ -1,9 +1,7 @@
-import json
-from kivy.properties import ObjectProperty
+from icon_button import IconButton
 from kivy.core.window import Window
-from kivy.uix.screenmanager import ScreenManager, Screen
-from guitar_playing_animation import GuitarPlayingAnimation
-from icon_button import IconButton\
+from kivy.properties import ObjectProperty
+from kivy.uix.screenmanager import Screen
 
 
 class AutonomousMusicPlayer(Screen):

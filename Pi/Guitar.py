@@ -163,7 +163,8 @@ class Guitar:
             self.stepper.set_vel_gain(Guitar.STEPPER_VEL_GAIN)
             self.stepper.set_pos_gain(Guitar.STEPPER_POS_GAIN)
             self.stepper.set_vel_limit(Guitar.STEPPER_VEL_LIMIT)
-            self.stepper.calibrate()
+            if not self.stepper.axis.motor.is_calibrated:
+                self.stepper.calibrate()
             print("Homing...")
             self.stepper.home(Guitar.STEPPER_HOME_SEEK_CURRENT,
                               Guitar.STEPPER_HOME_VERIFY_CURRENT,
