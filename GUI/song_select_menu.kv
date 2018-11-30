@@ -1,37 +1,64 @@
 #kivy 1.10.1
 
+#: include song_viewer.kv
+
 <SongSelectMenu>:
-        text: "To Main Menu"
-        on_press: root.manager.current = 'main menu'
-        size_hint: None, None
-        size: root.width / 6, root.height / 12
-        background_color: 1, 1, 1, 1
-        background_normal: ''
-        pos: root.width / 2 - self.width / 2, root.height / 8 - self
-    
-    main_menu_button: MainMenuButton
+
+    song_viewer: SongViewer
     play_button: PlayButton
-    
+
     canvas:
         Color:
             rgba: 0, 0, 0, 1
         Rectangle:
             size: self.size
-    
-    Button:
-        id: MainMenuButton.height / 2
-        outline_color: 0, 0, 0, 1
-        outline_width: 4
-        text_color: 1, 1, 1, 1
-        bold: True
-        font_size: 25
         
     Button:
         id: PlayButton
         text: "Play"
-        size_hint: None, None
-        disabled: False
-        size: 200, 100
-        center_x: root.center_x
-        center_y: root.center_y / 2
-        
+        on_press: root.manager.current = "autonomous music player"
+        on_press: root.manager.transition.direction = 'left'
+        size_hint: .2, None
+        height: self.width / 2
+        pos_hint: {"center_x":.5, "center_y":.25}
+        background_color: 1, 1, 1, 1
+        background_normal: ''
+        outline_color: 0, 0, 0, 1
+        outline_width: self.font_size / 10
+        text_color: 1, 1, 1, 1
+        bold: True
+        font_size: self.height / 2
+        disabled: True
+
+    Button:
+        id: AutonomousModeButton
+        text: "Autonomous Mode"
+        on_press: root.change_mode("autonomous")
+        background_color: 1, 1, 1, 1
+        background_normal: ''
+        outline_color: 0, 0, 0, 1
+        outline_width: self.height * 0.05
+        text_color: 1, 1, 1, 1
+        bold: True
+        font_size: self.height / 3
+        size_hint: .375, .1
+        pos_hint: {"x": .1, "top": .975}
+
+    Button:
+        id: StrumModeButton
+        text: "Strum Mode"
+        on_press: root.change_mode("strum")
+        background_color: 1, 1, 1, 1
+        background_normal: ''
+        outline_color: 0, 0, 0, 1
+        outline_width: self.height * 0.05
+        text_color: 1, 1, 1, 1
+        bold: True
+        font_size: self.height / 3
+        size_hint: .375, .1
+        pos_hint: {"right": .9, "top": .975}
+
+    SongViewer:
+        id: SongViewer
+        size_hint: .8, .5
+        pos_hint: {"center_x": .5, "top": .85}

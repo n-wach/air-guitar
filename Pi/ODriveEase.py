@@ -1,22 +1,32 @@
-import odrive
-from odrive.enums import *
 import time
 
+import odrive
+from odrive.enums import *
 
-# Used to make using the ODrive easier Version 1.2
-# Last update October 11, 2018 by Blake Lazarine
+# Used to make using the ODrive easier Version 1.2.2
+# Last update October 18, 2018 by Blake Lazarine
 
-class ODrive_Axis(object):
+odrv0 = None
+
+
+def find_odrive():
+    global odrv0
+    if odrv0 is None:
+        print('ODrive Ease Lib 1.2.2')
+        odrv0 = odrive.find_any()
+    return odrv0
+
+
+class ODriveAxis(object):
 
     def __init__(self, axis):
         self.axis = axis
         self.zero = 0
         self.axis.controller.config.vel_limit = 20000
-        self.calibrate()
 
     def calibrate(self):
         self.axis.requested_state = AXIS_STATE_FULL_CALIBRATION_SEQUENCE
-        while (self.axis.current_state != AXIS_STATE_IDLE):
+        while self.axis.current_state != AXIS_STATE_IDLE:
             time.sleep(0.1)
 
     def set_vel(self, vel):
@@ -44,6 +54,12 @@ class ODrive_Axis(object):
         self.axis.requested_state = AXIS_STATE_CLOSED_LOOP_CONTROL
         self.axis.controller.config.control_mode = CTRL_MODE_POSITION_CONTROL
         self.axis.controller.pos_setpoint = desired_pos
+
+    def go_to(self, pos, tolerance):
+        self.set_pos(pos)
+        while abs(self.get_pos() - pos) > tolerance:
+            pass
+        return
 
     def set_curr_limit(self, val):
         self.axis.motor.config.current_lim = val
@@ -77,48 +93,52 @@ class ODrive_Axis(object):
     def get_vel_integrator_gain(self):
         return self.axis.controller.config.vel_integrator_gain
 
+    def is_busy(self):
+        if (abs(self.get_vel())) > 500:
+            return True
+        else:
+            return False
+
     # method to home ODrive using where the chassis is mechanically stopped
     # length is expected length of the track the ODrive takes
     # set length to -1 if you do not want the ODrive to check its homing
     # direction = 1 or -1 depending on which side of the track you want home to be at
     # use direction = 1 if you want the track to be of only positive location values
-    def home(self, current, length=-1, direction=1):
-        print("Homing")
-        self.set_current(current * -1 * direction)
-        time.sleep(0.05)
+    def home(self, current1=6, current2=2, length=-1, tolerance=200, direction=1, delay=0.1):
+        self.set_current(current1 * -1 * direction)
+        time.sleep(delay)
         while self.is_busy():
-            #print(self.get_vel())
             pass
 
-        self.set_zero(self.get_pos())
+        time.sleep(delay)
+
+        self.set_zero(self.get_raw_pos())
+
+        time.sleep(delay)
 
         if not length == -1:
-            self.set_current(current * 1 * direction)
-            time.sleep(0.05)
+            self.set_current(current2 * 1 * direction)
+            time.sleep(delay)
             while self.is_busy():
-                print("bla2")
                 pass
 
-            # end pos should be length
-            if abs(self.get_pos() - length) > 50:
-                print('ODrive could not home correctly')
-                # maybe throw a more formal error here
+            # end pos should be length (within tolerance)
+            delta = self.get_pos() - length
+            if abs(delta) > tolerance:
+                print("ODrive could not home correctly: off by", delta)
                 return False
 
-        self.set_pos(0)
-        print('ODrive homed correctly')
+        print("ODrive homed correctly")
         return True
 
-    def is_busy(self):
-        if (self.get_vel()) > 0:
-            return False
-        else:
-            return True
 
+if __name__ == "__main__":
+    find_odrive()
+    print(odrv0)
+    print('Calibrating...')
+    ax = ODrive_Axis(odrv0.axis1)
+    ax.calibrate()
+    print('Calibration complete')
+    ax.home(6, 2, 75770)
 
-print('ODrive Ease Lib 1.1')
-odrv0 = odrive.find_any()
-print(str(odrv0.vbus_voltage))
-a0 = odrv0.axis0
-# a0.calibrate()
 

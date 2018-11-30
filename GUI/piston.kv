@@ -1,0 +1,14 @@
+# kivy 1.10.1
+
+<Piston>:
+
+    color: 1, 0, 0, 1
+
+    canvas:
+        Color:
+            rgba: self.color
+        Ellipse:
+            size: self.height * 0.9, self.height * 0.9
+            # ellipse is just centered in the piston widget
+            pos: self.x + self.width/2 - self.height*0.9/2, self.y + self.height/2 - self.height*0.9/2
+

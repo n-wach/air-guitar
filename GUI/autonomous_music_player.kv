@@ -1,28 +1,42 @@
 # kivy 1.10.1
 
-<AutonomousMusicPlayer>:
-    
-    song_select_menu_button: SongSelectMenuButton
-    
-    canvas:
-        Rectangle:
-            color: 
-            size: root.size
-            
-            
- 
-    Button:
-        id: SongSelectMenuButton
-        text: "This is a button"
-        size: root.width / 4, root.height / 16
-        background_normal: ''
-        background_color: 1, 1, 1, 1
-        outline_color: 0, 0, 0, 1
-        outline_width: 4
-        x: root.center_x
-        center_y: root.center_y / 2
-        font_color: 1, 1, 1, 1
-        bold: True
-        font_size: 25
-    
+#:include guitar_playing_animation.kv
 
+
+<AutonomousMusicPlayer>:
+
+    guitar_animation: GuitarAnimation
+    music_manager: MusicManager
+
+
+    canvas:
+        Color:
+            rgba: .5, .5, .5, 1
+        Rectangle:
+            size: root.size
+            pos: root.pos
+
+
+    GuitarPlayingAnimation:
+        id: GuitarAnimation
+        size_hint: .9, None
+        # giving GuitarAnimation the same aspect ratio as guitar image
+        height: self.width * 531/1070
+        pos_hint: {"center_x": .5, "top": .95}
+
+    BoxLayout:
+        id: MusicManager
+        orientation: "horizontal"
+        spacing: 25
+        size_hint: .3, .2
+        pos_hint: {"center": (0.5, 0.2)}
+        pause_play_button: PausePlayButton
+
+        IconButton:
+            id: PausePlayButton
+            source: "Images/PauseButton.png"
+            on_press: root.toggle_pause_play()
+
+        IconButton:
+            source: "Images/StopButton.png"
+            on_press: root.exit()

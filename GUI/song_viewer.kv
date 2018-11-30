@@ -1,0 +1,41 @@
+#kivy 1.10.1
+
+<SongViewer>:
+
+    song_grid: SongGrid
+
+    GridLayout:
+        id: SongGrid
+        cols: 1
+        spacing: self.parent.height * .05
+        height: self.minimum_height
+        row_default_height: self.parent.height * .15
+        size_hint: 1, None
+
+<SongButton>:
+    background_color: (1, 1, 1, 1)
+    canvas:
+        Color:
+            rgba: self.background_color
+        Rectangle:
+            size: self.size
+            pos: root.pos
+
+    album_art: AlbumSource
+    song_info: SongInfo
+
+    FloatLayout:
+        pos: root.pos
+        size: root.size
+        Image:
+            id: AlbumSource
+            pos_hint: {"center_x": .1, "center_y": .5}
+            size_hint: .3, .8
+
+        Label:
+            id: SongInfo
+            pos_hint: {"center_x": .6, "center_y": .5}
+            size_hint: .6, .6
+            bold: True
+            color: 0, 0, 0, 1
+            font_size: self.height / 2
