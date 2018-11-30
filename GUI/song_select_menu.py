@@ -2,6 +2,7 @@ import json
 
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
+from song_viewer import SongViewer
 
 
 class SongSelectMenu(Screen):

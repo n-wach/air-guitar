@@ -1,4 +1,5 @@
 from icon_button import IconButton
+from guitar_playing_animation import GuitarPlayingAnimation
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
@@ -12,12 +13,7 @@ class AutonomousMusicPlayer(Screen):
     def __init__(self, **kwargs):
         super(AutonomousMusicPlayer, self).__init__(**kwargs)
         self.size = Window.size
-        self.pause_button = IconButton(source="Images/PauseButton.png", on_press=self.toggle_pause_play)
-        self.play_button = IconButton(source="Images/PlayButton.png", on_press=self.toggle_pause_play)
-        self.stop_button = IconButton(source="Images/StopButton.png", on_press=self.exit)
         self.mode = "playing"
-        #self.music_manager.add_widget(self.pause_button)
-        #self.music_manager.add_widget(self.stop_button)
 
     def on_pre_enter(self):
         self.guitar_animation.start_tracking_pistons()
@@ -27,11 +23,9 @@ class AutonomousMusicPlayer(Screen):
 
     def toggle_pause_play(self):
         if self.mode == "playing":
-            # remove then add stop button so that it stays on the right of the music_manager
             self.music_manager.pause_play_button.source = "Images/PlayButton.png"
             self.mode = "paused"
         elif self.mode == "paused":
-            # remove then add stop button so that it stays on the right of the music_manager
             self.music_manager.pause_play_button.source = "Images/PauseButton.png"
             self.mode = "playing"
         else:
@@ -40,6 +34,17 @@ class AutonomousMusicPlayer(Screen):
     def exit(self, song_finished=False):
         # TODO
         # stop song and record that song was stopped and at what time
+        with open("../MidiFiles/songs.json", "w+") as songs:
+            if
+            try:
+                songs[self.current_song]["num_plays"] += 1
+            except KeyError:
+                songs[self.current_song]["num_plays"] = 1
+
+            if song_finished:
+                pass
+            else:
+
 
         self.manager.transition.direction = "right"
         self.manager.current = "song select menu"
