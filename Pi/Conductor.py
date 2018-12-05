@@ -1,7 +1,11 @@
 import itertools
 import json
+import os
+os.environ["DISPLAY"] = ":0.0"
 from collections import namedtuple
 from time import sleep, time
+
+import matplotlib.pyplot as plt
 
 import mido
 import networkx
@@ -101,92 +105,57 @@ class Frame:
 
         self.fret_nodes = ways
 
-    def ways_to_play_notes(self, notes):
-        tabs = []
-        if self.previous and len(self.sustained_notes) != 0:
-            previous_frets = [fret_node.fret for fret_node in self.previous.fret_nodes]
-        else:
-            previous_frets = Guitar.FRETS
-
-        # we can play nothing from anywhere on the guitar...
-        if len(notes) == 0:
-            for fret in Guitar.FRETS:
-                if fret in previous_frets:
-                    fret_node = FretNode(self, self.graph, fret, [])
-                    tabs.append(fret_node)
-        else:
-            # tabulate
-            positions = [note.positions for note in notes]
-
-            # get all the ways we can pick one position for each note
-            possible_tabs = itertools.product(*positions)
-
-            # go through each combination and see if it's playable
-            for tab in possible_tabs:
-                if self.can_play_tab(tab):
-                    for fret in self.possible_tab_frets(tab):
-                        if fret in previous_frets:
-                            fret_node = FretNode(self, self.graph, fret, list(tab))
-                            tabs.append(fret_node)
-        return tabs
-
     def simplify(self):
 
-        chord_notes = []
+        chord_pitches = []
 
-        # add all notes but the top note to our chord to be analyzed because the top note is probably the melody
+        # add all notes but the top pitch to our chord to be analyzed because the top pitch is probably the melody
+        for pitch in self.all_notes():
+            chord_pitches.append(Pitch(Note.NOTES[pitch.note]))
 
-        for note in self.all_notes():
-            chord_notes.append(Note.NOTES[note.note])
-
-        # removing top note
+        # removing top pitch
         # can use min(array of notes)
-        top_pitch = Pitch(chord_notes[0])
-        for note in chord_notes:
-            if Pitch(note) > top_pitch:
-                top_pitch = Pitch(note)
+        top_pitch = max(chord_pitches)
+        chord_pitches.remove(top_pitch)
 
-        melody_note = top_pitch.nameWithOctave
-        chord_notes.remove(top_pitch.nameWithOctave)
-
-        chord = Chord(chord_notes)
+        chord_pitches = set(chord_pitches)
+        chord = Chord(chord_pitches)
 
         # first step for simplifying is removing duplicate notes. that's what the next block of code does
-
-        new_chord = chord.__deepcopy__().removeRedundantPitchClasses(inPlace=False).removeRedundantPitches(inPlace=False)
-
-        if not self.chords_are_equal(chord, new_chord):
-            self.change_frame_notes_to_chord_and_melody(new_chord, melody_note)
+        new_chord = chord.removeRedundantPitchClasses(inPlace=False).removeRedundantPitches(inPlace=False)
+        if chord_pitches != set(new_chord.pitches):
+            self.change_frame_notes_to_chord_and_melody(new_chord, top_pitch)
             return
 
         # second step is to move every pitch besides the bass pitch to within an octave above the bass pitch
         # at this point, there are no redundant notes in the chord. Otherwise, this method would have already returned.
 
-        new_chord = self.move_pitches_to_octave_above_bass(chord.__deepcopy__())
-        if not self.chords_are_equal(chord, new_chord):
-            self.change_frame_notes_to_chord_and_melody(new_chord, melody_note)
+        new_chord = self.move_pitches_to_octave_above_bass(chord)
+        if chord_pitches != set(new_chord.pitches):
+            self.change_frame_notes_to_chord_and_melody(new_chord, top_pitch)
             return
 
         # third step is to deal with funky chords that the aren't really very analyzable, and so will actually be
         # by the fourth step. I do this before the fourth step because the funky notes are less important than the core
         # notes of the chord that music21 can analyze.
 
-        new_chord = self.remove_funky_notes_from_chord(chord.__deepcopy__())
-        if not self.chords_are_equal(chord, new_chord):
-            self.change_frame_notes_to_chord_and_melody(new_chord, melody_note)
+        new_chord = self.remove_funky_notes_from_chord(chord)
+        if chord_pitches != set(new_chord.pitches):
+            self.change_frame_notes_to_chord_and_melody(new_chord, top_pitch)
             return
 
-        # fourth step is to remove the least musically important unique note.
+        # fourth step is to remove the least musically important unique pitch.
 
-        new_chord = self.remove_least_important_note(chord.__deepcopy__())
-
-        if not self.chords_are_equal(chord, new_chord):
-            self.change_frame_notes_to_chord_and_melody(new_chord, melody_note)
+        new_chord = self.remove_least_important_note(chord)
+        if chord_pitches != set(new_chord.pitches):
+            self.change_frame_notes_to_chord_and_melody(new_chord, top_pitch)
             return
 
-        # tried to simplify a frame with only one note, which is the melody note that was excluded in the beginning
-        print("Couldn't simplify further. Maybe tried to simplify one note frame?")
-        return
+        # tried to simplify a frame with only one pitch, which is the melody pitch that was excluded in the beginning
+        if len(chord_pitches) == 0:
+            self.remove_note(self.all_notes()[0])
+        else:
+            raise ConductorException("Couldn't simplify further. Maybe tried to simplify one pitch frame?")
 
     def change_frame_notes_to_chord_and_melody(self, chord, melody_note):
         # in order to preserve the accuracy of the sustained_notes and rising_notes lists, we can only remove notes,
@@ -195,7 +164,7 @@ class Frame:
         new_notes = []
         for pitch in chord.pitches:
             new_notes.append(pitch.nameWithOctave)
-        new_notes.append(melody_note)
+        new_notes.append(melody_note.nameWithOctave)
 
         old_notes = []
         for note in self.all_notes():
@@ -228,7 +197,7 @@ class Frame:
     @staticmethod
     def remove_funky_notes_from_chord(chord):
         normal_notes = []
-        for i in range (1, 8):
+        for i in range(1, 8):
             normal_note = chord.getChordStep(i)
             if normal_note is not None:
                 normal_notes.append(normal_note)
@@ -253,6 +222,47 @@ class Frame:
                 return [position.fret]
         return Guitar.FRETS
 
+    def ways_to_play_notes(self, notes):
+        tabs = []
+        if self.previous and len(self.sustained_notes) != 0:
+            previous_frets = [fret_node.fret for fret_node in self.previous.fret_nodes]
+        else:
+            previous_frets = Guitar.FRETS
+
+        # we can play nothing from anywhere on the guitar...
+        if len(notes) == 0:
+            for fret in Guitar.FRETS:
+                if fret in previous_frets:
+                    fret_node = FretNode(self, self.graph, fret, [])
+                    tabs.append(fret_node)
+        else:
+            # tabulate
+            for fret in Guitar.FRETS:
+                for tab in self.tabs_for_fret(fret, notes):
+                    if fret in previous_frets:
+                        fret_node = FretNode(self, self.graph, fret, tab)
+                        tabs.append(fret_node)
+
+        return tabs
+
+    def tabs_for_fret(self, fret, notes):
+        playable_positions = []
+        for note in notes:
+            positions = []
+            for position in note.positions:
+                if position.fret == -1 or position.fret == fret:
+                    positions.append(position)
+            if len(positions) == 0:
+                return []
+            playable_positions.append(positions)
+
+        possible_tabs = itertools.product(*playable_positions)
+        good = []
+        for tab in possible_tabs:
+            if self.can_play_tab(tab):
+                good.append(tab)
+        return good
+
     def can_play_tab(self, tab):
         for p1 in range(0, len(tab)):
             tab1 = tab[p1]
@@ -261,13 +271,13 @@ class Frame:
                 if tab1.string == tab2.string:
                     # can't play on the same string!
                     return False
-                if tab2.fret == -1 or tab1.fret == -1:
-                    # we have to do the tab1 check down here because of the string check
-                    # this can be played anywhere as long as the string isn't occupied
-                    continue
-                if not tab1.fret == tab2.fret:
-                    # piston can't be at two places at once.  that's what we have row for!
-                    return False
+                # if tab2.fret == -1 or tab1.fret == -1:
+                #     # we have to do the tab1 check down here because of the string check
+                #     # this can be played anywhere as long as the string isn't occupied
+                #     continue
+                # if not tab1.fret == tab2.fret:
+                #     # piston can't be at two places at once.  that's what we have row for!
+                #     return False
         return True
 
     def finalize(self, nxt):
@@ -443,14 +453,15 @@ class Song:
                     self.graph.add_edge(self.first_node, node, weight=1)
                 else:
                     for previous_node in previous.fret_nodes:
-                        if len(node.positions) == 0:
+                        if len(node.positions) == 0 or node.fret == previous_node.fret:
                             previous_node.connect_to(node, timing_data)
-                        else:
-                            if node.fret == previous_node.fret:
-                                previous_node.connect_to(node, timing_data)
 
         for node in self.frames[-1].fret_nodes:
             self.graph.add_edge(node, self.last_node, weight=1)
+
+        networkx.draw_shell(self.graph)
+        plt.show()
+        input("Press enter to stop looking at graphs like a nerd")
 
     def path(self):
         if not self._path:
@@ -483,7 +494,7 @@ class Song:
                 print(path_node)
                 move_time = time() - start_time
                 # moves and fires pistons
-                sleep(max(path_node.frame.duration - move_time, 0.015))
+                sleep(max(max(path_node.frame.duration, 0.025) - move_time, 0))
                 if send_to is None:
                     g.set_positions(path_node.positions)
                 if output:
@@ -500,10 +511,10 @@ class Song:
                     g.go_to_fret(path[path.index(path_node) + 1].fret)
 
 
-g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
+g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=True)
 
 try:
-    s = Song({"file_name": "../MidiFiles/Despacito2.mid"}, g)
+    s = Song({"file_name": "../MidiFiles/TwinkleTwinkle.mid"}, g)
 
     s.play()
 finally:

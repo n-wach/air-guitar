@@ -2,9 +2,9 @@ import json
 from collections import namedtuple
 from time import sleep, time
 
-from pidev import SerialMaster, Arduino
+#from pidev import SerialMaster, Arduino
 
-from Pi.ODriveEase import ODriveAxis, find_odrive
+#from Pi.ODriveEase import ODriveAxis, find_odrive
 
 # fret == -1 and row == -1 if can be played on any fret
 Position = namedtuple("Position", ["fret", "string", "row", "note"])
@@ -156,7 +156,7 @@ class Guitar:
         self.update()
 
         # connect stepper motor
-        if not emulate_hardware:
+        if not self.emulate_hardware:
             print("Calibrating ODrive Stepper...")
             odrv0 = find_odrive()
             self.stepper = ODriveAxis(odrv0.axis1)
@@ -347,3 +347,13 @@ def time_frets(guitar, t=0.25):
     with open(Guitar.TIMING_DATA_PATH, "w") as f:
         f.write(json.dumps(timing_data))
 
+
+if __name__ == "__main__":
+    g = Guitar(15)
+    
+
+def b(p, t):
+    g.arduino.set_pin([p, 1])
+    sleep(t)
+    g.arduino.set_pin([p, 0])
+    sleep(t)
