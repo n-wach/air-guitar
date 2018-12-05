@@ -19,10 +19,10 @@ class SongViewer(ScrollView):
 
         for song in song_list:
             sbutt = SongButton(song, on_press=self.select_song)
-            sbutt.bind(on_press=self.select_song)
             self.song_buttons.append(sbutt)
             self.song_grid.add_widget(sbutt)
-            
+            pass
+
     def select_song(self, song_button):
         song_is_selected = song_button.is_selected
         self.deselect_buttons()
@@ -60,10 +60,11 @@ class SongButton(ButtonBehavior, Widget):
     def __init__(self, song, **kwargs):
         super(SongButton, self).__init__(**kwargs)
         self.song_file = song["file_name"]
+        # something is wrong in the try-accept statement
         try:
-            self.album_art.source = "../Album Covers/" + song["album_cover"]
+            self.album_cover.source = "../Album Covers/Resized/" + song["album_cover"]
         except KeyError:
-            self.album_art.source = "../Album Covers/NoArt.jpg"
+            self.album_cover.source = "../Album Covers/Resized/NoArt.jpg"
         self.song_info.text = song["title"]
         self.is_selected = False
         self.background_color = (1, 1, 1, 1)
