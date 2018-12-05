@@ -71,7 +71,8 @@ class AutonomousMusicPlayer(Screen):
             if play_instance["rating"] is not None:
                 total_rating += rating
                 num_ratings += 1
-        songs[self.current_song]["avg_rating"] = total_rating / num_ratings
+        if num_ratings != 0:
+            songs[self.current_song]["avg_rating"] = total_rating / num_ratings
 
         with open("../MidiFiles/song_statistics.json", "w") as song_file:
             song_file.write(json.dumps(songs))

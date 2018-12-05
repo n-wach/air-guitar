@@ -62,9 +62,9 @@ class SongButton(ButtonBehavior, Widget):
         self.song_file = song["file_name"]
         # something is wrong in the try-accept statement
         try:
-            self.album_cover.source = "../Album Covers/" + song["album_cover"]
+            self.album_cover.source = "../Album Covers/Resized/" + song["album_cover"]
         except KeyError:
-            self.album_cover.source = "../Album Covers/NoArt.jpg"
+            self.album_cover.source = "../Album Covers/Resized/NoArt.jpg"
         self.song_info.text = song["title"]
         self.is_selected = False
         self.background_color = (1, 1, 1, 1)
