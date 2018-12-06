@@ -24,6 +24,7 @@ class SongViewer(ScrollView):
             pass
 
     def select_song(self, song_button):
+
         song_is_selected = song_button.is_selected
         self.deselect_buttons()
         if not song_is_selected:
@@ -72,6 +73,7 @@ class SongButton(ButtonBehavior, Widget):
 
     def select(self):
         self.is_selected = True
+        self.parent.parent.parent.parent.get_screen("autonomous music player").current_song = "../MidiFiles/"+self.song_file
         self.background_color = (1, 0, 0, 1)
 
     def deselect(self):

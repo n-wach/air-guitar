@@ -1,11 +1,8 @@
 import itertools
-import json
 import os
 os.environ["DISPLAY"] = ":0.0"
 from collections import namedtuple
 from time import sleep, time
-
-import matplotlib.pyplot as plt
 
 import mido
 import networkx
@@ -406,8 +403,11 @@ class Song:
         first_frame = Frame(self.graph, self)
         self.frames = [first_frame]
         self.new_frame(0)
+
         for message in self.midi.messages:
             self.frame_message(message)
+
+        self.stop = False
 
     def frame_message(self, message):
         # TODO: is new_frame necessary for every message?
@@ -440,8 +440,7 @@ class Song:
             frame.generate_current_frets()
 
         print("Fetching timing data...")
-        with open("odrive_timing.json", "r") as f:
-            timing_data = json.loads(f.read())
+        timing_data = Guitar.TIMING_DATA
 
         print("Adding edges...")
         # connect
@@ -459,9 +458,9 @@ class Song:
         for node in self.frames[-1].fret_nodes:
             self.graph.add_edge(node, self.last_node, weight=1)
 
-        networkx.draw_shell(self.graph)
-        plt.show()
-        input("Press enter to stop looking at graphs like a nerd")
+        # networkx.draw_shell(self.graph)
+        # plt.show()
+        # input("Press enter to stop looking at graphs like a nerd")
 
     def path(self):
         if not self._path:
@@ -491,12 +490,15 @@ class Song:
         if path:
             start_time = time()
             for path_node in path:
+                if self.stop:
+                    print("stopped")
+                    return
                 print(path_node)
                 move_time = time() - start_time
                 # moves and fires pistons
                 sleep(max(max(path_node.frame.duration, 0.025) - move_time, 0))
                 if send_to is None:
-                    g.set_positions(path_node.positions)
+                    self.guitar.set_positions(path_node.positions)
                 if output:
                     current_notes = [n.note for n in path_node.frame.all_notes()]
                     for note in notes_on:
@@ -508,14 +510,14 @@ class Song:
                     notes_on = current_notes
                 start_time = time()
                 if len(path_node.positions) == 0 and path.index(path_node) + 1 < len(path):
-                    g.go_to_fret(path[path.index(path_node) + 1].fret)
+                    self.guitar.go_to_fret(path[path.index(path_node) + 1].fret)
 
 
-g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=True)
-
-try:
-    s = Song({"file_name": "../MidiFiles/TwinkleTwinkle.mid"}, g)
-
-    s.play()
-finally:
-    g.go_to_fret(4)
+# g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
+#
+# try:
+#     s = Song({"file_name": "../MidiFiles/Jinglebells.mid"}, g)
+#
+#     s.play()
+# finally:
+#     g.go_to_fret(4)

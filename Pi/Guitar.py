@@ -2,9 +2,9 @@ import json
 from collections import namedtuple
 from time import sleep, time
 
-#from pidev import SerialMaster, Arduino
+from pidev import SerialMaster, Arduino
 
-#from Pi.ODriveEase import ODriveAxis, find_odrive
+from Pi.ODriveEase import ODriveAxis, find_odrive
 
 # fret == -1 and row == -1 if can be played on any fret
 Position = namedtuple("Position", ["fret", "string", "row", "note"])
@@ -77,7 +77,7 @@ class Guitar:
         - Hammer, where it makes noise by hammering strings
         - Strum, where it relies on an external player to strum the strings.  In this mode, mute pistons are dropped
     """
-    TIMING_DATA_PATH = "odrive_timing.json"
+    TIMING_DATA_PATH = "../Pi/odrive_timing.json"
 
     with open(TIMING_DATA_PATH, "r") as file:
         TIMING_DATA = json.loads(file.read())

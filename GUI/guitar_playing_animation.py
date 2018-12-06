@@ -31,6 +31,8 @@ class GuitarPlayingAnimation(FloatLayout):
 
         self.pistons_plate.pos_hint = {"pos": self.fretboard_origin}
 
+        self.guitar = self.parent.guitar
+
         # add pistons to pistons_plate
         if not self.has_been_opened_before:
             for piston in self.piston_widgets_list:
@@ -38,8 +40,8 @@ class GuitarPlayingAnimation(FloatLayout):
             self.has_been_opened_before = True
 
         self.multiplier = 0
-        Clock.schedule_interval(self.move_piston_plate_image_to_match_hardware, 0.01)
-        Clock.schedule_interval(self.update_pistons, 0.01)
+        Clock.schedule_interval(self.move_piston_plate_image_to_match_hardware, 0.1)
+        Clock.schedule_interval(self.update_pistons, 0.1)
 
     def stop_tracking_pistons(self):
         Clock.unschedule(self.move_piston_plate_image_to_match_hardware)
@@ -47,26 +49,12 @@ class GuitarPlayingAnimation(FloatLayout):
 
     def move_piston_plate_image_to_match_hardware(self, delta_time):
         self.pistons_plate.pos_hint = {"pos": self.fretboard_origin + self.fretboard_vector * self.multiplier}
-        if self.multiplier < 1:
-            self.multiplier += 0.002
+        self.multiplier = self.guitar.stepper.get_pos() / max(self.guitar.FRET_POSITIONS)
 
     def update_pistons(self, delta_time):
-        if delta_time > 0.009:
-            piston_array = [1, 1, 0,
-                            0, 0, 0,
-                            0, 0, 0,
-                            0, 0, 0,
-                            0, 0, 0,
-                            0, 0, 0]
-        else:
-            piston_array = [1, 1, 1,
-                            0, 0, 0,
-                            0, 0, 0,
-                            0, 0, 0,
-                            0, 0, 0,
-                            0, 0, 0]
+        piston_array = self.guitar.last_values
 
-        for p in range(0, len(piston_array)):
+        for p in range(0, 18):
             current_piston = self.piston_widgets_list[p]
             if piston_array[p]:
                 current_piston.color = (1, 0, 0, 1)
