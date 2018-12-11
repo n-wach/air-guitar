@@ -27,6 +27,21 @@
 		"album_cover": "CaliforniaGirls.jpg"
 	},
 	{
+		"file_name": "Clocks.mid",
+		"title": "Clocks",
+		"is_autonomous": true
+	},
+	{
+		"file_name": "7CountryMilitary.mid",
+		"title": "Seven Nation Army",
+		"is_autonomous": true
+	},
+	{
+		"file_name": "AxelF2.mid",
+		"title": "Axel F",
+		"is_autonomous": true
+	},
+	{
 		"file_name": "CountryRoads.mid",
 		"title": "Country Roads",
 		"is_autonomous": true,
@@ -39,7 +54,7 @@
 		"album_cover": "Despacito.jpg"
 	},
 	{
-		"file_name": "HereComesTheSun.mid",
+		"file_name": "HereComesTheSun.midi",
 		"title": "Here Comes The Sun",
 		"is_autonomous": true,
 		"album_cover": "HereComesTheSun.jpg"
@@ -135,10 +150,20 @@
 		"album_cover": "Megalovania.jpg"
 	},
 	{
+		"file_name": "ImSorry.mid",
+		"title": "FORTNITE!!!!",
+		"is_autonomous": true
+	},
+	{
 		"file_name": "MrBrightside.mid",
 		"title": "Mr. Brightside",
 		"is_autonomous": true,
 		"album_cover": "MrBrightside.jpg"
+	},
+	{
+		"file_name": "HallOfTheMountainKing.mid",
+		"title": "Hall Of The Mountain King",
+		"is_autonomous": true
 	},
 	{
 		"file_name": "PiratesOfTheCarribean.mid",

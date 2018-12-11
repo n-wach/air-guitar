@@ -2,10 +2,6 @@ import json
 from collections import namedtuple
 from time import sleep, time
 
-from pidev import SerialMaster, Arduino
-
-from Pi.ODriveEase import ODriveAxis, find_odrive
-
 # fret == -1 and row == -1 if can be played on any fret
 Position = namedtuple("Position", ["fret", "string", "row", "note"])
 
@@ -90,9 +86,9 @@ class Guitar:
 
     # FRETS[0] represents an open string.  If the Guitar is operating in Strum mode,
     # these can be played if and only if no other active Positions use a string, and the string is not muted
-    NUM_FRETS = 10
-    FRETS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-    FRET_POSITIONS = [0, 74212, 63532, 53522, 43928, 35072, 27579, 18701, 11160, 4964]
+    NUM_FRETS = 9
+    FRETS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    FRET_POSITIONS = [74212, 63532, 53522, 43928, 35072, 27579, 18701, 11160, 4964]
 
     NUM_ROWS = 3
     ROWS = [0, 1, 2]
@@ -131,6 +127,10 @@ class Guitar:
 
         # connect arduino
         if not emulate_hardware:
+            from pidev import SerialMaster, Arduino
+
+            from Pi.ODriveEase import ODriveAxis, find_odrive
+
             self.serial = SerialMaster()
             self.arduino = Arduino(self.serial, arduino_address)
             self.check_callables()

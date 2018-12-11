@@ -1,5 +1,7 @@
 import os
 os.environ["DISPLAY"] = ":0.0"
+os.environ["KIVY_WINDOW"] = "pygame"
+os.environ["USE_SDL2"] = "0"
 
 from kivy.app import App
 from kivy.core.window import Window

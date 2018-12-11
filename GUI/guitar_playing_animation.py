@@ -40,8 +40,8 @@ class GuitarPlayingAnimation(FloatLayout):
             self.has_been_opened_before = True
 
         self.multiplier = 0
-        Clock.schedule_interval(self.move_piston_plate_image_to_match_hardware, 0.1)
-        Clock.schedule_interval(self.update_pistons, 0.1)
+        Clock.schedule_interval(self.move_piston_plate_image_to_match_hardware, 1)
+        Clock.schedule_interval(self.update_pistons, 1)
 
     def stop_tracking_pistons(self):
         Clock.unschedule(self.move_piston_plate_image_to_match_hardware)

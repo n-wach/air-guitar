@@ -30,9 +30,11 @@ class FretNode:
         self.fret = fret
         self.positions = positions
         self.id = FretNode.new_id
+        self.connected_to = []
         FretNode.new_id += 1
 
     def connect_to(self, nxt, timing_data):
+        self.connected_to.append(nxt)
         if not self.in_graph:
             self.graph.add_node(self)
             self.in_graph = True
@@ -44,7 +46,7 @@ class FretNode:
     def __eq__(self, other):
         return isinstance(other, FretNode) and self.id == other.id
 
-    def __str__(self):
+    def __repr__(self):
         return "FretNode(fret={}, positions={}, frame={})".format(self.fret, self.positions, self.frame)
 
 
@@ -94,11 +96,24 @@ class Frame:
         ways = self.ways_to_play_notes(self.all_notes())
 
         if len(ways) == 0:
-            print("simplifying", self)
-            self.simplify()
-            print("simplified", self)
-            self.generate_current_frets()
-            return
+            if len(self.all_notes()) <= 1:
+                self.sustained_notes = []
+                self.rising_notes = []
+                self.generate_current_frets()
+                return
+            else:
+                self.simplify()
+                self.generate_current_frets()
+                return
+
+        if self.previous:
+            previous_frets = [node.fret for node in self.previous.fret_nodes]
+            for node in ways:
+                if node.fret not in previous_frets:
+                    pass
+        p = len(ways)
+        if p == 0:
+            pass
 
         self.fret_nodes = ways
 
@@ -208,39 +223,28 @@ class Frame:
                 chord.remove(chord.getChordStep(c))
                 return chord
 
-    def possible_tab_frets(self, tab):
-        """
-        Unless a position specifies a fret, we can play in all frets.
-        :param tab:
-        :return:
-        """
-        for position in tab:
-            if position.fret != -1:
-                return [position.fret]
-        return Guitar.FRETS
-
     def ways_to_play_notes(self, notes):
+
         tabs = []
-        if self.previous and len(self.sustained_notes) != 0:
-            previous_frets = [fret_node.fret for fret_node in self.previous.fret_nodes]
-        else:
-            previous_frets = Guitar.FRETS
-
-        # we can play nothing from anywhere on the guitar...
         if len(notes) == 0:
+            # we can play nothing from anywhere on the guitar...
             for fret in Guitar.FRETS:
-                if fret in previous_frets:
-                    fret_node = FretNode(self, self.graph, fret, [])
-                    tabs.append(fret_node)
+                fret_node = FretNode(self, self.graph, fret, [])
+                tabs.append(fret_node)
+            return tabs
         else:
-            # tabulate
-            for fret in Guitar.FRETS:
-                for tab in self.tabs_for_fret(fret, notes):
-                    if fret in previous_frets:
-                        fret_node = FretNode(self, self.graph, fret, tab)
-                        tabs.append(fret_node)
+            if self.previous:
+                previous_frets = [fret_node.fret for fret_node in self.previous.fret_nodes]
+            else:
+                previous_frets = Guitar.FRETS
 
-        return tabs
+            # we can only play where we could play before
+            for fret in previous_frets:
+                for tab in self.tabs_for_fret(fret, notes):
+                    fret_node = FretNode(self, self.graph, fret, tab)
+                    tabs.append(fret_node)
+
+            return tabs
 
     def tabs_for_fret(self, fret, notes):
         playable_positions = []
@@ -261,21 +265,11 @@ class Frame:
         return good
 
     def can_play_tab(self, tab):
-        for p1 in range(0, len(tab)):
-            tab1 = tab[p1]
-            for p2 in range(p1 + 1, len(tab)):
-                tab2 = tab[p2]
-                if tab1.string == tab2.string:
-                    # can't play on the same string!
-                    return False
-                # if tab2.fret == -1 or tab1.fret == -1:
-                #     # we have to do the tab1 check down here because of the string check
-                #     # this can be played anywhere as long as the string isn't occupied
-                #     continue
-                # if not tab1.fret == tab2.fret:
-                #     # piston can't be at two places at once.  that's what we have row for!
-                #     return False
-        return True
+        strings = [0]*Guitar.NUM_STRINGS
+        # given tab on same fret, we need to test strings do not collide
+        for p in tab:
+            strings[p.string] += 1
+        return max(strings) < 2
 
     def finalize(self, nxt):
         """
@@ -348,7 +342,22 @@ class StandardizedMidiFile:
         self.update_note_stats()
 
     def fit_between(self, min_, max_, octave=Note.NOTES_IN_OCTAVE):
-        # self.shift_messages(Note.NOTES_IN_OCTAVE*8)
+
+        loss_if_upper = 0
+
+        while self.max_note > max_:
+            self.shift_messages(-Note.NOTES_IN_OCTAVE)
+
+        while self.min_note < min_:
+            self.shift_messages(Note.NOTES_IN_OCTAVE)
+
+        for m in self.messages:
+            n = m.note
+            while n > max_:
+                n -= octave
+                loss_if_upper += octave
+
+        loss_if_lower = 0
 
         while self.min_note < min_:
             self.shift_messages(Note.NOTES_IN_OCTAVE)
@@ -356,12 +365,37 @@ class StandardizedMidiFile:
         while self.max_note > max_:
             self.shift_messages(-Note.NOTES_IN_OCTAVE)
 
-        new_messages = []
         for m in self.messages:
             n = m.note
             while n < min_:
                 n += octave
-            new_messages.append(MidiMessage(n, m.command, m.duration))
+                loss_if_lower += octave
+
+        new_messages = []
+        if loss_if_upper < loss_if_lower:
+            while self.max_note > max_:
+                self.shift_messages(-Note.NOTES_IN_OCTAVE)
+
+            while self.min_note < min_:
+                self.shift_messages(Note.NOTES_IN_OCTAVE)
+
+            for m in self.messages:
+                n = m.note
+                while n > max_:
+                    n -= octave
+                new_messages.append(MidiMessage(n, m.command, m.duration))
+        else:
+            while self.max_note > max_:
+                self.shift_messages(-Note.NOTES_IN_OCTAVE)
+
+            while self.min_note < min_:
+                self.shift_messages(Note.NOTES_IN_OCTAVE)
+
+            for m in self.messages:
+                n = m.note
+                while n > max_:
+                    n -= octave
+                new_messages.append(MidiMessage(n, m.command, m.duration))
 
         self.messages = new_messages
 
@@ -410,22 +444,28 @@ class Song:
         self.stop = False
 
     def frame_message(self, message):
-        # TODO: is new_frame necessary for every message?
-        if message.duration > 0:
-            self.new_frame(message.duration)
-
-        min_time = 0.025
-        fancy_frame = self.guitar.play_mode != Guitar.PLAY_MODE_STRUM
         note = Note(message.note, self.play_mode)
 
-        if message.command == COMMAND_OFF:
-            self.frames[-1].remove_note(note)
-            if len(self.frames[-1].all_notes()) == 0 and self.frames[-1].duration == 0 and fancy_frame:
-                self.new_frame(max(min_time, message.duration))
-        elif message.command == COMMAND_ON:
-            if note in self.frames[-2].all_notes() and self.frames[-1].duration == 0 and fancy_frame:
-                self.new_frame(min_time)
+        if len(self.frames[-1].sustained_notes) == 0:
+            if len(self.frames) > 1 and note in self.frames[-2].all_notes():
+                self.new_frame(max(message.duration, 0.025))
+            else:
+                self.new_frame(message.duration)
+        elif message.duration > 0:
+            self.new_frame(max(message.duration, 0.025))
+
+        if message.command == COMMAND_ON:
             self.frames[-1].append_note(note)
+        elif message.command == COMMAND_OFF:
+            self.frames[-1].remove_note(note)
+
+    def empty_frame(self):
+        last_frame = self.frames[-1]
+        new = Frame(self.graph, self, 0, last_frame)
+        last_frame.finalize(new)
+        new.rising_notes = []
+        new.sustained_notes = []
+        self.frames.append(new)
 
     def new_frame(self, delta_time):
         last_frame = self.frames[-1]
@@ -452,7 +492,7 @@ class Song:
                     self.graph.add_edge(self.first_node, node, weight=1)
                 else:
                     for previous_node in previous.fret_nodes:
-                        if len(node.positions) == 0 or node.fret == previous_node.fret:
+                        if node.fret == previous_node.fret or len(frame.sustained_notes) == 0:
                             previous_node.connect_to(node, timing_data)
 
         for node in self.frames[-1].fret_nodes:
@@ -466,7 +506,22 @@ class Song:
         if not self._path:
             print("Pathing...")
             self.prepare()
-            self._path = networkx.dijkstra_path(self.graph, self.first_node, self.last_node)[1:-1]
+            good = False
+            last_frame = len(self.frames) - 1
+            while not good:
+                try:
+                    self._path = networkx.dijkstra_path(self.graph, self.first_node, self.last_node)[1:-1]
+                    good = True
+                except Exception as e:
+                    print("Not good")
+                    print(e)
+                    good = False
+                    self.last_node = "frame " + str(last_frame)
+                    self.graph.add_node(self.last_node)
+                    for node in self.frames[last_frame].fret_nodes:
+                        self.graph.add_edge(node, self.last_node)
+                    last_frame -= 1
+
             for path_node in self._path:
                 if len(path_node.positions) > 0:
                     if path_node.positions[0].fret == -1:
@@ -479,45 +534,51 @@ class Song:
         return self._path
 
     def play(self, mirror_to=None, send_to=None):
-        path = self.path()
-        print("Playing...")
-        notes_on = []
-        output = None
-        if mirror_to:
-            output = mirror_to
-        elif send_to:
-            output = send_to
-        if path:
-            start_time = time()
-            for path_node in path:
-                if self.stop:
-                    print("stopped")
-                    return
-                print(path_node)
-                move_time = time() - start_time
-                # moves and fires pistons
-                sleep(max(max(path_node.frame.duration, 0.025) - move_time, 0))
-                if send_to is None:
-                    self.guitar.set_positions(path_node.positions)
-                if output:
-                    current_notes = [n.note for n in path_node.frame.all_notes()]
-                    for note in notes_on:
-                        if note not in current_notes:
-                            output.send(mido.messages.Message("note_off", note=note))
-                    for note in current_notes:
-                        if note not in notes_on:
-                            output.send(mido.messages.Message("note_on", note=note))
-                    notes_on = current_notes
+        try:
+            path = self.path()
+            print("Playing...")
+            notes_on = []
+            output = None
+            if mirror_to:
+                output = mirror_to
+            elif send_to:
+                output = send_to
+            if path:
                 start_time = time()
-                if len(path_node.positions) == 0 and path.index(path_node) + 1 < len(path):
-                    self.guitar.go_to_fret(path[path.index(path_node) + 1].fret)
+                for path_node in path:
+                    if self.stop:
+                        print("Stopped")
+                        return
+                    print(path_node)
+                    move_time = time() - start_time
+                    # moves and fires pistons
+                    sleep(max(path_node.frame.duration - move_time, 0))
+                    if send_to is None:
+                        self.guitar.set_positions(path_node.positions)
+                    if output:
+                        current_notes = [n.note for n in path_node.frame.all_notes()]
+                        for note in notes_on:
+                            if note not in current_notes:
+                                output.send(mido.messages.Message("note_off", note=note))
+                        for note in current_notes:
+                            if note not in notes_on:
+                                output.send(mido.messages.Message("note_on", note=note))
+                        notes_on = current_notes
+                    start_time = time()
+                    if len(path_node.positions) == 0 and path.index(path_node) + 1 < len(path):
+                        next_node = path[path.index(path_node) + 1]
+                        if len(next_node.positions) > 0:
+                            self.guitar.go_to_fret(next_node.fret)
+        finally:
+            self.guitar.go_to_fret(4)
 
 
-# g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
-#
-# try:
-#     s = Song({"file_name": "../MidiFiles/Jinglebells.mid"}, g)
-#
-#     s.play()
-# finally:
-#     g.go_to_fret(4)
+if __name__ == "__main__":
+    g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
+
+    try:
+        s = Song({"file_name": "../MidiFiles/Sweden.mid"}, g)
+        #with mido.open_output(mido.get_output_names()[0]) as o:
+        s.play()
+    finally:
+        g.go_to_fret(4)
