@@ -1,5 +1,7 @@
 import itertools
+import math
 import os
+
 os.environ["DISPLAY"] = ":0.0"
 from collections import namedtuple
 from time import sleep, time
@@ -447,10 +449,7 @@ class Song:
         note = Note(message.note, self.play_mode)
 
         if len(self.frames[-1].sustained_notes) == 0:
-            if len(self.frames) > 1 and note in self.frames[-2].all_notes():
-                self.new_frame(max(message.duration, 0.025))
-            else:
-                self.new_frame(message.duration)
+            self.new_frame(max(message.duration, 0.025))
         elif message.duration > 0:
             self.new_frame(max(message.duration, 0.025))
 
@@ -533,7 +532,7 @@ class Song:
 
         return self._path
 
-    def play(self, mirror_to=None, send_to=None):
+    def play(self, mirror_to=None, send_to=None, duration_limit=math.inf):
         try:
             path = self.path()
             print("Playing...")
@@ -544,11 +543,10 @@ class Song:
             elif send_to:
                 output = send_to
             if path:
+                # input("Alexa play " + self.file_name)
                 start_time = time()
                 for path_node in path:
-                    if self.stop:
-                        print("Stopped")
-                        return
+                    duration_limit -= path_node.frame.duration
                     print(path_node)
                     move_time = time() - start_time
                     # moves and fires pistons
@@ -569,6 +567,10 @@ class Song:
                         next_node = path[path.index(path_node) + 1]
                         if len(next_node.positions) > 0:
                             self.guitar.go_to_fret(next_node.fret)
+
+                    if self.stop or duration_limit <= 0:
+                        print("Stopped")
+                        return
         finally:
             self.guitar.go_to_fret(4)
 
@@ -577,8 +579,9 @@ if __name__ == "__main__":
     g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
 
     try:
-        s = Song({"file_name": "../MidiFiles/Sweden.mid"}, g)
-        #with mido.open_output(mido.get_output_names()[0]) as o:
-        s.play()
+        for filename in os.listdir('../MidiFiles'):
+            if input(filename) != "n":
+                s = Song({"file_name": "../MidiFiles/" + filename}, g)
+                s.play(duration_limit=30)
     finally:
         g.go_to_fret(4)
