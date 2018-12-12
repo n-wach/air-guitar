@@ -343,7 +343,7 @@ class StandardizedMidiFile:
         self.messages = new_messages
         self.update_note_stats()
 
-    def fit_between(self, min_, max_, octave=Note.NOTES_IN_OCTAVE):
+    def fit_between(self, min_, max_, octave=Note.NOTES_IN_OCTAVE, shift_override=None):
 
         loss_if_upper = 0
 
@@ -374,7 +374,7 @@ class StandardizedMidiFile:
                 loss_if_lower += octave
 
         new_messages = []
-        if loss_if_upper < loss_if_lower:
+        if loss_if_upper < loss_if_lower or shift_override == "upper":
             while self.max_note > max_:
                 self.shift_messages(-Note.NOTES_IN_OCTAVE)
 
@@ -386,7 +386,7 @@ class StandardizedMidiFile:
                 while n > max_:
                     n -= octave
                 new_messages.append(MidiMessage(n, m.command, m.duration))
-        else:
+        elif loss_if_lower <= loss_if_upper or shift_override == "lower":
             while self.max_note > max_:
                 self.shift_messages(-Note.NOTES_IN_OCTAVE)
 
@@ -422,12 +422,13 @@ class Song:
     """
     def __init__(self, song_def, guitar):
         self.file_name = song_def["file_name"]
+        self.shift_override = song_def.get("shift_override", None)
         self.guitar = guitar
         self.play_mode = guitar.play_mode
         self._path = None
         self.midi = StandardizedMidiFile(self.file_name)
 
-        self.midi.fit_between(Guitar.MIN_NOTE - (1 if guitar.play_mode == Guitar.PLAY_MODE_STRUM else 0), Guitar.MAX_NOTE)
+        self.midi.fit_between(Guitar.MIN_NOTE - (1 if guitar.play_mode == Guitar.PLAY_MODE_STRUM else 0), Guitar.MAX_NOTE, self.shift_override)
 
         self.graph = networkx.DiGraph()
 
@@ -579,9 +580,16 @@ if __name__ == "__main__":
     g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
 
     try:
-        for filename in os.listdir('../MidiFiles'):
-            if input(filename) != "n":
-                s = Song({"file_name": "../MidiFiles/" + filename}, g)
-                s.play(duration_limit=30)
+        while True:
+            i = input("Song? ")
+            if i == "":
+                break
+            try:
+                s = Song({"file_name": "../MidiFiles/" + i}, g)
+                s.play(duration_limit=int(input("How long? (seconds)")))
+            except KeyboardInterrupt:
+                continue
+            except FileNotFoundError:
+                continue
     finally:
         g.go_to_fret(4)
