@@ -6,13 +6,17 @@ from kivy.core.window import Window
 from song_select_menu import SongSelectMenu
 from autonomous_music_player import AutonomousMusicPlayer
 from kivy.uix.screenmanager import ScreenManager
+from guitar_playing_animation import GuitarPlayingAnimation
+from icon_button import IconButton
+from piston import Piston
+from song_viewer import SongViewer
 from kivy.lang import Builder
 import kivy
 
 kivy.require("1.10.1")
 
 Window.fullscreen = True
-Window.size = (1920, 1080)
+Window.size = (720, 480)
 
 Builder.load_file("mainj.kv")
 

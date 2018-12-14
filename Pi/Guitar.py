@@ -2,9 +2,9 @@ import json
 from collections import namedtuple
 from time import sleep, time
 
-from pidev import SerialMaster, Arduino
+#from pidev import SerialMaster, Arduino
 
-from Pi.ODriveEase import ODriveAxis, find_odrive
+#from Pi.ODriveEase import ODriveAxis, find_odrive
 
 # fret == -1 and row == -1 if can be played on any fret
 Position = namedtuple("Position", ["fret", "string", "row", "note"])

@@ -12,10 +12,11 @@ import Pi.Guitar
 
 class AutonomousMusicPlayer(Screen):
 
-    guitar = Pi.Guitar.Guitar(15, emulate_hardware=False)
+    guitar = Pi.Guitar.Guitar(15, emulate_hardware=True)
 
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)
+    rating_popup_window = ObjectProperty(None)
 
     def __init__(self, **kwargs):
         super(AutonomousMusicPlayer, self).__init__(**kwargs)
@@ -23,22 +24,23 @@ class AutonomousMusicPlayer(Screen):
         self.mode = "playing"
         # current song is the name of the midi file that the song is made from
         self.current_song = ""
+        self.user_rating = 0
         self.s = None
         self.hook = None
 
     def on_pre_enter(self):
         self.guitar_animation.start_tracking_pistons()
-        if self.hook:
+        # something to do with running the guitar code in a separate thread.
+        '''if self.hook:
             self.s.stop = True
             self.guitar.arduino.serial.status = 0
         self.s = Pi.Conductor.Song({"file_name": self.current_song}, self.guitar)
         self.hook = Thread(target=self.s.play)
-        self.hook.start()
-
+        self.hook.start()'''
 
     def on_leave(self):
-        self.s.stop = True
-        self.guitar.arduino.serial.status = 0
+        # self.s.stop = True
+        # self.guitar.arduino.serial.status = 0
         self.guitar_animation.stop_tracking_pistons()
 
     def toggle_pause_play(self):
@@ -52,6 +54,7 @@ class AutonomousMusicPlayer(Screen):
             print("invalid mode: ", self.mode)
 
     def get_user_rating(self):
+        self.rating_popup_window.open()
         return 1
 
     def add_play_to_statistics(self):
