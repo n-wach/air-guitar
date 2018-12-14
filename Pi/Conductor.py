@@ -2,6 +2,8 @@ import itertools
 import math
 import os
 
+from threading import Thread
+
 os.environ["DISPLAY"] = ":0.0"
 from collections import namedtuple
 from time import sleep, time
@@ -12,6 +14,10 @@ from music21.chord import Chord
 from music21.pitch import Pitch
 
 from Pi.Guitar import Guitar, Note, Position
+
+import logging
+
+log = logging.Logger("Conductor", logging.INFO)
 
 COMMAND_ON = 1
 COMMAND_OFF = 0
@@ -28,22 +34,19 @@ class FretNode:
     def __init__(self, frame, graph, fret, positions):
         self.frame = frame
         self.graph = graph
-        self.in_graph = False
         self.fret = fret
         self.positions = positions
         self.id = FretNode.new_id
         self.connected_to = []
+        self.graph.add_node(self)
         FretNode.new_id += 1
 
     def connect_to(self, nxt, timing_data):
-        self.connected_to.append(nxt)
-        if not self.in_graph:
-            self.graph.add_node(self)
-            self.in_graph = True
+        log.debug("From {} to {} takes {}".format(self.fret, nxt.fret, timing_data[self.fret][nxt.fret]))
         self.graph.add_edge(self, nxt, weight=timing_data[self.fret][nxt.fret])
 
     def __hash__(self):
-        return hash("FretNode" + str(self.id))
+        return self.id
 
     def __eq__(self, other):
         return isinstance(other, FretNode) and self.id == other.id
@@ -81,9 +84,9 @@ class Frame:
         else:
             if note in self.rising_notes:
                 self.rising_notes.remove(note)
-                print("Attempting to delete a note that was just added to the frame:", note)
+                log.info("Attempting to delete a note that was just added to the frame:", note)
             else:
-                print("Trying to remove a note that isn't present on the frame: " + str(note))
+                log.error("Trying to remove a note that isn't present on the frame: " + str(note))
 
         if self.next and note in self.next.all_notes():
             self.next.remove_note(note)
@@ -326,9 +329,9 @@ class StandardizedMidiFile:
                 self.messages.append(MidiMessage(msg.note, COMMAND_ON, duration))
             else:
                 try:
-                    print("Unrecognized msg:", msg)
+                    log.warning("Unrecognized msg:", msg)
                 except AttributeError:
-                    print("Unprintable message")
+                    log.warning("Unprintable message")
 
     def update_note_stats(self):
         self.notes = [message.note for message in self.messages]
@@ -336,70 +339,68 @@ class StandardizedMidiFile:
         self.max_note = max(self.notes)
 
     def shift_messages(self, offset):
-        print("SHIFTING TRACK BY", offset)
         new_messages = []
         for m in self.messages:
             new_messages.append(MidiMessage(m.note + offset, m.command, m.duration))
         self.messages = new_messages
         self.update_note_stats()
 
-    def fit_between(self, min_, max_, octave=Note.NOTES_IN_OCTAVE, shift_override=None):
-
-        loss_if_upper = 0
+    def get_notes_preserving_lower(self, min_, max_, octave=Note.NOTES_IN_OCTAVE):
+        octave_asymmetry = 0
 
         while self.max_note > max_:
             self.shift_messages(-Note.NOTES_IN_OCTAVE)
 
         while self.min_note < min_:
             self.shift_messages(Note.NOTES_IN_OCTAVE)
-
-        for m in self.messages:
-            n = m.note
-            while n > max_:
-                n -= octave
-                loss_if_upper += octave
-
-        loss_if_lower = 0
-
-        while self.min_note < min_:
-            self.shift_messages(Note.NOTES_IN_OCTAVE)
-
-        while self.max_note > max_:
-            self.shift_messages(-Note.NOTES_IN_OCTAVE)
-
-        for m in self.messages:
-            n = m.note
-            while n < min_:
-                n += octave
-                loss_if_lower += octave
 
         new_messages = []
-        if loss_if_upper < loss_if_lower or shift_override == "upper":
-            while self.max_note > max_:
-                self.shift_messages(-Note.NOTES_IN_OCTAVE)
+        for m in self.messages:
+            n = m.note
+            while n and n > max_:
+                n -= octave
+                octave_asymmetry += 1
+            new_messages.append(MidiMessage(n, m.command, m.duration))
 
-            while self.min_note < min_:
-                self.shift_messages(Note.NOTES_IN_OCTAVE)
+        return new_messages, octave_asymmetry
 
-            for m in self.messages:
-                n = m.note
-                while n > max_:
-                    n -= octave
-                new_messages.append(MidiMessage(n, m.command, m.duration))
-        elif loss_if_lower <= loss_if_upper or shift_override == "lower":
-            while self.max_note > max_:
-                self.shift_messages(-Note.NOTES_IN_OCTAVE)
+    def get_notes_preserving_upper(self, min_, max_, octave=Note.NOTES_IN_OCTAVE):
+        octave_asymmetry = 0
 
-            while self.min_note < min_:
-                self.shift_messages(Note.NOTES_IN_OCTAVE)
+        while self.min_note < min_:
+            self.shift_messages(Note.NOTES_IN_OCTAVE)
 
-            for m in self.messages:
-                n = m.note
-                while n > max_:
-                    n -= octave
-                new_messages.append(MidiMessage(n, m.command, m.duration))
+        while self.max_note > max_:
+            self.shift_messages(-Note.NOTES_IN_OCTAVE)
 
-        self.messages = new_messages
+        new_messages = []
+        for m in self.messages:
+            n = m.note
+            while n and n < min_:
+                n += octave
+                octave_asymmetry += 1
+            new_messages.append(MidiMessage(n, m.command, m.duration))
+
+        return new_messages, octave_asymmetry
+
+    def fit_between(self, min_, max_, shift_override=None):
+
+        if shift_override == "lower":
+            log.info("Shifter override: LOWER")
+            self.messages = self.get_notes_preserving_lower(min_, max_)[0]
+        elif shift_override == "upper":
+            log.info("Shifter override: UPPER")
+            self.messages = self.get_notes_preserving_upper(min_, max_)[0]
+        else:
+            p_l = self.get_notes_preserving_lower(min_, max_)
+            p_u = self.get_notes_preserving_upper(min_, max_)
+
+            if p_l[1] < p_u[1]:
+                log.info("Shifter decided lower: {} vs {}".format(p_l[1], p_u[1]))
+                self.messages = p_l[0]
+            else:
+                log.info("Shifter decided upper: {} vs {}".format(p_l[1], p_u[1]))
+                self.messages = p_u[0]
 
 
 class ConductorException(RuntimeError):
@@ -426,9 +427,11 @@ class Song:
         self.guitar = guitar
         self.play_mode = guitar.play_mode
         self._path = None
-        self.midi = StandardizedMidiFile(self.file_name)
+        self.stop = False
 
-        self.midi.fit_between(Guitar.MIN_NOTE - (1 if guitar.play_mode == Guitar.PLAY_MODE_STRUM else 0), Guitar.MAX_NOTE, self.shift_override)
+        log.info("Reading file...")
+        self.midi = StandardizedMidiFile(self.file_name)
+        self.midi.fit_between(Guitar.MIN_NOTE - (1 if guitar.play_mode == Guitar.PLAY_MODE_STRUM else 0), Guitar.MAX_NOTE, shift_override=self.shift_override)
 
         self.graph = networkx.DiGraph()
 
@@ -441,10 +444,11 @@ class Song:
         self.frames = [first_frame]
         self.new_frame(0)
 
+        log.info("Framing...")
         for message in self.midi.messages:
             self.frame_message(message)
 
-        self.stop = False
+        log.info("Framed {} messages!".format(len(self.frames)))
 
     def frame_message(self, message):
         note = Note(message.note, self.play_mode)
@@ -474,15 +478,15 @@ class Song:
         self.frames.append(new)
 
     def prepare(self):
-        print("Generating FretNodes...")
+        log.info("Generating FretNodes...")
         # generate frets
         for frame in self.frames:
             frame.generate_current_frets()
 
-        print("Fetching timing data...")
+        log.info("Fetching timing data...")
         timing_data = Guitar.TIMING_DATA
 
-        print("Adding edges...")
+        log.info("Adding edges...")
         # connect
         for frame in self.frames:
             previous = frame.previous
@@ -504,7 +508,7 @@ class Song:
 
     def path(self):
         if not self._path:
-            print("Pathing...")
+            log.info("Pathing...")
             self.prepare()
             good = False
             last_frame = len(self.frames) - 1
@@ -513,8 +517,8 @@ class Song:
                     self._path = networkx.dijkstra_path(self.graph, self.first_node, self.last_node)[1:-1]
                     good = True
                 except Exception as e:
-                    print("Not good")
-                    print(e)
+                    log.error("Path failed! Removing last node")
+                    log.error(e)
                     good = False
                     self.last_node = "frame " + str(last_frame)
                     self.graph.add_node(self.last_node)
@@ -536,7 +540,7 @@ class Song:
     def play(self, mirror_to=None, send_to=None, duration_limit=math.inf):
         try:
             path = self.path()
-            print("Playing...")
+            log.info("Playing...")
             notes_on = []
             output = None
             if mirror_to:
@@ -548,7 +552,7 @@ class Song:
                 start_time = time()
                 for path_node in path:
                     duration_limit -= path_node.frame.duration
-                    print(path_node)
+                    log.info(path_node)
                     move_time = time() - start_time
                     # moves and fires pistons
                     sleep(max(path_node.frame.duration - move_time, 0))
@@ -570,10 +574,14 @@ class Song:
                             self.guitar.go_to_fret(next_node.fret)
 
                     if self.stop or duration_limit <= 0:
-                        print("Stopped")
+                        log.info("Stopped")
                         return
         finally:
             self.guitar.go_to_fret(4)
+
+    def play_async(self, **kwargs):
+        t = Thread(target=self.play, kwargs=kwargs)
+        t.start()
 
 
 if __name__ == "__main__":
@@ -585,8 +593,10 @@ if __name__ == "__main__":
             if i == "":
                 break
             try:
-                s = Song({"file_name": "../MidiFiles/" + i}, g)
-                s.play(duration_limit=int(input("How long? (seconds)")))
+                s = Song({"file_name": "../MidiFiles/" + i, "shift_override": input("Override shifter and preserve which notes? (upper or lower)")}, g)
+                s.play_async()
+                input("Press enter to stop")
+                s.stop = True
             except KeyboardInterrupt:
                 continue
             except FileNotFoundError:

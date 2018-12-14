@@ -83,12 +83,11 @@ class Guitar:
     PLAY_MODE_MUTE_HAMMER = 2
 
     NUM_STRINGS = 6
+    STRINGS = [0, 1, 2, 3, 4, 5]
 
-    # FRETS[0] represents an open string.  If the Guitar is operating in Strum mode,
-    # these can be played if and only if no other active Positions use a string, and the string is not muted
     NUM_FRETS = 9
     FRETS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
-    FRET_POSITIONS = [74212, 63532, 53522, 43928, 35072, 27579, 18701, 11160, 4964]
+    FRET_POSITIONS = [73940, 63030, 53102, 43437, 34267, 25818, 17843, 10347, 4188]
 
     NUM_ROWS = 3
     ROWS = [0, 1, 2]
@@ -114,11 +113,12 @@ class Guitar:
     STEPPER_CURR_LIMIT = 15
 
     STEPPER_HOME_SEEK_CURRENT = 6
-    STEPPER_HOME_VERIFY_CURRENT = 2
+    STEPPER_HOME_VERIFY_CURRENT = 4
     STEPPER_HOME_EXPECTED_DISTANCE = 75770
+    STEPPER_HOME_DELAYS = 0.5
     STEPPER_HOME_TOLERANCE = 200
 
-    STEPPER_FRET_TOLERANCE = 500
+    STEPPER_FRET_TOLERANCE = 1000
 
     REQUIRED_CALLABLES = ["set_pistons"]
 
@@ -166,10 +166,10 @@ class Guitar:
             if not self.stepper.axis.motor.is_calibrated:
                 self.stepper.calibrate()
             print("Homing...")
-            self.stepper.home(Guitar.STEPPER_HOME_SEEK_CURRENT,
-                              Guitar.STEPPER_HOME_VERIFY_CURRENT,
-                              Guitar.STEPPER_HOME_EXPECTED_DISTANCE,
-                              tolerance=Guitar.STEPPER_HOME_TOLERANCE)
+            self.stepper.home_with_vel(20000,
+                                       length=Guitar.STEPPER_HOME_EXPECTED_DISTANCE,
+                                       tolerance=Guitar.STEPPER_HOME_TOLERANCE,
+                                       delay=Guitar.STEPPER_HOME_DELAYS)
             self.stepper.set_curr_limit(Guitar.STEPPER_CURR_LIMIT)
         else:
             class EmulatedODriveAxis(object):
@@ -214,7 +214,7 @@ class Guitar:
             return
         self.set_pistons([False] * Guitar.NUM_PISTONS)
         self.desired_fret = fret
-        self.stepper.go_to(Guitar.FRET_POSITIONS[self.desired_fret], Guitar.STEPPER_FRET_TOLERANCE)
+        self.stepper.go_to(Guitar.FRET_POSITIONS[self.desired_fret - min(Guitar.FRETS)], Guitar.STEPPER_FRET_TOLERANCE)
         self.current_fret = fret
 
     def set_pistons(self, values):
@@ -330,19 +330,17 @@ class Guitar:
 
 
 def time_frets(guitar, t=0.25):
-    timing_data = [[0] * Guitar.NUM_FRETS] * Guitar.NUM_FRETS
-    for origin_fret in Guitar.FRETS[1:]:
-        for destination_fret in Guitar.FRETS[1:]:
-            if origin_fret == destination_fret:
-                continue
-            else:
-                guitar.go_to_fret(origin_fret)
-                sleep(t)
-                start_time = time()
-                guitar.go_to_fret(destination_fret)
-                total_time = time() - start_time
-                sleep(t)
-                timing_data[origin_fret][destination_fret] = total_time
+    timing_data = [[0 for _ in range(Guitar.NUM_FRETS + 1)] for _ in range(Guitar.NUM_FRETS + 1)]
+    for origin_fret in Guitar.FRETS:
+        for destination_fret in Guitar.FRETS:
+            guitar.go_to_fret(origin_fret)
+            sleep(t)
+            start_time = time()
+            guitar.go_to_fret(destination_fret)
+            total_time = time() - start_time
+            sleep(t)
+            print("From {} to {} takes {}".format(origin_fret, destination_fret, total_time))
+            timing_data[origin_fret][destination_fret] = total_time
 
     with open(Guitar.TIMING_DATA_PATH, "w") as f:
         f.write(json.dumps(timing_data))
@@ -350,10 +348,11 @@ def time_frets(guitar, t=0.25):
 
 if __name__ == "__main__":
     g = Guitar(15)
-    
-
-def b(p, t):
-    g.arduino.set_pin([p, 1])
-    sleep(t)
-    g.arduino.set_pin([p, 0])
-    sleep(t)
+    while True:
+        delay = float(input("Delay?"))
+        for row in Guitar.ROWS:
+            for string in Guitar.STRINGS:
+                g.set_positions([Position(fret=5, string=string, row=row, note=None)])
+                sleep(delay)
+                g.set_positions([])
+                sleep(delay)

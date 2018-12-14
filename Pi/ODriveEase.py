@@ -12,22 +12,32 @@ odrv0 = None
 def find_odrive():
     global odrv0
     if odrv0 is None:
-        print('ODrive Ease Lib 1.2.2')
+        print('ODrive Ease Lib 1.3.2')
         odrv0 = odrive.find_any()
     return odrv0
 
+
+# Used to make using the ODrive easier Version 1.3.2
+# Last update October 18, 2018 by Blake Lazarine
 
 class ODriveAxis(object):
 
     def __init__(self, axis):
         self.axis = axis
-        self.zero = 0
+        self.zero = 0;
         self.axis.controller.config.vel_limit = 20000
 
     def calibrate(self):
         self.axis.requested_state = AXIS_STATE_FULL_CALIBRATION_SEQUENCE
+        start = time.time()
         while self.axis.current_state != AXIS_STATE_IDLE:
             time.sleep(0.1)
+            if time.time() - start > 15:
+                print("could not calibrate, try rebooting odrive")
+                return False
+
+    def is_calibrated(self):
+        return self.axis.motor.is_calibrated
 
     def set_vel(self, vel):
         self.axis.requested_state = AXIS_STATE_CLOSED_LOOP_CONTROL
@@ -54,12 +64,6 @@ class ODriveAxis(object):
         self.axis.requested_state = AXIS_STATE_CLOSED_LOOP_CONTROL
         self.axis.controller.config.control_mode = CTRL_MODE_POSITION_CONTROL
         self.axis.controller.pos_setpoint = desired_pos
-
-    def go_to(self, pos, tolerance):
-        self.set_pos(pos)
-        while abs(self.get_pos() - pos) > tolerance:
-            pass
-        return
 
     def set_curr_limit(self, val):
         self.axis.motor.config.current_lim = val
@@ -94,19 +98,63 @@ class ODriveAxis(object):
         return self.axis.controller.config.vel_integrator_gain
 
     def is_busy(self):
-        if (abs(self.get_vel())) > 500:
+        if (abs(self.get_vel())) > 50:
             return True
         else:
             return False
+
+    def go_to(self, pos, tolerance):
+        self.set_pos(pos)
+        while abs(self.get_pos() - pos) > tolerance:
+            pass
+
+    def set_calibration_current(self, curr):
+        self.axis.motor.config.calibration_current = curr
+
+    def get_calibration_current(self):
+        return self.axis.motor.config.calibration_current
 
     # method to home ODrive using where the chassis is mechanically stopped
     # length is expected length of the track the ODrive takes
     # set length to -1 if you do not want the ODrive to check its homing
     # direction = 1 or -1 depending on which side of the track you want home to be at
     # use direction = 1 if you want the track to be of only positive location values
-    def home(self, current1=6, current2=2, length=-1, tolerance=200, direction=1, delay=0.1):
+    def home(self, current1, current2, length=-1, direction=1, tolerance=50, delay=1):
         self.set_current(current1 * -1 * direction)
+        # print('here')
         time.sleep(delay)
+        # print('there')
+        while self.is_busy():
+            pass
+
+        time.sleep(delay)
+
+        self.set_zero(self.get_raw_pos())
+        # print(self.get_pos())
+
+        time.sleep(delay)
+
+        if not length == -1:
+            self.set_current(current2 * 1 * direction)
+            time.sleep(delay)
+            while self.is_busy():
+                pass
+
+            # end pos should be length
+            if abs(self.get_pos() - length) > tolerance:
+                print('ODrive could not home correctly: off by {}'.format(self.get_pos() - length))
+                self.set_pos(0)
+                return False
+
+        self.set_pos(0)
+        print('ODrive homed correctly')
+        return True
+
+    def home_with_vel(self, vel, length=-1, direction=1, tolerance=50, delay=1):
+        self.set_vel(vel * -direction)
+        # print('here')
+        time.sleep(delay)
+        # print('there')
         while self.is_busy():
             pass
 
@@ -117,18 +165,17 @@ class ODriveAxis(object):
         time.sleep(delay)
 
         if not length == -1:
-            self.set_current(current2 * 1 * direction)
+            self.set_vel(vel * direction)
             time.sleep(delay)
             while self.is_busy():
                 pass
 
-            # end pos should be length (within tolerance)
-            delta = self.get_pos() - length
-            if abs(delta) > tolerance:
-                print("ODrive could not home correctly: off by", delta)
+            # end pos should be length
+            if abs(self.get_pos() - length) > tolerance:
+                print('ODrive could not home correctly: off by {}'.format(self.get_pos() - length))
                 return False
 
-        print("ODrive homed correctly")
+        print('ODrive homed correctly')
         return True
 
 
@@ -136,7 +183,7 @@ if __name__ == "__main__":
     find_odrive()
     print(odrv0)
     print('Calibrating...')
-    ax = ODrive_Axis(odrv0.axis1)
+    ax = ODriveAxis(odrv0.axis1)
     ax.calibrate()
     print('Calibration complete')
     ax.home(6, 2, 75770)
