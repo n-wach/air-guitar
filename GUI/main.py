@@ -27,7 +27,7 @@ class MainApp(App):
         sm = ScreenManager()
         sm.add_widget(SongSelectMenu(name="song select menu"))
         sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
-        sm.current = "song select menu"
+        sm.current = "autonomous music player"
         return sm
 
 

@@ -1,11 +1,9 @@
 # kivy 1.10.1
-#:import Factory kivy.factory.Factory
 
 <AutonomousMusicPlayer>:
 
     guitar_animation: GuitarAnimation
     music_manager: MusicManager
-
 
     canvas:
         Color:
@@ -37,21 +35,4 @@
 
         IconButton:
             source: "Images/StopButton.png"
-            on_press: root.exit()
-
-    Popup:
-        id: RatingPopupWindow
-        size: root.size
-        pos: root.pos
-        title: "Rating"
-        stars: RatingStars
-        FloatLayout:
-            size: self.parent.size
-            pos: self.parent.pos
-            BoxLayout:
-                id: RatingStars
-                orientation: "horizontal"
-                size_hint: .8, .4
-                center: root.center
-
-
+            on_press: root.get_user_rating()
