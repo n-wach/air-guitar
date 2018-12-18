@@ -15,8 +15,8 @@ import kivy
 
 kivy.require("1.10.1")
 
-Window.fullscreen = True
-Window.size = (720, 480)
+#Window.fullscreen = True
+#Window.size = (1280, 720)
 
 Builder.load_file("mainj.kv")
 
