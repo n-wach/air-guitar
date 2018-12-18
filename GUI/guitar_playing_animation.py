@@ -7,8 +7,8 @@ from piston import Piston
 
 class GuitarPlayingAnimation(FloatLayout):
     # Paul told me to put the trues in there
-    fretboard_left_boundary_multipliers = (.32, .407)
-    fretboard_right_boundary_multipliers = (.72, .395)
+    fretboard_left_boundary_multipliers = (.18, .395)
+    fretboard_right_boundary_multipliers = (.6, .405)
     pistons_plate = ObjectProperty(None)
     pistons = ObjectProperty(None)
     move_button = ObjectProperty(None)
