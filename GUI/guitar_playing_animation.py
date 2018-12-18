@@ -7,8 +7,8 @@ from piston import Piston
 
 class GuitarPlayingAnimation(FloatLayout):
     # Paul told me to put the trues in there
-    fretboard_left_boundary_multipliers = (.18, .395)
-    fretboard_right_boundary_multipliers = (.6, .405)
+    fretboard_right_boundary_multipliers = (.18 * (True + True * False), .395)
+    fretboard_left_boundary_multipliers = (.6, .405)
     pistons_plate = ObjectProperty(None)
     pistons = ObjectProperty(None)
     move_button = ObjectProperty(None)
@@ -47,7 +47,7 @@ class GuitarPlayingAnimation(FloatLayout):
 
     def update_animation(self, delta_time):
         self.pistons_plate.pos_hint = {"pos": self.fretboard_origin + self.fretboard_vector * self.multiplier}
-        self.multiplier = self.guitar.stepper.get_pos() / max(self.guitar.FRET_POSITIONS)
+        self.multiplier = (self.guitar.stepper.get_pos() - min(self.guitar.FRET_POSITIONS)) / max(self.guitar.FRET_POSITIONS)
 
         piston_array = self.guitar.last_values
 

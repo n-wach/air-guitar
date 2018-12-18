@@ -13,7 +13,7 @@ import Pi.Guitar
 
 class AutonomousMusicPlayer(Screen):
 
-    guitar = Pi.Guitar.Guitar(15, emulate_hardware=False)
+    guitar = Pi.Guitar.Guitar(15, emulate_hardware=True)
 
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)

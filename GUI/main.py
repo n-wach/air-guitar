@@ -3,8 +3,8 @@ os.environ["DISPLAY"] = ":0.0"
 
 from kivy.app import App
 from kivy.core.window import Window
-from song_select_menu import SongSelectMenu
-from autonomous_music_player import AutonomousMusicPlayer
+from GUI.song_select_menu import SongSelectMenu
+from GUI.autonomous_music_player import AutonomousMusicPlayer
 from kivy.uix.screenmanager import ScreenManager
 from kivy.lang import Builder
 import kivy
