@@ -42,8 +42,9 @@ class FretNode:
         FretNode.new_id += 1
 
     def connect_to(self, nxt, timing_data):
-        log.debug("From {} to {} takes {}".format(self.fret, nxt.fret, timing_data[self.fret][nxt.fret]))
-        self.graph.add_edge(self, nxt, weight=timing_data[self.fret][nxt.fret])
+        time = timing_data[self.fret][nxt.fret]
+        log.debug("From {} to {} takes {}".format(self.fret, nxt.fret, time))
+        self.graph.add_edge(self, nxt, weight=time**3)
 
     def __hash__(self):
         return self.id
@@ -329,7 +330,7 @@ class StandardizedMidiFile:
                 self.messages.append(MidiMessage(msg.note, COMMAND_ON, duration))
             else:
                 try:
-                    log.warning("Unrecognized msg:", msg)
+                    log.warning("Unrecognized msg: " + str(msg))
                 except AttributeError:
                     log.warning("Unprintable message")
 

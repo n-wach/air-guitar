@@ -11,10 +11,12 @@ from kivy.uix.screenmanager import ScreenManager
 from kivy.lang import Builder
 import kivy
 
+os.system("xrandr --size 1280x720")
+Window.size = (1280, 720)
+
 kivy.require("1.10.1")
 
 Window.fullscreen = True
-Window.size = (1920, 1080)
 
 Builder.load_file("mainj.kv")
 

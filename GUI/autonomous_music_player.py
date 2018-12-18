@@ -1,4 +1,3 @@
-# from guitar_playing_animation import GuitarPlayingAnimation
 import json
 from threading import Thread
 
