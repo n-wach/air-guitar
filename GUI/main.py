@@ -6,17 +6,13 @@ from kivy.core.window import Window
 from song_select_menu import SongSelectMenu
 from autonomous_music_player import AutonomousMusicPlayer
 from kivy.uix.screenmanager import ScreenManager
-from guitar_playing_animation import GuitarPlayingAnimation
-from icon_button import IconButton
-from piston import Piston
-from song_viewer import SongViewer
 from kivy.lang import Builder
 import kivy
 
 kivy.require("1.10.1")
 
 Window.fullscreen = True
-Window.size = (720, 480)
+Window.size = (1280, 720)
 
 Builder.load_file("mainj.kv")
 
@@ -27,7 +23,7 @@ class MainApp(App):
         sm = ScreenManager()
         sm.add_widget(SongSelectMenu(name="song select menu"))
         sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
-        sm.current = "autonomous music player"
+        sm.current = "song select menu"
         return sm
 
 

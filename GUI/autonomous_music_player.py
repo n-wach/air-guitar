@@ -1,18 +1,19 @@
 import json
-from threading import Thread
 
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
-from rating_popup import RatingPopup
 
 import Pi.Conductor
 import Pi.Guitar
 
 
+# from rating_popup import RatingPopup
+
+
 class AutonomousMusicPlayer(Screen):
 
-    guitar = Pi.Guitar.Guitar(15, emulate_hardware=True)
+    guitar = Pi.Guitar.Guitar(15, emulate_hardware=False)
 
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)
@@ -24,21 +25,22 @@ class AutonomousMusicPlayer(Screen):
         # current song is the name of the midi file that the song is made from
         self.current_song = ""
         self.s = None
-        self.hook = None
 
     def on_pre_enter(self):
         self.guitar_animation.start_tracking_pistons()
         # something to do with running the guitar code in a separate thread.
-        '''if self.hook:
+        if self.s:
             self.s.stop = True
             self.guitar.arduino.serial.status = 0
-        self.s = Pi.Conductor.Song({"file_name": self.current_song}, self.guitar)
-        self.hook = Thread(target=self.s.play)
-        self.hook.start()'''
+        try:
+            self.s = Pi.Conductor.Song({"file_name": self.current_song}, self.guitar)
+            self.s.play_async()
+        except FileNotFoundError:
+            print("File not found")
 
     def on_leave(self):
-        # self.s.stop = True
-        # self.guitar.arduino.serial.status = 0
+        self.s.stop = True
+        self.guitar.arduino.serial.status = 0
         self.guitar_animation.stop_tracking_pistons()
 
     def toggle_pause_play(self):

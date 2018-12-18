@@ -40,22 +40,21 @@ class GuitarPlayingAnimation(FloatLayout):
             self.has_been_opened_before = True
 
         self.multiplier = 0
-        Clock.schedule_interval(self.move_piston_plate_image_to_match_hardware, 1)
-        Clock.schedule_interval(self.update_pistons, 1)
+        Clock.schedule_interval(self.update_animation, 1 / 30)
 
     def stop_tracking_pistons(self):
-        Clock.unschedule(self.move_piston_plate_image_to_match_hardware)
-        Clock.unschedule(self.update_pistons)
+        Clock.unschedule(self.update_animation)
 
-    def move_piston_plate_image_to_match_hardware(self, delta_time):
+    def update_animation(self, delta_time):
         self.pistons_plate.pos_hint = {"pos": self.fretboard_origin + self.fretboard_vector * self.multiplier}
         self.multiplier = self.guitar.stepper.get_pos() / max(self.guitar.FRET_POSITIONS)
 
-    def update_pistons(self, delta_time):
         piston_array = self.guitar.last_values
 
         for p in range(0, 18):
-            current_piston = self.piston_widgets_list[p]
+            row = p // 6
+            string = p % 6
+            current_piston = self.piston_widgets_list[string * 3 + row]
             if piston_array[p]:
                 current_piston.color = (1, 0, 0, 1)
             else:

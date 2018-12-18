@@ -17,7 +17,7 @@ from Pi.Guitar import Guitar, Note, Position
 
 import logging
 
-log = logging.Logger("Conductor", logging.INFO)
+log = logging.Logger("Conductor", logging.DEBUG)
 
 COMMAND_ON = 1
 COMMAND_OFF = 0
@@ -557,6 +557,8 @@ class Song:
                     move_time = time() - start_time
                     # moves and fires pistons
                     sleep(max(path_node.frame.duration - move_time, 0))
+                    start_time = time()
+
                     if send_to is None:
                         self.guitar.set_positions(path_node.positions)
                     if output:
@@ -568,7 +570,6 @@ class Song:
                             if note not in notes_on:
                                 output.send(mido.messages.Message("note_on", note=note))
                         notes_on = current_notes
-                    start_time = time()
                     if len(path_node.positions) == 0 and path.index(path_node) + 1 < len(path):
                         next_node = path[path.index(path_node) + 1]
                         if len(next_node.positions) > 0:
