@@ -8,6 +8,7 @@
 		"file_name": "TwinkleTwinkle.mid",
 		"title": "Twinkle Twinkle",
 		"is_autonomous": true
+		"album_cover": "TwinkleTwinkle.jpg"
 	},
 	{
 		"file_name": "StillRockAndRoll.mid",
@@ -30,16 +31,19 @@
 		"file_name": "Clocks.mid",
 		"title": "Clocks",
 		"is_autonomous": true
+		"album_cover": "Clocks.jpg"
 	},
 	{
 		"file_name": "7CountryMilitary.mid",
 		"title": "Seven Nation Army",
 		"is_autonomous": true
+		"album_cover": "7NationArmy.jpg"
 	},
 	{
 		"file_name": "AxelF2.mid",
 		"title": "Axel F",
 		"is_autonomous": true
+		"album_cover": "AxelF.jpg"
 	},
 	{
 		"file_name": "CountryRoads.mid",
@@ -54,10 +58,10 @@
 		"album_cover": "Despacito.jpg"
 	},
 	{
-		"file_name": "HereComesTheSun.midi",
-		"title": "Here Comes The Sun",
+		"file_name": "SmellsLikeTeenSpirit.mid",
+		"title": "Smells Like Teen Spirit",
 		"is_autonomous": true,
-		"album_cover": "HereComesTheSun.jpg"
+		"album_cover": "SmellsLikeTeen.jpg"
 	},
 	{
 		"file_name": "Jinglebells.mid",
@@ -84,10 +88,10 @@
 		"album_cover": "Unravel.jpg"
 	},
 	{
-		"file_name": "DarudeSandstorm.mid",
-		"title": "Darude Sandstorm",
+		"file_name": "StarSpangledBanner.mid",
+		"title": "Star Spangled Banner",
 		"is_autonomous": true,
-		"album_cover": "DarudeSandstorm.jpg"
+		"album_cover": "StarSpangledBanner.jpg"
 	},
 	{
 		"file_name": "PlantsVsZombies.mid",
@@ -114,34 +118,16 @@
 		"album_cover": "CaliforniaDreamin.jpg"
 	},
 	{
-		"file_name": "DownUnder.mid",
-		"title": "Down Under",
-		"is_autonomous": true,
-		"album_cover": "DownUnder.jpg"
-	},
-	{
 		"file_name": "EyeOfTheTiger.mid",
 		"title": "Eye Of The Tiger",
 		"is_autonomous": true,
 		"album_cover": "EyeOfTheTiger.jpg"
 	},
 	{
-		"file_name": "LastChristmas.mid",
-		"title": "Last Christmas",
-		"is_autonomous": true,
-		"album_cover": "LastChristmas.jpg"
-	},
-	{
 		"file_name": "LoveStory.mid",
 		"title": "Love Story",
 		"is_autonomous": true,
 		"album_cover": "LoveStory.jpg"
-	},
-	{
-		"file_name": "MadWorld.mid",
-		"title": "Mad World",
-		"is_autonomous": true,
-		"album_cover": "MadWorld.jpg"
 	},
 	{
 		"file_name": "Megalovania.mid",
@@ -153,17 +139,13 @@
 		"file_name": "ImSorry.mid",
 		"title": "FORTNITE!!!!",
 		"is_autonomous": true
-	},
-	{
-		"file_name": "MrBrightside.mid",
-		"title": "Mr. Brightside",
-		"is_autonomous": true,
-		"album_cover": "MrBrightside.jpg"
+		"album_cover": "Fortnite.jpg"
 	},
 	{
 		"file_name": "HallOfTheMountainKing.mid",
 		"title": "Hall Of The Mountain King",
 		"is_autonomous": true
+		"album_cover": "HallOfMountainKing.jpg"
 	},
 	{
 		"file_name": "PiratesOfTheCarribean.mid",
@@ -195,5 +177,96 @@
 		"is_autonomous": true,
 		"album_cover": "Wonderwall.jpg"
 	}
+	{
+		"file_name": "Africa.mid",
+		"title": "Africa",
+		"is_autonomous": true,
+		"album_cover": "Africa.jpg"
+	},
+	{
+		"file_name": "CanonD.mid",
+		"title": "Cannon in D",
+		"is_autonomous": true,
+		"album_cover": "CanonD.jpg"
+	},
+	{
+		"file_name": "CantinaBand.mid",
+		"title": "Cantina Band",
+		"is_autonomous": true,
+		"album_cover": "CantinaBand.jpg"
+	},
+	{
+		"file_name": "CarryonWaywardSon.mid",
+		"title": "Carry On Wayward Son",
+		"is_autonomous": true,
+		"album_cover": "CarryonWaywardSon.jpg"
+	},
+	{
+		"file_name": "CruelAngelsThesis.mid",
+		"title": "A Cruel Angels Thesis",
+		"is_autonomous": true,
+		"album_cover": "CruelAngelsThesis.jpg"
+	},
+	{
+		"file_name": "Entertainer.mid",
+		"title": "The Entertainer",
+		"is_autonomous": true,
+		"album_cover": "Entertainer.jpg"
+	},
+	{
+		"file_name": "DragonMode.mid",
+		"title": "Through the Fire and Flames",
+		"is_autonomous": true,
+		"album_cover": "DragonMode.jpg"
+	},
+	{
+		"file_name": "GhostFight.mid",
+		"title": "Ghost Fight",
+		"is_autonomous": true,
+		"album_cover": "GhostFight.jpg"
+	},
+	{
+		"file_name": "Hawaii50.mid",
+		"title": "Hawaii 5-0",
+		"is_autonomous": true,
+		"album_cover": "Hawaii50.jpg"
+	},
+	{
+		"file_name": "JingleBellRock.mid",
+		"title": "Jingle Bell Rock",
+		"is_autonomous": true,
+		"album_cover": "JinglebellRock.jpg"
+	},
+	{
+		"file_name": "KensTheme.mid",
+		"title": "Kens Theme",
+		"is_autonomous": true,
+		"album_cover": "KensTheme.jpg"
+	},
+	{
+		"file_name": "MiiChannel.mid",
+		"title": "Mii Channel",
+		"is_autonomous": true,
+		"album_cover": "MiiChannel.jpg"
+	},
+	{
+		"file_name": "RiverFlowsRight.mid",
+		"title": "River Flows In You",
+		"is_autonomous": true,
+		"album_cover": "RiverFlows.jpg"
+	},
+	{
+		"file_name": "Snow.mid",
+		"title": "Snow",
+		"is_autonomous": true,
+		"album_cover": "Snow.jpg"
+	},
+	{
+		"file_name": "WeAreNumberOne.mid",
+		"title": "We Are Number One",
+		"is_autonomous": true,
+		"album_cover": "WeAreNumberOne.jpg"
+	},
+	
 
 ]
