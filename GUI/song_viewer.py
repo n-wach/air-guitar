@@ -69,7 +69,7 @@ class SongButton(ButtonBehavior, Widget):
         self.song_info.text = song["title"]
         self.is_selected = False
         self.background_color = (1, 1, 1, 1)
-        self.height = 10
+        self.height = 20
 
     def select(self):
         self.is_selected = True

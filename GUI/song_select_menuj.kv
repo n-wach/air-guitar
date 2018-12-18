@@ -18,7 +18,7 @@
         on_press: root.manager.transition.direction = 'left'
         size_hint: .2, None
         height: self.width / 2
-        pos_hint: {"center_x":.5, "center_y":.25}
+        pos_hint: {"center_x":0.5, "bottom":0.1}
         background_color: 1, 1, 1, 1
         background_normal: ''
         color: 0, 0, 0, 1
@@ -54,5 +54,5 @@
 
     SongViewer:
         id: SongViewer
-        size_hint: .8, .5
+        size_hint: .8, .6
         pos_hint: {"center_x": .5, "top": .85}

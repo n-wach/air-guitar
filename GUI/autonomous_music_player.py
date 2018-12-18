@@ -27,19 +27,21 @@ class AutonomousMusicPlayer(Screen):
         self.s = None
 
     def on_pre_enter(self):
-        self.guitar_animation.start_tracking_pistons()
         # something to do with running the guitar code in a separate thread.
         if self.s:
             self.s.stop = True
             self.guitar.arduino.serial.status = 0
         try:
             self.s = Pi.Conductor.Song({"file_name": self.current_song}, self.guitar)
+            self.s.path()
             self.s.play_async()
         except FileNotFoundError:
             print("File not found")
+        self.guitar_animation.start_tracking_pistons()
 
     def on_leave(self):
-        self.s.stop = True
+        if self.s:
+            self.s.stop = True
         self.guitar.arduino.serial.status = 0
         self.guitar_animation.stop_tracking_pistons()
 
