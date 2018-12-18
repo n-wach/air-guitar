@@ -35,4 +35,5 @@
 
         IconButton:
             source: "Images/StopButton.png"
-            on_press: root.get_user_rating()
+            on_press: root.manager.current = "song select menu"
+            on_press: root.manager.transition.direction = "right"
