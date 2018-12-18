@@ -4,6 +4,7 @@ from threading import Thread
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
+from rating_popup import RatingPopup
 
 import Pi.Conductor
 import Pi.Guitar
@@ -11,7 +12,7 @@ import Pi.Guitar
 
 class AutonomousMusicPlayer(Screen):
 
-    guitar = Pi.Guitar.Guitar(15, emulate_hardware=False)
+    guitar = Pi.Guitar.Guitar(15, emulate_hardware=True)
 
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)
@@ -27,17 +28,17 @@ class AutonomousMusicPlayer(Screen):
 
     def on_pre_enter(self):
         self.guitar_animation.start_tracking_pistons()
-        if self.hook:
+        # something to do with running the guitar code in a separate thread.
+        '''if self.hook:
             self.s.stop = True
             self.guitar.arduino.serial.status = 0
         self.s = Pi.Conductor.Song({"file_name": self.current_song}, self.guitar)
         self.hook = Thread(target=self.s.play)
-        self.hook.start()
-
+        self.hook.start()'''
 
     def on_leave(self):
-        self.s.stop = True
-        self.guitar.arduino.serial.status = 0
+        # self.s.stop = True
+        # self.guitar.arduino.serial.status = 0
         self.guitar_animation.stop_tracking_pistons()
 
     def toggle_pause_play(self):
@@ -51,14 +52,10 @@ class AutonomousMusicPlayer(Screen):
             print("invalid mode: ", self.mode)
 
     def get_user_rating(self):
-        return 1
+        RatingPopup(on_dismiss=self.record_statistics).open()
 
-    def add_play_to_statistics(self):
-        # TODO
-        # add GUI 1-5 star rating system
-        pass
-
-    def exit(self, song_finished=False):
+    def record_statistics(self, popup, song_finished=False):
+        user_rating = popup.rating
         try:
             with open("../MidiFiles/song_statistics.json", "r") as song_file:
                 songs = json.loads(song_file.read())
@@ -67,11 +64,8 @@ class AutonomousMusicPlayer(Screen):
         if self.current_song not in songs:
             songs[self.current_song] = {"play_instances": [], "num_plays": 0, "avg_rating": None}
 
-        if song_finished:
-            rating = self.get_user_rating()
-        else:
-            rating = None
-        statistics_to_be_added = {"did_finish": song_finished, "duration": 0, "rating": rating}
+        statistics_to_be_added = {"did_finish": song_finished, "duration": 0, "rating": user_rating}
+
         try:
             songs[self.current_song]["play_instances"].append(statistics_to_be_added)
         except KeyError:
@@ -85,13 +79,18 @@ class AutonomousMusicPlayer(Screen):
         num_ratings = 0
         for play_instance in songs[self.current_song]["play_instances"]:
             if play_instance["rating"] is not None:
-                total_rating += rating
+                total_rating += play_instance["rating"]
                 num_ratings += 1
         if num_ratings != 0:
             songs[self.current_song]["avg_rating"] = total_rating / num_ratings
+        else:
+            songs[self.current_song]["avg_rating"] = None
 
-        with open("../MidiFiles/song_statistics.json", "w") as song_file:
+        with open("../MidiFiles/song_statistics.json", "w+") as song_file:
             song_file.write(json.dumps(songs))
 
         self.manager.transition.direction = "right"
         self.manager.current = "song select menu"
+
+        return False
+

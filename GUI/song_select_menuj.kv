@@ -21,8 +21,6 @@
         pos_hint: {"center_x":.5, "center_y":.25}
         background_color: 1, 1, 1, 1
         background_normal: ''
-        outline_color: 0, 0, 0, 1
-        outline_width: self.font_size / 10
         color: 0, 0, 0, 1
         bold: True
         font_size: self.height / 2
@@ -34,8 +32,6 @@
         on_press: root.change_mode("autonomous")
         background_color: 1, 1, 1, 1
         background_normal: ''
-        outline_color: 0, 0, 0, 1
-        outline_width: self.height * 0.05
         color: 0, 0, 0, 1
         bold: True
         font_size: self.height / 3
@@ -48,6 +44,8 @@
         on_press: root.change_mode("strum")
         background_color: 1, 1, 1, 1
         background_normal: ''
+        outline_color: 0, 0, 0, 1
+        outline_width: self.height * 0.05
         color: 0, 0, 0, 1
         bold: True
         font_size: self.height / 3

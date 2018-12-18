@@ -1,22 +1,22 @@
 import os
 os.environ["DISPLAY"] = ":0.0"
-os.environ["KIVY_WINDOW"] = "pygame"
-os.environ["USE_SDL2"] = "0"
 
 from kivy.app import App
 from kivy.core.window import Window
 from song_select_menu import SongSelectMenu
 from autonomous_music_player import AutonomousMusicPlayer
 from kivy.uix.screenmanager import ScreenManager
+from guitar_playing_animation import GuitarPlayingAnimation
+from icon_button import IconButton
+from piston import Piston
+from song_viewer import SongViewer
 from kivy.lang import Builder
 import kivy
-
-os.system("xrandr --size 1280x720")
-Window.size = (1280, 720)
 
 kivy.require("1.10.1")
 
 Window.fullscreen = True
+Window.size = (720, 480)
 
 Builder.load_file("mainj.kv")
 
@@ -27,7 +27,7 @@ class MainApp(App):
         sm = ScreenManager()
         sm.add_widget(SongSelectMenu(name="song select menu"))
         sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
-        sm.current = "song select menu"
+        sm.current = "autonomous music player"
         return sm
 
 
