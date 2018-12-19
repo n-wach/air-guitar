@@ -5,7 +5,7 @@ from functools import partial
 
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty, NumericProperty, StringProperty
-from kivy.uix.screenmanager import Screen
+from kivy.uix.screenmanager import Screen, NoTransition, SlideTransition
 from rating_popup import RatingPopup
 
 import Pi.Conductor
@@ -29,17 +29,24 @@ class AutonomousMusicPlayer(Screen):
         self.current_song = "Unknown"
         self.s = None
         self.hook = None
+        self.is_playing = False
 
     def on_pre_enter(self):
-        self.guitar_animation.start_tracking_pistons()
-        self.set_song_title_and_image()
+        self.manager.transition = NoTransition()
+        self.manager.current = "loading screen"
         # something to do with running the guitar code in a separate thread.
-        '''if self.hook:
+        if self.hook:
             self.s.stop = True
             self.guitar.arduino.serial.status = 0
         self.s = Pi.Conductor.Song({"file_name": self.current_song}, self.guitar)
         self.hook = Thread(target=self.s.play)
-        self.hook.start()'''
+        self.hook.start()
+        while self.s._path is not None:
+            pass
+        self.manager.transition = SlideTransition()
+        self.manager.current = "autonomous music player"
+        self.guitar_animation.start_tracking_pistons()
+        self.set_song_title_and_image()
 
     def set_song_title_and_image(self):
         with open("../MidiFiles/songs.json", "r") as song_file:
