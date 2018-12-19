@@ -1,19 +1,17 @@
 import json
-from threading import Thread
-from functools import partial
 
 from kivy.core.window import Window
-from kivy.properties import ObjectProperty, NumericProperty, StringProperty
+from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
-from GUI.rating_popup import RatingPopup
 
 import Pi.Conductor
 import Pi.Guitar
+from GUI.rating_popup import RatingPopup
 
 
 class AutonomousMusicPlayer(Screen):
 
-    guitar = Pi.Guitar.Guitar(15, emulate_hardware=True)
+    guitar = Pi.Guitar.Guitar(15, emulate_hardware=False)
 
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)
