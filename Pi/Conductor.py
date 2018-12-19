@@ -85,9 +85,6 @@ class Frame:
         else:
             if note in self.rising_notes:
                 self.rising_notes.remove(note)
-                log.info("Attempting to delete a note that was just added to the frame:", note)
-            else:
-                log.error("Trying to remove a note that isn't present on the frame: " + str(note))
 
         if self.next and note in self.next.all_notes():
             self.next.remove_note(note)
@@ -455,9 +452,9 @@ class Song:
         note = Note(message.note, self.play_mode)
 
         if len(self.frames[-1].sustained_notes) == 0:
-            self.new_frame(max(message.duration, 0.025))
+            self.new_frame(max(message.duration, 0.04))
         elif message.duration > 0:
-            self.new_frame(max(message.duration, 0.025))
+            self.new_frame(max(message.duration, 0.04))
 
         if message.command == COMMAND_ON:
             self.frames[-1].append_note(note)

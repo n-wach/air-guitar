@@ -7,7 +7,7 @@
 	{
 		"file_name": "TwinkleTwinkle.mid",
 		"title": "Twinkle Twinkle",
-		"is_autonomous": true
+		"is_autonomous": true,
 		"album_cover": "TwinkleTwinkle.jpg"
 	},
 	{
@@ -30,19 +30,19 @@
 	{
 		"file_name": "Clocks.mid",
 		"title": "Clocks",
-		"is_autonomous": true
+		"is_autonomous": true,
 		"album_cover": "Clocks.jpg"
 	},
 	{
 		"file_name": "7CountryMilitary.mid",
 		"title": "Seven Nation Army",
-		"is_autonomous": true
+		"is_autonomous": true,
 		"album_cover": "7NationArmy.jpg"
 	},
 	{
 		"file_name": "AxelF2.mid",
 		"title": "Axel F",
-		"is_autonomous": true
+		"is_autonomous": true,
 		"album_cover": "AxelF.jpg"
 	},
 	{
@@ -138,13 +138,13 @@
 	{
 		"file_name": "ImSorry.mid",
 		"title": "FORTNITE!!!!",
-		"is_autonomous": true
+		"is_autonomous": true,
 		"album_cover": "Fortnite.jpg"
 	},
 	{
 		"file_name": "HallOfTheMountainKing.mid",
 		"title": "Hall Of The Mountain King",
-		"is_autonomous": true
+		"is_autonomous": true,
 		"album_cover": "HallOfMountainKing.jpg"
 	},
 	{
@@ -176,7 +176,7 @@
 		"title": "Wonderwall",
 		"is_autonomous": true,
 		"album_cover": "Wonderwall.jpg"
-	}
+	},
 	{
 		"file_name": "Africa.mid",
 		"title": "Africa",
@@ -266,7 +266,6 @@
 		"title": "We Are Number One",
 		"is_autonomous": true,
 		"album_cover": "WeAreNumberOne.jpg"
-	},
-	
+	}
 
 ]
