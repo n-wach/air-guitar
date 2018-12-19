@@ -1,9 +1,10 @@
 # from guitar_playing_animation import GuitarPlayingAnimation
 import json
 from threading import Thread
+from functools import partial
 
 from kivy.core.window import Window
-from kivy.properties import ObjectProperty
+from kivy.properties import ObjectProperty, NumericProperty, StringProperty
 from kivy.uix.screenmanager import Screen
 from rating_popup import RatingPopup
 
@@ -17,18 +18,31 @@ class AutonomousMusicPlayer(Screen):
 
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)
+    song_title_label= ObjectProperty(None)
 
     def __init__(self, **kwargs):
         super(AutonomousMusicPlayer, self).__init__(**kwargs)
         self.size = Window.size
         self.mode = "playing"
         # current song is the name of the midi file that the song is made from
-        self.current_song = ""
+        self.current_song = "PiratesOfTheCarribean.mid"
         self.s = None
         self.hook = None
 
     def on_pre_enter(self):
         self.guitar_animation.start_tracking_pistons()
+        # set song title and album cover using midi song name
+        with open("../MidiFiles/songs.json", "r") as song_file:
+            songs = json.loads(song_file.read())
+        try:
+            song_info_from_file = list(filter(lambda x: x["file_name"] == self.current_song, songs))
+            self.song_title_label.text = song_info_from_file[0]["title"]
+        except IndexError:
+            if self.current_song == "Unknown":
+                self.song_title_label.text = "Unknown Song"
+            else:
+                raise Exception("Tried to play a song not in songs.json")
+
         # something to do with running the guitar code in a separate thread.
         '''if self.hook:
             self.s.stop = True
