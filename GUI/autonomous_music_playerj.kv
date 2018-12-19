@@ -4,6 +4,8 @@
 
     guitar_animation: GuitarAnimation
     music_manager: MusicManager
+    song_title_label: SongTitleLabel
+    album_cover_image: AlbumCoverImage
 
     canvas:
         Color:
@@ -16,16 +18,14 @@
     GuitarPlayingAnimation:
         id: GuitarAnimation
         size_hint: 1, None
-        # giving GuitarAnimation the same aspect ratio as guitar image
-        height: self.width * 531/1070
-        pos_hint: {"center_x": .5, "top": .95}
+        pos_hint: {"center_x": .5, "top": 1.05}
 
     BoxLayout:
         id: MusicManager
         orientation: "horizontal"
         spacing: 25
         size_hint: .3, .2
-        pos_hint: {"center": (0.5, 0.2)}
+        pos_hint: {"center": (0.75, 0.25)}
         pause_play_button: PausePlayButton
 
         IconButton:
@@ -37,3 +37,17 @@
             source: "Images/StopButton.png"
             on_press: root.manager.current = "song select menu"
             on_press: root.manager.transition.direction = "right"
+
+    Label:
+        id: SongTitleLabel
+        text: "Unknown"
+        color: 1, 1, 1, 1
+        font_size: self.height * 0.6
+        size_hint: 0.7, 0.1
+        pos_hint: {"center": (0.5, 0.55)}
+
+    Image:
+        id: AlbumCoverImage
+        source: "../Album Covers/Originals/NoArt.jpg"
+        size_hint: .4, .4
+        pos_hint: {"pos": (.05, .05)}
