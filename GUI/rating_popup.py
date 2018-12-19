@@ -1,5 +1,6 @@
 from kivy.uix.modalview import ModalView
-from icon_button import IconButton
+
+from GUI.icon_button import IconButton
 
 
 class RatingPopup(ModalView):
