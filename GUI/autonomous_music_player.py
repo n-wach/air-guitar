@@ -18,31 +18,21 @@ class AutonomousMusicPlayer(Screen):
 
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)
-    song_title_label= ObjectProperty(None)
+    song_title_label = ObjectProperty(None)
+    album_cover_image = ObjectProperty(None)
 
     def __init__(self, **kwargs):
         super(AutonomousMusicPlayer, self).__init__(**kwargs)
         self.size = Window.size
         self.mode = "playing"
-        # current song is the name of the midi file that the song is made from
-        self.current_song = "PiratesOfTheCarribean.mid"
+        # current song is path to the midi file that the song is made from
+        self.current_song = "Unknown"
         self.s = None
         self.hook = None
 
     def on_pre_enter(self):
         self.guitar_animation.start_tracking_pistons()
-        # set song title and album cover using midi song name
-        with open("../MidiFiles/songs.json", "r") as song_file:
-            songs = json.loads(song_file.read())
-        try:
-            song_info_from_file = list(filter(lambda x: x["file_name"] == self.current_song, songs))
-            self.song_title_label.text = song_info_from_file[0]["title"]
-        except IndexError:
-            if self.current_song == "Unknown":
-                self.song_title_label.text = "Unknown Song"
-            else:
-                raise Exception("Tried to play a song not in songs.json")
-
+        self.set_song_title_and_image()
         # something to do with running the guitar code in a separate thread.
         '''if self.hook:
             self.s.stop = True
@@ -50,6 +40,27 @@ class AutonomousMusicPlayer(Screen):
         self.s = Pi.Conductor.Song({"file_name": self.current_song}, self.guitar)
         self.hook = Thread(target=self.s.play)
         self.hook.start()'''
+
+    def set_song_title_and_image(self):
+        with open("../MidiFiles/songs.json", "r") as song_file:
+            songs = json.loads(song_file.read())
+        current_song_name_only = self.current_song[self.current_song.rfind('/')+1:]
+        song_info_from_file = list(filter(lambda x: x["file_name"] == current_song_name_only, songs))
+        if len(song_info_from_file) == 0:
+            if self.current_song == "Unknown":
+                self.song_title_label.text = "Unknown Song"
+                self.album_cover_image.source = "../Album Covers/NoArt.jpg"
+            else:
+                raise Exception("Tried to play " + current_song_name_only + ", a song not in songs.json")
+        else:
+            try:
+                self.song_title_label.text = song_info_from_file[0]["title"]
+            except KeyError:
+                self.song_title_label.text = song_info_from_file[0]["title"]
+            try:
+                self.album_cover_image.source = "../Album Covers/Originals/" + song_info_from_file[0]["album_cover"]
+            except KeyError:
+                self.album_cover_image.source = "../Album Art/Originals/NoArt.jpg"
 
     def on_leave(self):
         # self.s.stop = True
@@ -108,4 +119,3 @@ class AutonomousMusicPlayer(Screen):
         self.manager.current = "song select menu"
 
         return False
-
