@@ -1,8 +1,12 @@
+# from guitar_playing_animation import GuitarPlayingAnimation
 import json
+from threading import Thread
+from functools import partial
 
 from kivy.core.window import Window
-from kivy.properties import ObjectProperty
-from kivy.uix.screenmanager import Screen
+from kivy.properties import ObjectProperty, NumericProperty, StringProperty
+from kivy.uix.screenmanager import Screen, NoTransition, SlideTransition
+from rating_popup import RatingPopup
 
 import Pi.Conductor
 import Pi.Guitar
@@ -25,10 +29,11 @@ class AutonomousMusicPlayer(Screen):
         # current song is path to the midi file that the song is made from
         self.current_song = "Unknown"
         self.s = None
+        self.is_playing = False
 
     def on_pre_enter(self):
-        self.guitar_animation.start_tracking_pistons()
-        self.set_song_title_and_image()
+        self.manager.transition = NoTransition()
+        self.manager.current = "loading screen"
         # something to do with running the guitar code in a separate thread.
         if self.s:
             self.s.stop = True
@@ -39,7 +44,10 @@ class AutonomousMusicPlayer(Screen):
             self.s.play_async()
         except FileNotFoundError:
             print("File not found")
+        while self.s._path is not None:
+            pass
         self.guitar_animation.start_tracking_pistons()
+        self.set_song_title_and_image()
 
     def set_song_title_and_image(self):
         with open("../MidiFiles/songs.json", "r") as song_file:

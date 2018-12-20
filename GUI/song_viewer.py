@@ -21,7 +21,6 @@ class SongViewer(ScrollView):
             sbutt = SongButton(song, on_press=self.select_song)
             self.song_buttons.append(sbutt)
             self.song_grid.add_widget(sbutt)
-            pass
 
     def select_song(self, song_button):
 
@@ -61,7 +60,6 @@ class SongButton(ButtonBehavior, Widget):
     def __init__(self, song, **kwargs):
         super(SongButton, self).__init__(**kwargs)
         self.song_file = song["file_name"]
-        # something is wrong in the try-accept statement
         try:
             self.album_cover.source = "../Album Covers/Originals/" + song["album_cover"]
         except KeyError:

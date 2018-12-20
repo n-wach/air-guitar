@@ -11,7 +11,7 @@ from GUI.song_viewer import SongViewer, SongButton
 from GUI.icon_button import IconButton
 from GUI.piston import Piston
 from GUI.guitar_playing_animation import GuitarPlayingAnimation
-from kivy.uix.screenmanager import ScreenManager
+from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.lang import Builder
 import kivy
 
@@ -31,6 +31,7 @@ class MainApp(App):
         sm = ScreenManager()
         sm.add_widget(SongSelectMenu(name="song select menu"))
         sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
+        sm.add_widget(Screen(name="loading screen"))
         sm.current = "song select menu"
         return sm
 
