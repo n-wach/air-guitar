@@ -269,8 +269,11 @@ class Frame:
 
     def can_play_tab(self, tab):
         strings = [0]*Guitar.NUM_STRINGS
+
         # given tab on same fret, we need to test strings do not collide
         for p in tab:
+            if (p.fret, p.row, p.string) in [(1, 2, 5), (1, 2, 4), (1, 2, 3), (2, 2, 5), (2, 2, 4), (2, 2, 3)]:
+                return False
             strings[p.string] += 1
         return max(strings) < 2
 
@@ -316,15 +319,19 @@ class StandardizedMidiFile:
         except TypeError:
             track = self.raw_midi.tracks[-1]
 
+        has_note = False
+
         for msg in track:
             duration = tempo * msg.time / ticks_per_beat / 1000000  # in seconds
             if msg.type == "set_tempo":
                 tempo = msg.tempo
             # sometimes midi files use note_on with velocity set to 0 to signal note_off...
             elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
-                self.messages.append(MidiMessage(msg.note, COMMAND_OFF, duration))
+                self.messages.append(MidiMessage(msg.note, COMMAND_OFF,  duration if has_note else 0))
+                has_note = True
             elif msg.type == "note_on":
-                self.messages.append(MidiMessage(msg.note, COMMAND_ON, duration))
+                self.messages.append(MidiMessage(msg.note, COMMAND_ON, duration if has_note else 0))
+                has_note = True
             else:
                 try:
                     log.warning("Unrecognized msg: " + str(msg))
@@ -419,6 +426,8 @@ class Song:
     Call networkx.dijkstra_path with our graph and start/end nodes. This returns the path with minimum total travel time
     We run through this list, sending the FretNodes to the Guitar to be played.
     """
+    CACHE = {}
+
     def __init__(self, song_def, guitar):
         self.file_name = song_def["file_name"]
         self.shift_override = song_def.get("shift_override", None)
@@ -427,26 +436,30 @@ class Song:
         self._path = None
         self.stop = False
 
-        log.info("Reading file...")
-        self.midi = StandardizedMidiFile(self.file_name)
-        self.midi.fit_between(Guitar.MIN_NOTE - (1 if guitar.play_mode == Guitar.PLAY_MODE_STRUM else 0), Guitar.MAX_NOTE, shift_override=self.shift_override)
+        if self.file_name in Song.CACHE.keys():
+            self._path = Song.CACHE[self.file_name]._path
+        else:
+            self._path = None
+            log.info("Reading file...")
+            self.midi = StandardizedMidiFile(self.file_name)
+            self.midi.fit_between(Guitar.MIN_NOTE - (1 if guitar.play_mode == Guitar.PLAY_MODE_STRUM else 0), Guitar.MAX_NOTE, shift_override=self.shift_override)
 
-        self.graph = networkx.DiGraph()
+            self.graph = networkx.DiGraph()
 
-        # generate frames
-        self.first_node = "track_start"
-        self.graph.add_node(self.first_node)
-        self.last_node = "track_end"
-        self.graph.add_node(self.last_node)
-        first_frame = Frame(self.graph, self)
-        self.frames = [first_frame]
-        self.new_frame(0)
+            # generate frames
+            self.first_node = "track_start"
+            self.graph.add_node(self.first_node)
+            self.last_node = "track_end"
+            self.graph.add_node(self.last_node)
+            first_frame = Frame(self.graph, self)
+            self.frames = [first_frame]
+            self.new_frame(0)
 
-        log.info("Framing...")
-        for message in self.midi.messages:
-            self.frame_message(message)
+            log.info("Framing...")
+            for message in self.midi.messages:
+                self.frame_message(message)
 
-        log.info("Framed {} messages!".format(len(self.frames)))
+            log.info("Framed {} messages!".format(len(self.frames)))
 
     def frame_message(self, message):
         note = Note(message.note, self.play_mode)
@@ -531,7 +544,8 @@ class Song:
                         path_node.positions[0] = Position(fret=path_node.fret,
                                                                  string=p.string,
                                                                  row=p.row,
-                                                                 note=p.note)
+                                                                     note=p.note)
+            Song.CACHE[self.file_name] = self
 
         return self._path
 

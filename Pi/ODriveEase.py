@@ -182,10 +182,6 @@ class ODriveAxis(object):
 if __name__ == "__main__":
     find_odrive()
     print(odrv0)
-    print('Calibrating...')
-    ax = ODriveAxis(odrv0.axis1)
-    ax.calibrate()
-    print('Calibration complete')
-    ax.home(6, 2, 75770)
+    odrv0.reboot()
 
 

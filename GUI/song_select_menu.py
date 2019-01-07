@@ -1,7 +1,10 @@
 import json
 
+from kivy.clock import Clock
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
+
+import Pi.Conductor
 
 
 class SongSelectMenu(Screen):
@@ -15,6 +18,15 @@ class SongSelectMenu(Screen):
         self.songs = json.loads(song_file.read())
         song_file.close()
         self.songs = sorted(self.songs, key=lambda kv: kv["title"])
+
+        def foo(t):
+            music_player = self.manager.get_screen("autonomous music player")
+            for s in self.songs:
+                song = Pi.Conductor.Song({"file_name": "../MidiFiles/"+s["file_name"]}, music_player.guitar)
+                song.path()
+
+        Clock.schedule_once(foo)
+
         self.mode = ""
         self.song_viewer.play_button = self.play_button
         self.change_mode("autonomous")

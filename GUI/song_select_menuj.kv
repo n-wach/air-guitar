@@ -14,11 +14,11 @@
     Button:
         id: PlayButton
         text: "Play"
-        on_press: root.manager.current = "autonomous music player"
+        on_press: root.manager.current = "loading screen"
         on_press: root.manager.transition.direction = 'left'
         size_hint: .2, None
         height: self.width / 2
-        pos_hint: {"center_x":0.5, "bottom":0.1}
+        pos_hint: {"center_x":0.5, "y":0.05}
         background_color: 1, 1, 1, 1
         background_normal: ''
         color: 0, 0, 0, 1
@@ -41,7 +41,7 @@
     Button:
         id: StrumModeButton
         text: "Strum Mode"
-        on_press: root.change_mode("strum")
+        #on_press: root.change_mode("strum")
         background_color: 1, 1, 1, 1
         background_normal: ''
         color: 0, 0, 0, 1
