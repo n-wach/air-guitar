@@ -542,9 +542,9 @@ class Song:
                     if path_node.positions[0].fret == -1:
                         p = path_node.positions[0]
                         path_node.positions[0] = Position(fret=path_node.fret,
-                                                                 string=p.string,
-                                                                 row=p.row,
-                                                                     note=p.note)
+                                                          string=p.string,
+                                                          row=p.row,
+                                                          note=p.note)
             Song.CACHE[self.file_name] = self
 
         return self._path

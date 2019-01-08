@@ -1,7 +1,7 @@
 import os
-os.environ["DISPLAY"] = ":0.0"
-os.environ["KIVY_WINDOW"] = "pygame"
-os.system("xrandr --size 1280x720")
+#os.environ["DISPLAY"] = ":0.0"
+#os.environ["KIVY_WINDOW"] = "pygame"
+#os.system("xrandr --size 1280x720")
 
 from kivy.app import App
 from kivy.core.window import Window
@@ -20,8 +20,8 @@ _yes_these_are_important = SongButton, SongViewer, IconButton, Piston, GuitarPla
 
 kivy.require("1.10.1")
 
-Window.fullscreen = True
-Window.size = (1280, 720)
+#Window.fullscreen = True
+#Window.size = (1280, 720)
 
 Builder.load_file("mainj.kv")
 

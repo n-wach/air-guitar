@@ -11,7 +11,7 @@ from GUI.rating_popup import RatingPopup
 
 class AutonomousMusicPlayer(Screen):
 
-    guitar = Pi.Guitar.Guitar(15, emulate_hardware=False)
+    guitar = Pi.Guitar.Guitar(15, emulate_hardware=True)
 
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)
@@ -28,6 +28,14 @@ class AutonomousMusicPlayer(Screen):
         self.is_playing = False
 
     def on_pre_enter(self):
+        if self.s:
+            self.s.stop = True
+            self.guitar.arduino.serial.status = 0
+        try:
+            self.s = Pi.Conductor.Song({"file_name": self.current_song}, self.guitar)
+        except FileNotFoundError:
+            print("File not found")
+            self.s.path()
         self.s.play_async()
         self.guitar_animation.start_tracking_pistons()
         self.set_song_title_and_image()
