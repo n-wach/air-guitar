@@ -44,7 +44,7 @@ class FretNode:
     def connect_to(self, nxt, timing_data):
         time = timing_data[self.fret][nxt.fret]
         log.debug("From {} to {} takes {}".format(self.fret, nxt.fret, time))
-        self.graph.add_edge(self, nxt, weight=time**3)
+        self.graph.add_edge(self, nxt, weight=time ** 3)
 
     def __hash__(self):
         return self.id
@@ -268,11 +268,14 @@ class Frame:
         return good
 
     def can_play_tab(self, tab):
-        strings = [0]*Guitar.NUM_STRINGS
+        strings = [0] * Guitar.NUM_STRINGS
 
         # given tab on same fret, we need to test strings do not collide
         for p in tab:
-            if (p.fret, p.row, p.string) in [(1, 2, 5), (1, 2, 4), (1, 2, 3), (2, 2, 5), (2, 2, 4), (2, 2, 3)]:
+            if (p.fret, p.row, p.string) in [
+                (1, 2, 5), (1, 2, 4), (1, 2, 3),
+                (2, 2, 5), (2, 2, 4), (2, 2, 3),
+                (3, 2, 3), (3, 2, 4), (3, 2, 5)]:
                 return False
             strings[p.string] += 1
         return max(strings) < 2
@@ -289,7 +292,8 @@ class Frame:
                 self.remove_note(note)
 
     def __str__(self):
-        return "Frame(rising={}, sustained={}, duration={})".format(self.rising_notes, self.sustained_notes, self.duration)
+        return "Frame(rising={}, sustained={}, duration={})".format(self.rising_notes, self.sustained_notes,
+                                                                    self.duration)
 
 
 class StandardizedMidiFile:
@@ -298,6 +302,7 @@ class StandardizedMidiFile:
      - Time is in seconds
      - Command alone describes on/off behaviour
     """
+
     def __init__(self, file_name):
         self.file_name = file_name
         self.raw_midi = mido.MidiFile(self.file_name)
@@ -327,7 +332,7 @@ class StandardizedMidiFile:
                 tempo = msg.tempo
             # sometimes midi files use note_on with velocity set to 0 to signal note_off...
             elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
-                self.messages.append(MidiMessage(msg.note, COMMAND_OFF,  duration if has_note else 0))
+                self.messages.append(MidiMessage(msg.note, COMMAND_OFF, duration if has_note else 0))
                 has_note = True
             elif msg.type == "note_on":
                 self.messages.append(MidiMessage(msg.note, COMMAND_ON, duration if has_note else 0))
@@ -442,7 +447,8 @@ class Song:
             self._path = None
             log.info("Reading file...")
             self.midi = StandardizedMidiFile(self.file_name)
-            self.midi.fit_between(Guitar.MIN_NOTE - (1 if guitar.play_mode == Guitar.PLAY_MODE_STRUM else 0), Guitar.MAX_NOTE, shift_override=self.shift_override)
+            self.midi.fit_between(Guitar.MIN_NOTE - (1 if guitar.play_mode == Guitar.PLAY_MODE_STRUM else 0),
+                                  Guitar.MAX_NOTE, shift_override=self.shift_override)
 
             self.graph = networkx.DiGraph()
 
@@ -542,9 +548,9 @@ class Song:
                     if path_node.positions[0].fret == -1:
                         p = path_node.positions[0]
                         path_node.positions[0] = Position(fret=path_node.fret,
-                                                                 string=p.string,
-                                                                 row=p.row,
-                                                                     note=p.note)
+                                                          string=p.string,
+                                                          row=p.row,
+                                                          note=p.note)
             Song.CACHE[self.file_name] = self
 
         return self._path
@@ -576,10 +582,10 @@ class Song:
                         current_notes = [n.note for n in path_node.frame.all_notes()]
                         for note in notes_on:
                             if note not in current_notes:
-                                output.send(mido.messages.Message("note_off", note=note))
+                                m = mido.messages.Message("note_off", note=note)
                         for note in current_notes:
                             if note not in notes_on:
-                                output.send(mido.messages.Message("note_on", note=note))
+                                m = mido.messages.Message("note_on", note=note)
                         notes_on = current_notes
                     if len(path_node.positions) == 0 and path.index(path_node) + 1 < len(path):
                         next_node = path[path.index(path_node) + 1]
@@ -598,15 +604,15 @@ class Song:
 
 
 if __name__ == "__main__":
-    g = Guitar(15, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
-
+    g = Guitar(16, play_mode=Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
     try:
         while True:
             i = input("Song? ")
             if i == "":
                 break
             try:
-                s = Song({"file_name": "../MidiFiles/" + i, "shift_override": input("Override shifter and preserve which notes? (upper or lower)")}, g)
+                s = Song({"file_name": "../MidiFiles/" + i,
+                          "shift_override": input("Override shifter and preserve which notes? (upper or lower)")}, g)
                 s.play_async()
                 input("Press enter to stop")
                 s.stop = True

@@ -350,7 +350,10 @@ def time_frets(guitar, t=0.25):
 
 
 if __name__ == "__main__":
-    g = Guitar(15)
+    g = Guitar(16)
+
+    g.go_through_pistons()
+    """
     while True:
         try:
             fret = int(input("fret?"))
@@ -359,4 +362,4 @@ if __name__ == "__main__":
             g.set_positions([Position(fret=fret, string=string, row=row, note=None)])
         except ValueError:
             g.set_positions([])
-
+    """
