@@ -1,0 +1,42 @@
+from kivy.properties import ObjectProperty
+from kivy.uix.behaviors import ButtonBehavior
+from kivy.uix.button import Button
+from kivy.uix.gridlayout import GridLayout
+from kivy.uix.widget import Widget
+
+
+class SongGridViewer(GridLayout):
+
+    song_grid = ObjectProperty(None)
+
+    def __init__(self, **kwargs):
+        super(SongGridViewer, self).__init__(**kwargs)
+        self.play_button = None
+        self.song_buttons = []
+
+    def generate_buttons(self, song_list):
+        self.song_grid.clear_widgets()
+        for song in song_list[0:4]:
+            sbutt = GridSongButton(song, on_press=self.play_song)
+            self.song_buttons.append(sbutt)
+            self.add_widget(sbutt)
+
+    def play_song(self, song_button):
+        print("playing" + str(song_button))
+
+
+class GridSongButton(ButtonBehavior, Widget):
+
+    album_art = ObjectProperty(None)
+    song_info = ObjectProperty(None)
+
+    def __init__(self, song, **kwargs):
+        super(GridSongButton, self).__init__(**kwargs)
+        self.song_file = song["file_name"]
+        try:
+            self.album_cover.source = "../Album Covers/Originals/" + song["album_cover"]
+        except KeyError:
+            self.album_cover.source = "../Album Covers/Resized/NoArt.jpg"
+        self.song_info.text = song["title"]
+
+

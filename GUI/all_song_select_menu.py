@@ -7,13 +7,13 @@ from kivy.uix.screenmanager import Screen
 import Pi.Conductor
 
 
-class SongSelectMenu(Screen):
+class AllSongSelectMenu(Screen):
 
     play_button = ObjectProperty(None)
     song_viewer = ObjectProperty(None)
 
     def __init__(self, **kwargs):
-        super(SongSelectMenu, self).__init__(**kwargs)
+        super(AllSongSelectMenu, self).__init__(**kwargs)
         song_file = open("../MidiFiles/songs.json")
         self.songs = json.loads(song_file.read())
         song_file.close()

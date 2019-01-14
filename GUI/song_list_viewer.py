@@ -5,20 +5,29 @@ from kivy.uix.scrollview import ScrollView
 from kivy.uix.widget import Widget
 
 
-class SongViewer(ScrollView):
+class SongListViewer(ScrollView):
 
     song_grid = ObjectProperty(None)
 
     def __init__(self, **kwargs):
-        super(SongViewer, self).__init__(**kwargs)
+        super(SongListViewer, self).__init__(**kwargs)
+        self._play_button = None
         self.play_button = None
         self.song_buttons = []
+
+    @property
+    def play_button(self):
+        return self._play_button
+
+    @play_button.setter
+    def play_button(self, value):
+        self._play_button = value
 
     def generate_buttons(self, song_list):
         self.song_grid.clear_widgets()
 
         for song in song_list:
-            sbutt = SongButton(song, on_press=self.select_song)
+            sbutt = ListSongButton(song, on_press=self.select_song)
             self.song_buttons.append(sbutt)
             self.song_grid.add_widget(sbutt)
 
@@ -37,28 +46,13 @@ class SongViewer(ScrollView):
             self.play_button.disabled = True
 
 
-class SelectableButton(Button):
-    def __init__(self, **kwargs):
-        super(SelectableButton, self).__init__(**kwargs)
-        self.is_selected = False
-        self.background_color = (1, 1, 1, 1)
-
-    def select(self):
-        self.is_selected = True
-        self.background_color = (1, 0, 0, 1)
-
-    def deselect(self):
-        self.is_selected = False
-        self.background_color = (1, 1, 1, 1)
-
-
-class SongButton(ButtonBehavior, Widget):
+class ListSongButton(ButtonBehavior, Widget):
 
     album_art = ObjectProperty(None)
     song_info = ObjectProperty(None)
 
     def __init__(self, song, **kwargs):
-        super(SongButton, self).__init__(**kwargs)
+        super(ListSongButton, self).__init__(**kwargs)
         self.song_file = song["file_name"]
         try:
             self.album_cover.source = "../Album Covers/Originals/" + song["album_cover"]
@@ -67,7 +61,6 @@ class SongButton(ButtonBehavior, Widget):
         self.song_info.text = song["title"]
         self.is_selected = False
         self.background_color = (1, 1, 1, 1)
-        self.height = 30
 
     def select(self):
         self.is_selected = True

@@ -1,8 +1,8 @@
 #kivy 1.10.1
 
-<SongSelectMenu>:
+<AllSongSelectMenu>:
 
-    song_viewer: SongViewer
+    song_viewer: SongListViewer
     play_button: PlayButton
 
     canvas:
@@ -50,7 +50,7 @@
         size_hint: .375, .1
         pos_hint: {"right": .9, "top": .975}
 
-    SongViewer:
-        id: SongViewer
+    SongListViewer:
+        id: SongListViewer
         size_hint: .8, .6
         pos_hint: {"center_x": .5, "top": .85}

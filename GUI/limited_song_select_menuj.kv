@@ -1,0 +1,34 @@
+#kivy 1.10.1
+
+<LimitedSongSelectMenu>:
+
+    song_viewer: SongGridViewer
+
+    SongGridViewer:
+        id: SongGridViewer
+        pos_hint: {"top": .85, "center_x": .5}
+        size_hint: .95, .8
+
+    Button:
+        id: AutonomousModeButton
+        text: "Autonomous Mode"
+        on_press: root.change_mode("autonomous")
+        background_color: 1, 1, 1, 1
+        background_normal: ''
+        color: 0, 0, 0, 1
+        bold: True
+        font_size: self.height / 3
+        size_hint: .375, .1
+        pos_hint: {"x": .1, "top": .975}
+
+    Button:
+        id: StrumModeButton
+        text: "Strum Mode"
+        #on_press: root.change_mode("strum")
+        background_color: 1, 1, 1, 1
+        background_normal: ''
+        color: 0, 0, 0, 1
+        bold: True
+        font_size: self.height / 3
+        size_hint: .375, .1
+        pos_hint: {"right": .9, "top": .975}
