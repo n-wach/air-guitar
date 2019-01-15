@@ -3,6 +3,7 @@ import json
 from kivy.clock import Clock
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
+from GUI.song_grid_viewer import SongGridViewer
 
 import Pi.Conductor
 

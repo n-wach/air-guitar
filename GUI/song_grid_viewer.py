@@ -7,15 +7,13 @@ from kivy.uix.widget import Widget
 
 class SongGridViewer(GridLayout):
 
-    song_grid = ObjectProperty(None)
-
     def __init__(self, **kwargs):
         super(SongGridViewer, self).__init__(**kwargs)
         self.play_button = None
         self.song_buttons = []
 
     def generate_buttons(self, song_list):
-        self.song_grid.clear_widgets()
+        self.clear_widgets()
         for song in song_list[0:4]:
             sbutt = GridSongButton(song, on_press=self.play_song)
             self.song_buttons.append(sbutt)
