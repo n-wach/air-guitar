@@ -15,7 +15,7 @@ class SongListViewer(ScrollView):
         self.play_button = None
         self.song_buttons = []
 
-    @property
+    @property  # is property for debugging purposes. remove when done.
     def play_button(self):
         return self._play_button
 
