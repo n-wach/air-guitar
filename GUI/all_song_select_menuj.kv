@@ -10,6 +10,11 @@
             rgba: 0, 0, 0, 1
         Rectangle:
             size: self.size
+
+    SongListViewer:
+        id: SongListViewer
+        size_hint: .8, .6
+        pos_hint: {"center_x": .5, "top": .85}
         
     Button:
         id: PlayButton
@@ -50,7 +55,10 @@
         size_hint: .375, .1
         pos_hint: {"right": .9, "top": .975}
 
-    SongListViewer:
-        id: SongListViewer
-        size_hint: .8, .6
-        pos_hint: {"center_x": .5, "top": .85}
+    # eventually add a timer that goes back to limited song select menu after like 5 mins of inactivity
+    IconButton:
+        source: "Images/BackButton.png"
+        on_press: root.manager.transition.direction = "right"
+        on_press: root.manager.current = "limited song select menu"
+        size_hint: .075, .2
+        pos_hint: {"right": .9, "y": 0}

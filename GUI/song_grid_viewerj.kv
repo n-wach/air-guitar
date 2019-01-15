@@ -1,7 +1,7 @@
 #kivy 1.10.1
 
 <SongGridViewer>:
-    cols: 2
+    rows: 1
     spacing: self.width * .0525
     size_hint: 1, None
 
@@ -10,8 +10,8 @@
         Color:
             rgba: 1, 1, 1, 1
         Rectangle:
-            size: self.size
-            pos: root.pos
+            size: self.height, self.height
+            pos: self.x + self.width/2 - self.height/2, self.y + self.height/2 - self.height/2
 
     album_cover: AlbumImage
     song_info: SongInfo
