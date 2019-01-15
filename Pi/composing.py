@@ -1,12 +1,24 @@
 import itertools
+import logging
+from collections import namedtuple
 
+import mido
 import networkx
 from music21.chord import Chord
 from music21.pitch import Pitch
 
-from Pi.conductor import ConductorException
-from Pi.hardware import Guitar, Position
-from Pi.new_conductor import StandardizedMidiSong
+import sys
+sys.setrecursionlimit(10000)
+
+import Pi.hardware
+
+log = logging.Logger("Composing", logging.DEBUG)
+
+MidiMessage = namedtuple("MidiMessage", ["note", "command", "duration"])
+
+
+class ComposingException(RuntimeError):
+    pass
 
 
 class Note:
@@ -27,6 +39,9 @@ class Note:
 
     def __init__(self, note):
         self.note = note
+
+    def __int__(self):
+        return self.note
 
     def __hash__(self):
         return self.note
@@ -49,73 +64,185 @@ class Note:
     def __gt__(self, other):
         return self.note.__gt__(other.note)
 
+
+class StandardizedMidiSong:
+    ON = 1
+    OFF = 0
+
+    """
+    This class turns MIDI files into a consistent format:
+     - Time is in seconds
+     - Command alone describes on/off behaviour
+    """
+    def __init__(self, file_name):
+        self.file_name = file_name
+        self.raw_midi = mido.MidiFile(self.file_name)
+        self.playable_messages = []
+        self.process()
+
+        # statistics
+        self.notes = None
+        self.min_note = None
+        self.max_note = None
+        self.update_note_stats()
+
+    def process(self):
+        tempo = 500000  # default MIDI tempo
+        ticks_per_beat = self.raw_midi.ticks_per_beat
+        # we only play the last track
+        try:
+            track = mido.merge_tracks(self.raw_midi.tracks)
+        except TypeError:
+            track = self.raw_midi.tracks[-1]
+
+        # used to removed silence at start of track
+        has_note = False
+
+        for msg in track:
+            duration = tempo * msg.time / ticks_per_beat / 1000000  # in seconds
+            if msg.type == "set_tempo":
+                tempo = msg.tempo
+            # sometimes midi files use note_on with velocity set to 0 to signal note_off...
+            elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
+                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.OFF,  duration if has_note else 0))
+                has_note = True
+            elif msg.type == "note_on":
+                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.ON, duration if has_note else 0))
+                has_note = True
+            else:
+                try:
+                    log.warning("Unrecognized msg: " + str(msg))
+                except AttributeError:
+                    log.warning("Unprintable message")
+
+    def update_note_stats(self):
+        self.notes = [message.note for message in self.playable_messages]
+        self.min_note = min(self.notes)
+        self.max_note = max(self.notes)
+
+    def shift_messages(self, offset):
+        new_messages = []
+        for m in self.playable_messages:
+            new_messages.append(MidiMessage(m.note + offset, m.command, m.duration))
+        self.playable_messages = new_messages
+        self.update_note_stats()
+
+    def get_notes_preserving_lower(self, min_, max_, octave=Note.NOTES_IN_OCTAVE):
+        octave_asymmetry = 0
+
+        while self.max_note > max_:
+            self.shift_messages(-Note.NOTES_IN_OCTAVE)
+
+        while self.min_note < min_:
+            self.shift_messages(Note.NOTES_IN_OCTAVE)
+
+        new_messages = []
+        for m in self.playable_messages:
+            n = m.note
+            while n and n > max_:
+                n -= octave
+                octave_asymmetry += 1
+            new_messages.append(MidiMessage(n, m.command, m.duration))
+
+        return new_messages, octave_asymmetry
+
+    def get_notes_preserving_upper(self, min_, max_, octave=Note.NOTES_IN_OCTAVE):
+        octave_asymmetry = 0
+
+        while self.min_note < min_:
+            self.shift_messages(Note.NOTES_IN_OCTAVE)
+
+        while self.max_note > max_:
+            self.shift_messages(-Note.NOTES_IN_OCTAVE)
+
+        new_messages = []
+        for m in self.playable_messages:
+            n = m.note
+            while n and n < min_:
+                n += octave
+                octave_asymmetry += 1
+            new_messages.append(MidiMessage(n, m.command, m.duration))
+
+        return new_messages, octave_asymmetry
+
+    def fit_between(self, min_, max_, shift_override=None):
+        #print(min_, max_)
+        if shift_override == "lower":
+            log.info("Shifter override: LOWER")
+            self.playable_messages = self.get_notes_preserving_lower(min_, max_)[0]
+        elif shift_override == "upper":
+            log.info("Shifter override: UPPER")
+            self.playable_messages = self.get_notes_preserving_upper(min_, max_)[0]
+        else:
+            p_l = self.get_notes_preserving_lower(min_, max_)
+            p_u = self.get_notes_preserving_upper(min_, max_)
+
+            if p_l[1] < p_u[1]:
+                log.info("Shifter decided lower: {} vs {}".format(p_l[1], p_u[1]))
+                self.playable_messages = p_l[0]
+            else:
+                log.info("Shifter decided upper: {} vs {}".format(p_l[1], p_u[1]))
+                self.playable_messages = p_u[0]
+
+
 class Simplifier:
     @staticmethod
     def simplify_frame(frame):
-        chord_pitches = []
-
-        # add all notes but the top pitch to our chord to be analyzed because the top pitch is probably the melody
-        for pitch in frame.all_notes():
-            chord_pitches.append(Pitch(Note.NOTES[pitch.note]))
+        chord_pitches = set(Pitch(midi=int(note)) for note in frame.all_notes)
 
         # removing top pitch
         # can use min(array of notes)
         top_pitch = max(chord_pitches)
+        # print(top_pitch, chord_pitches)
         chord_pitches.remove(top_pitch)
 
-        chord_pitches = set(chord_pitches)
+        if len(chord_pitches) == 0:
+            raise ComposingException("Simplifier cannot simplify a frame with only one note.")
+
+        # first step is to remove redundant notes
         chord = Chord(chord_pitches)
 
-        # first step for simplifying is removing duplicate notes. that's what the next block of code does
-        new_chord = chord.removeRedundantPitchClasses(inPlace=False).removeRedundantPitches(inPlace=False)
-        if chord_pitches != set(new_chord.pitches):
-            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord, top_pitch)
-            return
 
         # second step is to move every pitch besides the bass pitch to within an octave above the bass pitch
         # at this point, there are no redundant notes in the chord. Otherwise, this method would have already returned.
-
         new_chord = Simplifier.move_pitches_to_octave_above_bass(chord)
         if chord_pitches != set(new_chord.pitches):
-            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord, top_pitch)
+            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord.pitches + (top_pitch,))
             return
 
         # third step is to deal with funky chords that the aren't really very analyzable, and so will actually be
         # by the fourth step. I do this before the fourth step because the funky notes are less important than the core
         # notes of the chord that music21 can analyze.
-
         new_chord = Simplifier.remove_funky_notes_from_chord(chord)
         if chord_pitches != set(new_chord.pitches):
-            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord, top_pitch)
+            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord.pitches + (top_pitch,))
             return
 
         # fourth step is to remove the least musically important unique pitch.
-
         new_chord = Simplifier.remove_least_important_note(chord)
         if chord_pitches != set(new_chord.pitches):
-            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord, top_pitch)
+            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord.pitches + (top_pitch,))
             return
 
         # tried to simplify a frame with only one pitch, which is the melody pitch that was excluded in the beginning
-        raise ConductorException("Couldn't simplify further. Is the highest note not playable?")
+        raise ComposingException("Couldn't simplify further. Is the highest note not playable?")
 
     @staticmethod
-    def change_frame_notes_to_chord_and_melody(frame, chord, melody_note):
+    def change_frame_notes_to_chord_and_melody(frame, pitches):
         # in order to preserve the accuracy of the sustained_notes and rising_notes lists, we can only remove notes,
         # not add them.
 
         new_notes = []
-        for pitch in chord.pitches:
-            new_notes.append(pitch.nameWithOctave)
-        new_notes.append(melody_note.nameWithOctave)
+        for pitch in pitches:
+            new_notes.append(pitch.midi)
 
         old_notes = []
         for note in frame.all_notes:
-            old_notes.append(Note.NOTES[note.note])
+            old_notes.append(int(note))
 
         for note in old_notes:
             if note not in new_notes:
-                frame.end_note(Note(Pitch(note).midi))
+                frame.end_note(Note(note))
 
     @staticmethod
     def chords_are_equal(c1, c2):
@@ -162,14 +289,13 @@ class Frame:
         self.next_frame = None
         self.possible_tabs = []
         self.rising_notes = []
-        self.sustained_notes = previous_frame.all_notes if previous_frame is not None else []
+        self.sustained_notes = previous_frame.all_notes if previous_frame else []
 
-    def generate_tabs(self):
-        self.possible_tabs = Tabulator.tabulate_frame(self)
+    def generate_tabs(self, guitar):
+        self.possible_tabs = Tabulator.tabulate_frame(self, guitar)
         if len(self.possible_tabs) == 0:
             Simplifier.simplify_frame(self)
-            self.generate_tabs()
-
+            self.generate_tabs(guitar)
 
     @property
     def all_notes(self):
@@ -179,7 +305,10 @@ class Frame:
         self.next_frame = next_frame
 
     def start_note(self, note):
-        self.rising_notes.append(note)
+        if note not in self.rising_notes:
+            self.rising_notes.append(note)
+        if note in self.sustained_notes:
+            self.sustained_notes.remove(note)
 
     def end_note(self, note):
         if note in self.sustained_notes:
@@ -216,7 +345,7 @@ class Framer:
         frame_time = 0
 
         def new_frame(dt):
-            global frame_time
+            nonlocal frame_time
             frame_time += dt
             last_frame = frames[-1]
             new = Frame(dt, last_frame)
@@ -224,18 +353,18 @@ class Framer:
             frames.append(new)
 
         def extend_previous_frame(dt):
-            global frame_time
+            nonlocal frame_time
             frame_time += dt
-            frames[-1].duration += dt
+            frames[-2].duration += dt
 
         # Framer only cares about messages that pertain to notes we want to play
         for message in standard_midi.playable_messages:
             note = Note(message.note)
 
-            if len(frames[-1].sustained_notes) == 0 or message.duration > 0:
+            if message.duration > 0 or len(frames[-1].sustained_notes) == 0:
                 new_frame(message.duration)
 
-            if message.command == StandardizedMidiSong.COMMAND_ON:
+            if message.command == StandardizedMidiSong.ON:
                 if note in recent_up.keys():
                     last_up = recent_up[note]
                     time_since = frame_time - last_up
@@ -243,7 +372,7 @@ class Framer:
                         extend_previous_frame(Framer.MINIMUM_DURATION_UP - time_since)
                 frames[-1].start_note(note)
                 recent_down[note] = frame_time
-            elif message.command == StandardizedMidiSong.COMMAND_OFF:
+            elif message.command == StandardizedMidiSong.OFF:
                 if note in recent_down.keys():
                     last_down = recent_down[note]
                     time_since = frame_time - last_down
@@ -281,35 +410,34 @@ class Tabulation:
 
 class Tabulator:
     @staticmethod
-    def tabulate_frame(frame):
+    def tabulate_frame(frame, guitar):
 
         tabs = []
         if len(frame.all_notes) == 0:
             # we can play nothing from anywhere on the guitar...
-            for fret in Guitar.FRETS:
+            for fret in Pi.hardware.Guitar.FRETS:
                 fret_node = Tabulation(frame, fret, [])
                 tabs.append(fret_node)
             return tabs
         else:
-            if frame.previous:
-                previous_frets = [tab.fret for tab in frame.previous.possible_tabs]
+            if len(frame.sustained_notes) != 0:
+                previous_frets = [tab.fret for tab in frame.previous_frame.possible_tabs]
             else:
-                previous_frets = Guitar.FRETS
+                previous_frets = Pi.hardware.Guitar.FRETS
 
             # we can only play where we could play before
             for fret in previous_frets:
-                for tab in Tabulator.positions_for_notes_on_fret(fret, frame.all_notes):
-                    fret_node = Tabulation(frame, fret, tab)
-                    tabs.append(fret_node)
+                for tab in Tabulator.positions_for_notes_on_fret(fret, frame.all_notes, guitar):
+                    tabs.append(Tabulation(frame, fret, tab))
 
             return tabs
 
     @staticmethod
-    def positions_for_notes_on_fret(fret, notes):
+    def positions_for_notes_on_fret(fret, notes, guitar):
         playable_positions = []
         for note in notes:
             positions = []
-            for position in note.positions:
+            for position in guitar.get_positions_for_note(note):
                 if position.fret == -1 or position.fret == fret:
                     positions.append(position)
             if len(positions) == 0:
@@ -325,7 +453,7 @@ class Tabulator:
 
     @staticmethod
     def can_play_positions(positions):
-        strings = [0]*Guitar.NUM_STRINGS
+        strings = [0]*Pi.hardware.Guitar.NUM_STRINGS
         # given tab on same fret, we need to test strings do not collide
         for p in positions:
             strings[p.string] += 1
@@ -347,18 +475,20 @@ class Song:
         self.last_node = "last_node"
         self.graph.add_node(self.last_node)
 
-    def get_path(self):
+    def get_path(self, guitar):
         for frame in self.frames:
-            frame.generate_tabs()
-            for tab in frame.playable_tabs:
+            frame.generate_tabs(guitar)
+            for tab in frame.possible_tabs:
                 self.graph.add_node(tab)
-                if frame.previous:
-                    for previous_tab in frame.previous.playable_tabs:
-                        previous_tab.connect_to(tab, Guitar.TIMING_DATA)
+                if frame.previous_frame:
+                    for previous_tab in frame.previous_frame.possible_tabs:
+                        travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.fret][tab.fret]
+                        inherent_delay = frame.previous_frame.duration * 0.5
+                        self.graph.add_edge(previous_tab, tab, weight=(max(travel_time - inherent_delay, 0) ** 3))
                 else:
                     self.graph.add_edge(self.first_node, tab)
 
-        for tab in self.frames[-1].playable_tabs:
+        for tab in self.frames[-1].possible_tabs:
             self.graph.add_edge(tab, self.last_node, weight=1)
 
         # TODO assign fret to Positions with fret=-1 to make Guitar happy

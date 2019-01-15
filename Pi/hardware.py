@@ -1,3 +1,4 @@
+import copy
 import json
 from collections import namedtuple
 from time import sleep, time
@@ -23,6 +24,9 @@ class Position:
         else:
             return self.fret == other.fret and self.row == other.row and self.string == other.string
 
+    def __repr__(self):
+        return "<Position f{}, s{}, r{}>".format(self.fret, self.string, self.row)
+
 
 class Guitar:
     """
@@ -41,9 +45,9 @@ class Guitar:
     with open(TIMING_DATA_PATH, "r") as file:
         TIMING_DATA = json.loads(file.read())
 
-    PLAY_MODE_HAMMER = 0
-    PLAY_MODE_STRUM = 1
-    PLAY_MODE_MUTE_HAMMER = 2
+    PLAY_MODE_HAMMER = "hammer"
+    PLAY_MODE_STRUM = "strum"
+    PLAY_MODE_MUTE_HAMMER = "mute_hammer"
 
     NUM_STRINGS = 6
     STRINGS = [0, 1, 2, 3, 4, 5]
@@ -73,7 +77,7 @@ class Guitar:
 
     # in PLAY_MODE_STRUM, we can play 1 lower (subtract 1)
     MIN_NOTE = min(REAR_STRING_NOTES) + 1
-    MAX_NOTE = max(REAR_STRING_NOTES) + max(FRETS) + max(ROWS)
+    MAX_NOTE = max(REAR_STRING_NOTES) + max(FRETS) + max(ROWS) - 1
 
     MUTE_DELAY = 0.1
     MUTE_PISTONS = [18, 19, 20, 21, 22, 23]
@@ -101,7 +105,7 @@ class Guitar:
         self.play_mode = play_mode
 
         # positions != last_values to force retransmission
-        self.last_values = [None] * Guitar.ALL_PISTONS
+        self.last_values = [True] * Guitar.ALL_PISTONS
         self.last_out = None
         self.positions = []
         self.current_fret = Guitar.NUM_FRETS - 1
@@ -140,8 +144,9 @@ class Guitar:
                     self.guitar = guitar
 
                 def go_to(self, pos, tolerance):
-                    print("Emulated go_to", pos, tolerance)
-                    sleep(Guitar.TIMING_DATA[self.guitar.current_fret][self.guitar.desired_fret])
+                    t = Guitar.TIMING_DATA[self.guitar.current_fret][self.guitar.desired_fret]
+                    print("Emulated go_to {} in {}".format(pos, t))
+                    sleep(t)
 
                 def get_pos(self):
                     return Guitar.FRET_POSITIONS[self.guitar.current_fret]
@@ -174,25 +179,25 @@ class Guitar:
 
     def get_positions_for_note(self, note):
         if note in self.note_position_cache.keys():
-            return self.note_position_cache[note]
+            return copy.deepcopy(self.note_position_cache[note])
         else:
             positions = []
 
             for string in range(Guitar.NUM_STRINGS):
                 rear_note = Guitar.REAR_STRING_NOTES[string]
                 if self.play_mode == Guitar.PLAY_MODE_STRUM and note.note == rear_note:
-                    return [Position(-1, string, -1, self)]
+                    return [Position(-1, string, -1, note)]
                 for row in range(Guitar.NUM_ROWS):
                     fret = note.note - rear_note - row
                     if 0 < fret < Guitar.NUM_FRETS:
-                        p = Position(string=string, fret=fret, row=row, note=self)
+                        p = Position(fret, string, row, note)
                         positions.append(p)
 
             for position in positions:
                 if positions in Guitar.BAD_POSITIONS:
                     positions.remove(position)
 
-            self.note_position_cache[note] = positions
+            self.note_position_cache[note] = copy.deepcopy(positions)
             return positions
 
     def go_to_fret(self, fret, assert_pistons_up=True):
