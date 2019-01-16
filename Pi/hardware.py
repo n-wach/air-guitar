@@ -1,6 +1,4 @@
-import copy
 import json
-from collections import namedtuple
 from time import sleep, time
 
 """
@@ -18,11 +16,11 @@ class Position:
         self.row = row
         self.note = note
 
+    def __hash__(self):
+        return hash((self.fret, self.string, self.row))
+
     def __eq__(self, other):
-        if not isinstance(other, Position):
-            return False
-        else:
-            return self.fret == other.fret and self.row == other.row and self.string == other.string
+        return isinstance(other, Position) and self.fret == other.fret and self.row == other.row and self.string == other.string
 
     def __repr__(self):
         return "<Position f{}, s{}, r{}>".format(self.fret, self.string, self.row)
@@ -67,12 +65,15 @@ class Guitar:
     REAR_STRING_NOTES = [40, 45, 50, 55, 59, 64]
 
     BAD_POSITIONS = [
-        Position(1, 2, 5),
-        Position(1, 2, 4),
-        Position(1, 2, 3),
-        Position(2, 2, 5),
-        Position(2, 2, 4),
-        Position(2, 2, 3)
+        Position(1, 5, 2),
+        Position(1, 4, 2),
+        Position(1, 3, 2),
+        Position(1, 2, 2),
+        Position(2, 5, 2),
+        Position(2, 4, 2),
+        Position(2, 3, 2),
+        Position(2, 2, 2),
+        Position(3, 4, 2)
     ]
 
     # in PLAY_MODE_STRUM, we can play 1 lower (subtract 1)
@@ -179,7 +180,7 @@ class Guitar:
 
     def get_positions_for_note(self, note):
         if note in self.note_position_cache.keys():
-            return copy.deepcopy(self.note_position_cache[note])
+            return self.note_position_cache[note]
         else:
             positions = []
 
@@ -194,11 +195,11 @@ class Guitar:
                         positions.append(p)
 
             for position in positions:
-                if positions in Guitar.BAD_POSITIONS:
+                if position in Guitar.BAD_POSITIONS:
                     positions.remove(position)
 
-            self.note_position_cache[note] = copy.deepcopy(positions)
-            return positions
+            self.note_position_cache[note] = tuple(positions)
+            return self.note_position_cache[note]
 
     def go_to_fret(self, fret, assert_pistons_up=True):
         if self.current_fret == fret:

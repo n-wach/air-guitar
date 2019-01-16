@@ -1,13 +1,12 @@
 import itertools
 import logging
-from collections import namedtuple
-
 import mido
 import networkx
+import sys
+from collections import namedtuple
 from music21.chord import Chord
 from music21.pitch import Pitch
 
-import sys
 sys.setrecursionlimit(10000)
 
 import Pi.hardware
@@ -355,7 +354,7 @@ class Framer:
         def extend_previous_frame(dt):
             nonlocal frame_time
             frame_time += dt
-            frames[-2].duration += dt
+            frames[-1].duration += dt
 
         # Framer only cares about messages that pertain to notes we want to play
         for message in standard_midi.playable_messages:
@@ -483,8 +482,7 @@ class Song:
                 if frame.previous_frame:
                     for previous_tab in frame.previous_frame.possible_tabs:
                         travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.fret][tab.fret]
-                        inherent_delay = frame.previous_frame.duration * 0.5
-                        self.graph.add_edge(previous_tab, tab, weight=(max(travel_time - inherent_delay, 0) ** 3))
+                        self.graph.add_edge(previous_tab, tab, weight=travel_time)
                 else:
                     self.graph.add_edge(self.first_node, tab)
 
