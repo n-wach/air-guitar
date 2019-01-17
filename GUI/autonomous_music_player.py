@@ -41,7 +41,6 @@ class AutonomousMusicPlayer(Screen):
         self.set_song_title_and_image()
 
     def set_song_title_and_image(self):
-        return
         with open("../MidiFiles/songs.json", "r") as song_file:
             songs = json.loads(song_file.read())
         current_song_file_name_only = self.current_song[self.current_song.rfind('/')+1:]
@@ -57,10 +56,10 @@ class AutonomousMusicPlayer(Screen):
                 self.song_title_label.text = song_info_from_file[0]["title"]
             except KeyError:
                 self.song_title_label.text = current_song_file_name_only
-            '''try:
+            try:
                 self.album_cover_image.source = "../Album Covers/Originals/" + song_info_from_file[0]["album_cover"]
             except KeyError:
-                self.album_cover_image.source = "../Album Art/Originals/NoArt.jpg"'''
+                self.album_cover_image.source = "../Album Art/Originals/NoArt.jpg"
 
     def on_leave(self):
         if self.s:
