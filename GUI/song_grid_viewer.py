@@ -15,12 +15,9 @@ class SongGridViewer(GridLayout):
     def generate_buttons(self, song_list):
         self.clear_widgets()
         for song in song_list[0:4]:
-            sbutt = GridSongButton(song, on_press=self.play_song)
+            sbutt = GridSongButton(song)
             self.song_buttons.append(sbutt)
             self.add_widget(sbutt)
-
-    def play_song(self, song_button):
-        print("playing" + str(song_button))
 
 
 class GridSongButton(ButtonBehavior, Widget):
@@ -36,5 +33,9 @@ class GridSongButton(ButtonBehavior, Widget):
         except KeyError:
             self.album_cover.source = "../Album Covers/Resized/NoArt.jpg"
         self.song_info.text = song["title"]
+
+    def play_song(self):
+        self.parent.parent.parent.get_screen("autonomous music player").current_song = "../MidiFiles/" + self.song_file
+        self.parent.parent.parent.current = "loading screen"
 
 

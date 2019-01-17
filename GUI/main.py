@@ -15,6 +15,8 @@ from GUI.limited_song_select_menu import LimitedSongSelectMenu
 from GUI.loading_screen import LoadingScreen
 from kivy.uix.screenmanager import ScreenManager
 from kivy.lang import Builder
+from kivy.clock import Clock
+from kivy.properties import StringProperty
 import kivy
 
 _yes_these_are_important = ListSongButton, SongListViewer, IconButton, Piston, GuitarPlayingAnimation
@@ -27,10 +29,21 @@ kivy.require("1.10.1")
 Builder.load_file("mainj.kv")
 
 
+class ScreenManagerWithHistory(ScreenManager):
+
+    def __init__(self, **kwargs):
+        super(ScreenManagerWithHistory, self).__init__(**kwargs)
+        self.screen_history = []
+        self.bind(current=self.update_screen_history)
+
+    def update_screen_history(self, screen_object, new_value):
+        self.screen_history.append(new_value)
+
+
 class MainApp(App):
     
     def build(self):
-        sm = ScreenManager()
+        sm = ScreenManagerWithHistory()
         sm.add_widget(AllSongSelectMenu(name="all song select menu"))
         sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
         sm.add_widget(LoadingScreen(name="loading screen"))
