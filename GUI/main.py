@@ -13,7 +13,7 @@ from GUI.piston import Piston
 from GUI.guitar_playing_animation import GuitarPlayingAnimation
 from GUI.limited_song_select_menu import LimitedSongSelectMenu
 from GUI.loading_screen import LoadingScreen
-from kivy.uix.screenmanager import ScreenManager
+from kivy.uix.screenmanager import ScreenManager, ScreenManagerException
 from kivy.lang import Builder
 from kivy.clock import Clock
 from kivy.properties import StringProperty
@@ -41,15 +41,28 @@ class ScreenManagerWithHistory(ScreenManager):
 
 
 class MainApp(App):
-    
+
+    def __init__(self, **kwargs):
+        super(MainApp, self).__init__(*kwargs)
+        self.sm = None
+
     def build(self):
-        sm = ScreenManagerWithHistory()
-        sm.add_widget(AllSongSelectMenu(name="all song select menu"))
-        sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
-        sm.add_widget(LoadingScreen(name="loading screen"))
-        sm.add_widget(LimitedSongSelectMenu(name="limited song select menu"))
-        sm.current = "limited song select menu"
-        return sm
+        self.sm = ScreenManagerWithHistory()
+        self.sm.add_widget(AllSongSelectMenu(name="all song select menu"))
+        self.sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
+        self.sm.add_widget(LoadingScreen(name="loading screen"))
+        self.sm.add_widget(LimitedSongSelectMenu(name="limited song select menu"))
+        self.sm.current = "limited song select menu"
+        return self.sm
+
+    def on_stop(self):
+        try:
+            music_player = self.sm.get_screen("autonomous music player")
+        except ScreenManagerException:
+            return
+        if music_player.s:
+            music_player.s.stop = True
+            music_player.guitar.arduino.serial.status = 0
 
 
 if __name__ == "__main__":

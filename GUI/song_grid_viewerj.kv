@@ -24,12 +24,15 @@
         Image:
             id: AlbumImage
             pos_hint: {"top": 1, "center_x": .5}
-            size_hint: 1, .8
+            size_hint: 1, .75
 
         Label:
             id: SongInfo
-            pos_hint: {"center_x": .5, "top": .2}
-            size_hint: 1, .2
+            pos_hint: {"center_x": .5, "top": .25}
+            size_hint: 1, .25
             bold: True
             color: 0, 0, 0, 1
-            font_size: self.height / 2
+            font_size: self.height *0.4
+            text_size: self.size
+            halign: 'center'
+            valign: 'center'
