@@ -29,10 +29,24 @@ class AllSongSelectMenu(Screen):
 
         self.mode = ""
         self.song_viewer.play_button = self.play_button
+        self.return_scheduler = None
         self.change_mode("autonomous")
 
     def on_pre_enter(self):
         self.song_viewer.deselect_buttons()
+        self.return_scheduler = Clock.schedule_once(self.return_to_limited_song_select_menu, 300)
+
+    def on_touch_down(self, touch):
+        super(AllSongSelectMenu, self).on_touch_down(touch)
+        Clock.unschedule(self.return_scheduler)
+        self.return_scheduler = Clock.schedule_once(self.return_to_limited_song_select_menu, 300)
+
+    def on_leave(self, *args):
+        Clock.unschedule(self.return_scheduler)
+
+    def return_to_limited_song_select_menu(self, *args):
+        self.manager.transition.direction = "right"
+        self.manager.current = "limited song select menu"
 
     def change_mode(self, mode):
         if mode == self.mode:
