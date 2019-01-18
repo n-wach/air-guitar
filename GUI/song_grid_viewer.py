@@ -36,7 +36,9 @@ class GridSongButton(ButtonBehavior, Widget):
 
     def play_song(self):
         sm = self.parent.parent.parent
-        sm.get_screen("autonomous music player").current_song = "../MidiFiles/" + self.song_file
+        music_manager = sm.get_screen("autonomous music player")
+        music_manager.current_song = "../MidiFiles/" + self.song_file
+        music_manager.previous_song_select_menu = "limited song select menu"
         sm.transition.direction = "left"
         sm.current = "loading screen"
 

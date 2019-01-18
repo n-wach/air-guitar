@@ -6,8 +6,8 @@ from GUI.icon_button import IconButton
 class RatingPopup(ModalView):
     def __init__(self, **kwargs):
         super(RatingPopup, self).__init__(**kwargs)
-        for i in range(1, 5):
-            self.rating_stars.add_widget(StarButton())
+        # for i in range(1, 5):
+        #     self.rating_stars.add_widget(StarButton())
 
 
 class StarButton(IconButton):

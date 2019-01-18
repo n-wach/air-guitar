@@ -4,21 +4,44 @@
     size: root.size
     pos: root.pos
     title: "Rating"
-    rating_stars: RatingStars
+    #rating_stars: RatingStars
     on_dismiss: print("dismissed")
     rating: None
 
     FloatLayout:
+        #canvas:
+        #    Color:
+        #        rgba: 1, 0, 1, .5
+        #    Rectangle:
+        #        size: self.size
+        #        pos: self.pos
+
         size: self.parent.size
         pos: self.parent.pos
         BoxLayout:
+            canvas:
+                Color:
+                    rgba: 1, 0, 0, .5
+                Rectangle:
+                    size: self.size
+                    pos: self.pos
             id: RatingStars
             orientation: "horizontal"
             size_hint: .8, .4
-            center: root.center
+            pos_hint: {"center": (.5, .7)}
+
         Button:
             size_hint: 0.2, 0.2
             text: "Close"
             pos_hint: {"right": 0.9, "y": 0.1}
             on_press: root.dismiss()
+
+<StarButton>:
+    canvas:
+        Color:
+            rgb:
+                1, 1, 0
+        Mesh:
+            vertices: [0, 0, 1, 1, 100, 100, 1, 1, 100, 0, 1, 1]
+            indices: [0, 1, 2]
 

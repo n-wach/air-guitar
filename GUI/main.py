@@ -29,17 +29,6 @@ kivy.require("1.10.1")
 Builder.load_file("mainj.kv")
 
 
-class ScreenManagerWithHistory(ScreenManager):
-
-    def __init__(self, **kwargs):
-        super(ScreenManagerWithHistory, self).__init__(**kwargs)
-        self.screen_history = []
-        self.bind(current=self.update_screen_history)
-
-    def update_screen_history(self, screen_object, new_value):
-        self.screen_history.append(new_value)
-
-
 class MainApp(App):
 
     def __init__(self, **kwargs):
@@ -47,12 +36,12 @@ class MainApp(App):
         self.sm = None
 
     def build(self):
-        self.sm = ScreenManagerWithHistory()
+        self.sm = ScreenManager()
         self.sm.add_widget(AllSongSelectMenu(name="all song select menu"))
         self.sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
         self.sm.add_widget(LoadingScreen(name="loading screen"))
         self.sm.add_widget(LimitedSongSelectMenu(name="limited song select menu"))
-        self.sm.current = "limited song select menu"
+        self.sm.current = "autonomous music player"
         return self.sm
 
     def on_stop(self):

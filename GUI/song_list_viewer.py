@@ -64,7 +64,9 @@ class ListSongButton(ButtonBehavior, Widget):
 
     def select(self):
         self.is_selected = True
-        self.parent.parent.parent.parent.get_screen("autonomous music player").current_song = "../MidiFiles/"+self.song_file
+        music_manager = self.parent.parent.parent.parent.get_screen("autonomous music player")
+        music_manager.get_screen("autonomous music player").current_song = "../MidiFiles/"+self.song_file
+        music_manager.previous_song_select_menu = "all song select menu"
         self.background_color = (1, 0, 0, 1)
 
     def deselect(self):

@@ -34,8 +34,7 @@
 
         IconButton:
             source: "Images/StopButton.png"
-            # need 2 screens back (-3) because 1 back is loading screen
-            on_press: root.manager.current = root.manager.screen_history[-3]
+            on_press: root.manager.current = root.previous_song_select_menu
             on_press: root.manager.transition.direction = "right"
 
     Label:

@@ -16,14 +16,15 @@ class AutonomousMusicPlayer(Screen):
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)
     song_title_label = ObjectProperty(None)
-    #album_cover_image = ObjectProperty(None)
+    album_cover_image = ObjectProperty(None)
 
     def __init__(self, **kwargs):
         super(AutonomousMusicPlayer, self).__init__(**kwargs)
         self.size = Window.size
         self.mode = "playing"
         # current song is path to the midi file that the song is made from
-        self.current_song = "Song"
+        self.current_song = "Unknown"
+        self.previous_song_select_menu = "limited song select menu"
         self.s = None
         self.is_playing = False
 
@@ -35,8 +36,8 @@ class AutonomousMusicPlayer(Screen):
             self.s = Pi.Conductor.Song({"file_name": self.current_song}, self.guitar)
         except FileNotFoundError:
             print("File not found")
-            self.s.path()
-        self.s.play_async()
+            #self.s.path()
+        #self.s.play_async()
         self.guitar_animation.start_tracking_pistons()
         self.set_song_title_and_image()
 
@@ -68,6 +69,8 @@ class AutonomousMusicPlayer(Screen):
         self.guitar_animation.stop_tracking_pistons()
         self.is_playing = False
 
+        self.get_user_rating()
+
     def toggle_pause_play(self):
         if self.mode == "playing":
             self.music_manager.pause_play_button.source = "Images/PlayButton.png"
@@ -81,7 +84,7 @@ class AutonomousMusicPlayer(Screen):
     def get_user_rating(self):
         RatingPopup(on_dismiss=self.record_statistics).open()
 
-    def record_statistics(self, popup, song_finished=False):
+    def record_statistics(self, popup):
         user_rating = popup.rating
         try:
             with open("../MidiFiles/song_statistics.json", "r") as song_file:
@@ -91,7 +94,7 @@ class AutonomousMusicPlayer(Screen):
         if self.current_song not in songs:
             songs[self.current_song] = {"play_instances": [], "num_plays": 0, "avg_rating": None}
 
-        statistics_to_be_added = {"did_finish": song_finished, "duration": 0, "rating": user_rating}
+        statistics_to_be_added = {"duration": 0, "rating": user_rating, "date_played": None}
 
         try:
             songs[self.current_song]["play_instances"].append(statistics_to_be_added)
@@ -115,8 +118,5 @@ class AutonomousMusicPlayer(Screen):
 
         with open("../MidiFiles/song_statistics.json", "w+") as song_file:
             song_file.write(json.dumps(songs))
-
-        self.manager.transition.direction = "right"
-        self.manager.current = "song select menu"
 
         return False
