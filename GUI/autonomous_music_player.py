@@ -62,7 +62,7 @@ class AutonomousMusicPlayer(Screen):
             except KeyError:
                 self.album_cover_image.source = "../Album Art/Originals/NoArt.jpg"
 
-    def on_leave(self):
+    def on_pre_leave(self):
         if self.s:
             self.s.stop = True
         self.guitar.arduino.serial.status = 0
