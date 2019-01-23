@@ -2,12 +2,8 @@ from kivy.uix.modalview import ModalView
 from kivy.uix.widget import Widget
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.properties import ObjectProperty, NumericProperty
-from kivy.graphics import Color, Mesh, Rectangle
+from kivy.graphics import Color, Mesh
 from math import cos, sin, pi
-from kivy.clock import Clock
-from functools import partial
-
-from GUI.icon_button import IconButton
 
 
 class RatingPopup(ModalView):
@@ -21,9 +17,16 @@ class RatingPopup(ModalView):
             butt = StarButton(rating_value=i+1, on_release=self.set_rating)
             self.rating_stars.add_widget(butt)
             self.star_buttons.append(butt)
+        self.set_rating(1)
 
-    def set_rating(self, button):
-        new_rating = button.rating_value
+    def set_rating(self, rater):
+        if isinstance(rater, StarButton):
+            new_rating = rater.rating_value
+        elif isinstance(rater, int):
+            new_rating = rater
+        else:
+            raise TypeError
+
         if new_rating == self.rating:
             return
 
