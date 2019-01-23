@@ -1,10 +1,15 @@
 import logging
 import math
-import mido
 import os
 import pickle
+import sys
+from collections import namedtuple
+from genericpath import isfile
+from os.path import join
 from threading import Thread
 from time import sleep, time
+
+import mido
 
 import Pi.composing
 import Pi.hardware
@@ -43,9 +48,9 @@ class PathNode:
 
 
 class SongCache:
-    DISABLE_CACHE = True
+    DISABLE_CACHE = False
 
-    CACHE_VERSION = "1.1"
+    CACHE_VERSION = "1.0"
     CACHE_PATH_PREFIX = "../Paths/"
     LASTEST_CACHE = CACHE_PATH_PREFIX + "v{}".format(CACHE_VERSION)
 
@@ -67,8 +72,7 @@ class SongCache:
 
             path = []
             for tab in pathed_tabulations:
-                if tab.duration != 0:
-                    path.append(PathNode(tab))
+                path.append(PathNode(tab))
             if not SongCache.DISABLE_CACHE:
                 with open(cached_path, "wb+") as file:
                     pickle.dump(path, file)
@@ -113,8 +117,6 @@ class Conductor:
             start_time = time()
 
             for path_node in path:
-                if path_node.duration == 0:
-                    continue
                 time_remaining -= path_node.duration
                 log.info(path_node)
                 move_time = time() - start_time
@@ -172,7 +174,7 @@ class Conductor:
             if Conductor.HARDWARE_GUITAR:
                 return Conductor.HARDWARE_GUITAR
             else:
-                Conductor.HARDWARE_GUITAR = Pi.hardware.Guitar(15, play_mode=Pi.hardware.Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
+                Conductor.HARDWARE_GUITAR = Pi.hardware.Guitar(15, play_mode=Pi.hardware.Guitar.PLAY_MODE_HAMMER, emulate_hardware=True)
                 return Conductor.HARDWARE_GUITAR
 
     @staticmethod
@@ -205,5 +207,8 @@ class Conductor:
 
 
 if __name__ == '__main__':
-    Conductor.interactive()
+    g = Conductor.get_guitar(True)
+    midi_files = [f for f in os.listdir("../MidiFiles/") if isfile(join("../MidiFiles/", f)) and f.split(".")[1] in ["mid", "midi"]]
+    SongCache.populate_cache(midi_files, g)
+    Conductor.interactive(emulated=True)
 
