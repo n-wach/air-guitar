@@ -29,6 +29,7 @@ class RatingPopup(ModalView):
 
         if new_rating == self.rating:
             return
+        self.rating = new_rating
 
         self.deselect_stars()
         for i in range(new_rating):

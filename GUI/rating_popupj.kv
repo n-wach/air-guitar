@@ -14,12 +14,6 @@
         rating_stars: RatingStars
 
         BoxLayout:
-            canvas:
-                Color:
-                    rgba: 1, 0, 0, .5
-                Rectangle:
-                    size: self.size
-                    pos: self.pos
             id: RatingStars
             orientation: "horizontal"
             size_hint: .8, .4
@@ -29,6 +23,12 @@
         FormattedButton:
             size_hint: 0.2, 0.2
             text: "Close"
-            pos_hint: {"right": 0.9, "y": 0.1}
+            pos_hint: {"x": 0.1, "y": 0.1}
             on_press: root.rating = None
+            on_press: root.dismiss()
+
+        FormattedButton:
+            size_hint: 0.2, 0.2
+            text: "Submit"
+            pos_hint: {"right": 0.9, "y": 0.1}
             on_press: root.dismiss()

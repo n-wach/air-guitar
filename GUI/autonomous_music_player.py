@@ -1,6 +1,7 @@
 # from guitar_playing_animation import GuitarPlayingAnimation
 import json
 from json import JSONDecodeError
+from datetime import datetime
 
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
@@ -100,7 +101,7 @@ class AutonomousMusicPlayer(Screen):
         if self.current_song not in songs:
             songs[self.current_song] = {"play_instances": [], "num_plays": 0, "avg_rating": None}
 
-        statistics_to_be_added = {"duration": 0, "rating": user_rating, "date_played": None}
+        statistics_to_be_added = {"duration": 0, "rating": user_rating, "date_played": datetime.today().strftime("%d-%B-%Y %H:%M:%S")}
 
         try:
             songs[self.current_song]["play_instances"].append(statistics_to_be_added)
@@ -123,7 +124,7 @@ class AutonomousMusicPlayer(Screen):
             songs[self.current_song]["avg_rating"] = None
 
         with open("../MidiFiles/song_statistics.json", "w+") as song_file:
-            song_file.write(json.dumps(songs))
+            song_file.write(json.dumps(songs, indent=4, sort_keys=True))
 
     @staticmethod
     def archive_file(file, appended_text="", relative_directory="."):
