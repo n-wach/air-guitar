@@ -1,5 +1,6 @@
 # from guitar_playing_animation import GuitarPlayingAnimation
 import json
+from json import JSONDecodeError
 
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
@@ -88,7 +89,12 @@ class AutonomousMusicPlayer(Screen):
         user_rating = popup.rating
         try:
             with open("../MidiFiles/song_statistics.json", "r") as song_file:
-                songs = json.loads(song_file.read())
+                try:
+                    songs = json.loads(song_file.read())
+                except JSONDecodeError:
+                    self.archive_file(song_file, appended_text="(error occurred while reading this statistics file)",
+                                      relative_directory="./unreadable_song_statistics")
+                    raise FileNotFoundError
         except FileNotFoundError:
             songs = {}
         if self.current_song not in songs:
@@ -119,4 +125,9 @@ class AutonomousMusicPlayer(Screen):
         with open("../MidiFiles/song_statistics.json", "w+") as song_file:
             song_file.write(json.dumps(songs))
 
-        return False
+    @staticmethod
+    def archive_file(file, appended_text="", relative_directory="."):
+        # TODO make this
+        # must be recursive so that it preserves other archived files of the same name
+        # store them in a separate folder that can be specified
+        pass
