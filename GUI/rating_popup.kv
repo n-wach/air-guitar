@@ -8,16 +8,11 @@
     rating: None
 
     FloatLayout:
-        #canvas:
-        #    Color:
-        #        rgba: 1, 0, 1, .5
-        #    Rectangle:
-        #        size: self.size
-        #        pos: self.pos
 
         size: self.parent.size
         pos: self.parent.pos
         rating_stars: RatingStars
+
         BoxLayout:
             canvas:
                 Color:
@@ -29,6 +24,7 @@
             orientation: "horizontal"
             size_hint: .8, .4
             pos_hint: {"center": (.5, .7)}
+            spacing: self.width / 50
 
         Button:
             size_hint: 0.2, 0.2

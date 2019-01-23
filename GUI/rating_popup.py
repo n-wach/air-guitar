@@ -1,7 +1,7 @@
 from kivy.uix.modalview import ModalView
 from kivy.uix.widget import Widget
 from kivy.uix.behaviors import ButtonBehavior
-from kivy.properties import ObjectProperty
+from kivy.properties import ObjectProperty, NumericProperty
 from kivy.graphics import Color, Mesh, Rectangle
 from math import cos, sin, pi
 from kivy.clock import Clock
@@ -11,21 +11,39 @@ from GUI.icon_button import IconButton
 
 
 class RatingPopup(ModalView):
+
+    rating = NumericProperty(None)
+
     def __init__(self, **kwargs):
         super(RatingPopup, self).__init__(**kwargs)
         self.star_buttons = []
         for i in range(5):
-            butt = StarButton(pos=(100, 100))#pos_hint={"center_x": 0.5, "center_y": 0.5})
+            butt = StarButton(rating_value=i+1, on_release=self.set_rating)
             self.rating_stars.add_widget(butt)
             self.star_buttons.append(butt)
+
+    def set_rating(self, button):
+        new_rating = button.rating_value
+        if new_rating == self.rating:
+            return
+
+        self.deselect_stars()
+        for i in range(new_rating):
+            self.star_buttons[i].select()
+
+    def deselect_stars(self):
+        for star in self.star_buttons:
+            star.deselect()
 
 
 class StarButton(ButtonBehavior, Widget):
 
-    star_color = ObjectProperty((1, 1, 0))
+    star_color = ObjectProperty((1, 1, 1))
 
-    def __init__(self, **kwargs):
+    def __init__(self, rating_value=None, **kwargs):
         super(StarButton, self).__init__(**kwargs)
+
+        self.rating_value = rating_value
 
         self.bind(star_color=lambda obj, nv: self.update_star())
         self.bind(pos=lambda obj, nv: self.update_star())
@@ -53,3 +71,10 @@ class StarButton(ButtonBehavior, Widget):
         indices.append(1)
 
         return Mesh(vertices=vertices, indices=indices, mode="triangle_fan")
+
+    def select(self):
+        self.star_color = (1, 1, 0)
+
+    def deselect(self):
+        self.star_color = (1, 1, 1)
+
