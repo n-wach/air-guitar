@@ -5,7 +5,7 @@ from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
 from GUI.song_grid_viewer import SongGridViewer
 
-import Pi.Conductor
+import Pi.conductor
 
 
 class LimitedSongSelectMenu(Screen):
@@ -18,6 +18,14 @@ class LimitedSongSelectMenu(Screen):
         self.songs = json.loads(song_file.read())
         song_file.close()
         self.songs = sorted(self.songs, key=lambda kv: kv["title"])
+
+        def foo(t):
+            music_player = self.manager.get_screen("autonomous music player")
+            for s in self.songs:
+                song = Pi.conductor.Song({"file_name": "../MidiFiles/" + s["file_name"]}, music_player.guitar)
+                song.path()
+
+        Clock.schedule_once(foo)
 
         self.mode = ""
         self.change_mode("autonomous")

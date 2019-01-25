@@ -1,8 +1,8 @@
 from kivy.clock import Clock
 from kivy.uix.screenmanager import Screen
 
-import Pi.Conductor
-import Pi.Guitar
+import Pi.conductor
+import Pi.hardware
 
 
 class LoadingScreen(Screen):
@@ -12,7 +12,7 @@ class LoadingScreen(Screen):
             music_player.s.stop = True
             music_player.guitar.arduino.serial.status = 0
         try:
-            music_player.s = Pi.Conductor.Song({"file_name": music_player.current_song}, music_player.guitar)
+            music_player.s = Pi.conductor.Song({"file_name": music_player.current_song}, music_player.guitar)
         except FileNotFoundError:
             print("File not found")
         music_player.s.path()
