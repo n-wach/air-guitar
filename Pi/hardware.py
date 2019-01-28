@@ -1,4 +1,5 @@
 import json
+from collections import namedtuple
 from time import sleep, time
 
 """
@@ -6,6 +7,7 @@ hardware.py
 
 Provides hardware ties for DPEA Air Guitar Project
 """
+
 
 
 # fret == -1 and row == -1 if can be played on any fret
@@ -321,6 +323,23 @@ def time_frets(guitar, t=0.25):
     with open(Guitar.TIMING_DATA_PATH, "w") as f:
         f.write(json.dumps(timing_data))
 
+
+Piston = namedtuple("Piston", ["row", "string"])
+
+
+class HardwareState:
+    """
+    a HardwareState represents a configuration of hardware that is capable of playing some set of notes
+    motor_position is in encoder steps
+    valid_positions is a tuple of Positions
+    back_notes is a tuple of notes for each
+    """
+    ALL = tuple(((row, string) for row in Guitar.ROWS) for string in Guitar.STRINGS)
+
+    def __init__(self, first_row_fret, motor_position, valid_pistons=ALL):
+        self.motor_position = motor_position
+        self.notes = tuple((Guitar.REAR_STRING_NOTES[piston.string] + first_row_fret + piston.row) for piston in valid_pistons)
+        
 
 if __name__ == "__main__":
     g = Guitar(15)
