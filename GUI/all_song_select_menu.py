@@ -4,7 +4,7 @@ from kivy.clock import Clock
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
 
-import Pi.Conductor
+#import Pi.Conductor
 
 
 class AllSongSelectMenu(Screen):

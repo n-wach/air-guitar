@@ -17,7 +17,7 @@ class LoadingScreen(Screen):
             print("File not found")
         music_player.s.path()
 
-        Clock.schedule_once(self.change_screen)
+        Clock.schedule_once(lambda dt: self.change_screen())
 
-    def change_screen(self, dt):
+    def change_screen(self):
         self.manager.current = "autonomous music player"

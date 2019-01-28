@@ -7,13 +7,11 @@ from kivy.core.window import Window
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
 
-import Pi.hardware
+from Pi.conductor import Conductor
 from GUI.rating_popup import RatingPopup
 
 
 class AutonomousMusicPlayer(Screen):
-
-    guitar = Pi.hardware.Guitar(15, emulate_hardware=False)
 
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)
@@ -25,23 +23,34 @@ class AutonomousMusicPlayer(Screen):
         self.size = Window.size
         self.mode = "playing"
         # current song is path to the midi file that the song is made from
-        self.current_song = "Unknown"
+        self.current_song = "DragonMode.mid"
         self.previous_song_select_menu = "limited song select menu"
         self.s = None
         self.is_playing = False
 
     def on_pre_enter(self):
-        if self.s:
-            self.s.stop = True
-            self.guitar.arduino.serial.status = 0
-        try:
-            self.s = Pi.Conductor.Song({"file_name": self.current_song}, self.guitar)
-        except FileNotFoundError:
-            print("File not found")
-            #self.s.path()
-        #self.s.play_async()
+        Conductor.play_song_async(self.current_song, hardware_output=Conductor.get_guitar(True))
         self.guitar_animation.start_tracking_pistons()
         self.set_song_title_and_image()
+
+    def on_pre_leave(self):
+        Conductor.stop_song()
+        self.guitar_animation.stop_tracking_pistons()
+        self.is_playing = False
+
+        self.get_user_rating()
+
+    def toggle_pause_play(self):
+        if self.mode == "playing":
+            self.music_manager.pause_play_button.source = "Images/PlayButton.png"
+            Conductor.set_pause(True)
+            self.mode = "paused"
+        elif self.mode == "paused":
+            self.music_manager.pause_play_button.source = "Images/PauseButton.png"
+            Conductor.set_pause(False)
+            self.mode = "playing"
+        else:
+            raise Exception("bad mode:", self.mode)
 
     def set_song_title_and_image(self):
         with open("../MidiFiles/songs.json", "r") as song_file:
@@ -63,25 +72,6 @@ class AutonomousMusicPlayer(Screen):
                 self.album_cover_image.source = "../Album Covers/Originals/" + song_info_from_file[0]["album_cover"]
             except KeyError:
                 self.album_cover_image.source = "../Album Art/Originals/NoArt.jpg"
-
-    def on_pre_leave(self):
-        if self.s:
-            self.s.stop = True
-        self.guitar.arduino.serial.status = 0
-        self.guitar_animation.stop_tracking_pistons()
-        self.is_playing = False
-
-        self.get_user_rating()
-
-    def toggle_pause_play(self):
-        if self.mode == "playing":
-            self.music_manager.pause_play_button.source = "Images/PlayButton.png"
-            self.mode = "paused"
-        elif self.mode == "paused":
-            self.music_manager.pause_play_button.source = "Images/PauseButton.png"
-            self.mode = "playing"
-        else:
-            print("invalid mode: ", self.mode)
 
     def get_user_rating(self):
         RatingPopup(on_dismiss=self.record_statistics).open()
@@ -115,7 +105,7 @@ class AutonomousMusicPlayer(Screen):
         total_rating = 0
         num_ratings = 0
         for play_instance in songs[self.current_song]["play_instances"]:
-            if play_instance["rating"] is not None:
+            if play_instance["rating"] != -1:
                 total_rating += play_instance["rating"]
                 num_ratings += 1
         if num_ratings != 0:

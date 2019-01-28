@@ -3,6 +3,8 @@ from kivy.properties import ObjectProperty
 from kivy.uix.floatlayout import FloatLayout
 from kivy.vector import Vector
 
+from Pi.conductor import Conductor, ConductorException
+
 from GUI.piston import Piston
 
 
@@ -21,6 +23,7 @@ class GuitarPlayingAnimation(FloatLayout):
         self.piston_widgets_list = []
         self.multiplier = 0
         self.has_been_opened_before = False
+        self.emulated = True
 
         for i in range(0, 18):
             self.piston_widgets_list.append(Piston())
@@ -31,8 +34,6 @@ class GuitarPlayingAnimation(FloatLayout):
         self.fretboard_vector = fretboard_terminal_point - self.fretboard_origin
 
         self.pistons_plate.pos_hint = {"pos": self.fretboard_origin}
-
-        self.guitar = self.parent.guitar
 
         # add pistons to pistons_plate
         if not self.has_been_opened_before:
@@ -47,11 +48,19 @@ class GuitarPlayingAnimation(FloatLayout):
         Clock.unschedule(self.update_animation)
 
     def update_animation(self, delta_time):
-        self.multiplier = (self.guitar.stepper.get_pos() - min(self.guitar.FRET_POSITIONS)) / max(self.guitar.FRET_POSITIONS)
+        try:
+            info = Conductor.get_active_guitar_info()
+        except ConductorException:
+            return
+
+        current_pos = info["motor_position"]
+        guitar = Conductor.get_guitar(emulated=self.emulated)
+        max_pos = max(guitar.FRET_POSITIONS)
+        min_pos = min(guitar.FRET_POSITIONS)
+        self.multiplier = (current_pos - min_pos) / max_pos
         self.pistons_plate.pos_hint = {"pos": self.fretboard_origin + self.fretboard_vector * self.multiplier}
 
-        piston_array = self.guitar.last_values
-
+        piston_array = info["last_values"]
         for p in range(0, 18):
             row = p // 6
             string = 5 - (p % 6)

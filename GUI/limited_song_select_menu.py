@@ -19,13 +19,13 @@ class LimitedSongSelectMenu(Screen):
         song_file.close()
         self.songs = sorted(self.songs, key=lambda kv: kv["title"])
 
-        def foo(t):
-            music_player = self.manager.get_screen("autonomous music player")
-            for s in self.songs:
-                song = Pi.conductor.Song({"file_name": "../MidiFiles/" + s["file_name"]}, music_player.guitar)
-                song.path()
-
-        Clock.schedule_once(foo)
+        # def foo(t):
+        #     music_player = self.manager.get_screen("autonomous music player")
+        #     for s in self.songs:
+        #         song = Pi.Conductor.Song({"file_name": "../MidiFiles/" + s["file_name"]}, music_player.guitar)
+        #         song.path()
+        #
+        # Clock.schedule_once(foo)
 
         self.mode = ""
         self.change_mode("autonomous")

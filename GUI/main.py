@@ -12,7 +12,6 @@ from GUI.icon_button import IconButton
 from GUI.piston import Piston
 from GUI.guitar_playing_animation import GuitarPlayingAnimation
 from GUI.limited_song_select_menu import LimitedSongSelectMenu
-from GUI.loading_screen import LoadingScreen
 from kivy.uix.screenmanager import ScreenManager, ScreenManagerException
 from kivy.lang import Builder
 from kivy.clock import Clock
@@ -39,9 +38,8 @@ class MainApp(App):
         self.sm = ScreenManager()
         self.sm.add_widget(AllSongSelectMenu(name="all song select menu"))
         self.sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
-        self.sm.add_widget(LoadingScreen(name="loading screen"))
         self.sm.add_widget(LimitedSongSelectMenu(name="limited song select menu"))
-        self.sm.current = "autonomous music player"
+        self.sm.current = "limited song select menu"
         return self.sm
 
     def on_stop(self):

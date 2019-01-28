@@ -404,7 +404,7 @@ class Tabulation:
         return isinstance(other, Tabulation) and self.id == other.id
 
     def __repr__(self):
-        return "FretNode(fret={}, positions={}, frame={})".format(self.fret, self.positions, self.frame)
+        return "Tabulation(fret={}, positions={}, frame={})".format(self.fret, self.positions, self.frame)
 
 
 class Tabulator:
