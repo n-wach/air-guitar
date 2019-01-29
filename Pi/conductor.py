@@ -157,6 +157,7 @@ class Conductor:
 
     @staticmethod
     def stop_song():
+        Conductor.set_pause(False)
         Conductor.CONTINUE_PLAYING = False
         while Conductor.SONG_PLAYING:
             pass
