@@ -1,7 +1,9 @@
 # from guitar_playing_animation import GuitarPlayingAnimation
 import json
+from io import TextIOWrapper
 from json import JSONDecodeError
 from datetime import datetime
+import os.path
 
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
@@ -25,32 +27,38 @@ class AutonomousMusicPlayer(Screen):
         # current song is path to the midi file that the song is made from
         self.current_song = "DragonMode.mid"
         self.previous_song_select_menu = "limited song select menu"
-        self.s = None
-        self.is_playing = False
+        self.rating = -1
 
     def on_pre_enter(self):
+        self.rating = -1
         Conductor.play_song_async(self.current_song, hardware_output=Conductor.get_guitar(True))
+        # use resume_song to set mode to "playing"
+        self.resume_song()
         self.guitar_animation.start_tracking_pistons()
         self.set_song_title_and_image()
 
     def on_pre_leave(self):
         Conductor.stop_song()
         self.guitar_animation.stop_tracking_pistons()
-        self.is_playing = False
-
-        self.get_user_rating()
+        self.record_statistics()
 
     def toggle_pause_play(self):
         if self.mode == "playing":
-            self.music_manager.pause_play_button.source = "Images/PlayButton.png"
-            Conductor.set_pause(True)
-            self.mode = "paused"
+            self.pause_song()
         elif self.mode == "paused":
-            self.music_manager.pause_play_button.source = "Images/PauseButton.png"
-            Conductor.set_pause(False)
-            self.mode = "playing"
+            self.resume_song()
         else:
             raise Exception("bad mode:", self.mode)
+
+    def pause_song(self):
+        self.music_manager.pause_play_button.source = "Images/PlayButton.png"
+        Conductor.set_pause(True)
+        self.mode = "paused"
+
+    def resume_song(self):
+        self.music_manager.pause_play_button.source = "Images/PauseButton.png"
+        Conductor.set_pause(False)
+        self.mode = "playing"
 
     def set_song_title_and_image(self):
         with open("../MidiFiles/songs.json", "r") as song_file:
@@ -74,24 +82,27 @@ class AutonomousMusicPlayer(Screen):
                 self.album_cover_image.source = "../Album Art/Originals/NoArt.jpg"
 
     def get_user_rating(self):
-        RatingPopup(on_dismiss=self.record_statistics).open()
+        RatingPopup(on_dismiss=self.update_rating_from_popup).open()
 
-    def record_statistics(self, popup):
-        user_rating = popup.rating
+    def update_rating_from_popup(self, popup):
+        self.rating = popup.rating
+
+    def record_statistics(self):
+        song_statistics_path = "../MidiFiles/song_statistics.json"
         try:
-            with open("../MidiFiles/song_statistics.json", "r") as song_file:
+            with open(song_statistics_path, "r") as song_file:
                 try:
                     songs = json.loads(song_file.read())
                 except JSONDecodeError:
                     self.archive_file(song_file, appended_text="(error occurred while reading this statistics file)",
-                                      relative_directory="./unreadable_song_statistics")
+                                      relative_dir_path="../MidiFiles/unreadable_song_statistics")
                     raise FileNotFoundError
         except FileNotFoundError:
             songs = {}
         if self.current_song not in songs:
             songs[self.current_song] = {"play_instances": [], "num_plays": 0, "avg_rating": None}
 
-        statistics_to_be_added = {"duration": 0, "rating": user_rating, "date_played": datetime.today().strftime("%d-%B-%Y %H:%M:%S")}
+        statistics_to_be_added = {"duration": 0, "rating": self.rating, "date_played": datetime.today().strftime("%d-%B-%Y %H:%M:%S")}
 
         try:
             songs[self.current_song]["play_instances"].append(statistics_to_be_added)
@@ -105,9 +116,12 @@ class AutonomousMusicPlayer(Screen):
         total_rating = 0
         num_ratings = 0
         for play_instance in songs[self.current_song]["play_instances"]:
-            if play_instance["rating"] != -1:
-                total_rating += play_instance["rating"]
-                num_ratings += 1
+            try:
+                if play_instance["rating"] != -1:
+                    total_rating += play_instance["rating"]
+                    num_ratings += 1
+            except KeyError:
+                pass
         if num_ratings != 0:
             songs[self.current_song]["avg_rating"] = total_rating / num_ratings
         else:
@@ -116,9 +130,24 @@ class AutonomousMusicPlayer(Screen):
         with open("../MidiFiles/song_statistics.json", "w+") as song_file:
             song_file.write(json.dumps(songs, indent=4, sort_keys=True))
 
-    @staticmethod
-    def archive_file(file, appended_text="", relative_directory="."):
-        # TODO make this
-        # must be recursive so that it preserves other archived files of the same name
-        # store them in a separate folder that can be specified
-        pass
+    def archive_file(self, file, appended_text="", relative_dir_path="", absolute_dir_path="", copy_number=1):
+        if absolute_dir_path != "":
+            dir_path_to_be_used = absolute_dir_path
+            if not os.path.isdir(absolute_dir_path):
+                os.mkdir(absolute_dir_path)
+        else:
+            dir_path_to_be_used = relative_dir_path
+            if not os.path.isdir(relative_dir_path):
+                os.mkdir(relative_dir_path)
+        full_file_name = file.name.split("/")[-1]
+        file_name = full_file_name.split(".")[0]
+        file_ending = "." + full_file_name.split(".")[1]
+        new_file_path = dir_path_to_be_used + "/" + file_name + "_(archive_#" + str(copy_number) + ")"
+        if os.path.isfile(new_file_path + file_ending) or os.path.isfile(new_file_path + "_" + appended_text + file_ending):
+            self.archive_file(file, appended_text=appended_text, relative_dir_path=relative_dir_path,
+                              absolute_dir_path=absolute_dir_path, copy_number=copy_number+1)
+            return
+        else:
+            with open(new_file_path + "_" + appended_text + file_ending, "w+") as w:
+                file.seek(0)
+                w.write(file.read())

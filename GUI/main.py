@@ -18,6 +18,8 @@ from kivy.clock import Clock
 from kivy.properties import StringProperty
 import kivy
 
+from Pi.conductor import Conductor, ConductorException
+
 _yes_these_are_important = ListSongButton, SongListViewer, IconButton, Piston, GuitarPlayingAnimation
 
 kivy.require("1.10.1")
@@ -43,13 +45,7 @@ class MainApp(App):
         return self.sm
 
     def on_stop(self):
-        try:
-            music_player = self.sm.get_screen("autonomous music player")
-        except ScreenManagerException:
-            return
-        if music_player.s:
-            music_player.s.stop = True
-            music_player.guitar.arduino.serial.status = 0
+        Conductor.stop_song()
 
 
 if __name__ == "__main__":

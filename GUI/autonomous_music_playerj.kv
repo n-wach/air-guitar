@@ -51,3 +51,10 @@
         source: "../Album Covers/Originals/NoArt.jpg"
         size_hint: .4, .45
         pos_hint: {"pos": (.05, .05)}
+
+    FormattedButton:
+        text: "Rate This Song"
+        size_hint: .2, .1
+        pos_hint: {"right": .95, "y": .05}
+        background_color: 1, 1, 0, 1
+        on_press: root.get_user_rating()
