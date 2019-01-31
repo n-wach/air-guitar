@@ -14,7 +14,7 @@ class SongGridViewer(GridLayout):
 
     def generate_buttons(self, song_list):
         self.clear_widgets()
-        for song in song_list[0:4]:
+        for song in song_list:
             sbutt = GridSongButton(song)
             self.song_buttons.append(sbutt)
             self.add_widget(sbutt)
@@ -37,7 +37,7 @@ class GridSongButton(ButtonBehavior, Widget):
     def play_song(self):
         sm = self.parent.parent.parent
         music_manager = sm.get_screen("autonomous music player")
-        music_manager.current_song = "../MidiFiles/" + self.song_file
+        music_manager.current_song = self.song_file
         music_manager.previous_song_select_menu = "limited song select menu"
         sm.transition.direction = "left"
         sm.current = "autonomous music player"

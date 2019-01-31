@@ -20,6 +20,8 @@ class AutonomousMusicPlayer(Screen):
     song_title_label = ObjectProperty(None)
     album_cover_image = ObjectProperty(None)
 
+    MIDI_FILES_DIR = "../MidiFiles/"
+
     def __init__(self, **kwargs):
         super(AutonomousMusicPlayer, self).__init__(**kwargs)
         self.size = Window.size
@@ -27,11 +29,13 @@ class AutonomousMusicPlayer(Screen):
         # current song is path to the midi file that the song is made from
         self.current_song = "DragonMode.mid"
         self.previous_song_select_menu = "limited song select menu"
+        # TODO play duration
+        self.play_duration = 0
         self.rating = -1
 
     def on_pre_enter(self):
         self.rating = -1
-        Conductor.play_song_async(self.current_song, hardware_output=Conductor.get_guitar(True))
+        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song, hardware_output=Conductor.get_guitar(True))
         # use resume_song to set mode to "playing"
         self.resume_song()
         self.guitar_animation.start_tracking_pistons()
@@ -61,7 +65,7 @@ class AutonomousMusicPlayer(Screen):
         self.mode = "playing"
 
     def set_song_title_and_image(self):
-        with open("../MidiFiles/songs.json", "r") as song_file:
+        with open(self.MIDI_FILES_DIR + "songs.json", "r") as song_file:
             songs = json.loads(song_file.read())
         current_song_file_name_only = self.current_song[self.current_song.rfind('/')+1:]
         song_info_from_file = list(filter(lambda x: x["file_name"] == current_song_file_name_only, songs))
@@ -88,14 +92,17 @@ class AutonomousMusicPlayer(Screen):
         self.rating = popup.rating
 
     def record_statistics(self):
-        song_statistics_path = "../MidiFiles/song_statistics.json"
+        song_statistics_path = self.MIDI_FILES_DIR + "song_statistics.json"
         try:
             with open(song_statistics_path, "r") as song_file:
+                c = song_file.read()
+                if c == "":
+                    raise FileNotFoundError
                 try:
-                    songs = json.loads(song_file.read())
+                    songs = json.loads(c)
                 except JSONDecodeError:
                     self.archive_file(song_file, appended_text="(error occurred while reading this statistics file)",
-                                      relative_dir_path="../MidiFiles/unreadable_song_statistics")
+                                      relative_dir_path=self.MIDI_FILES_DIR + "unreadable_song_statistics")
                     raise FileNotFoundError
         except FileNotFoundError:
             songs = {}
@@ -127,7 +134,7 @@ class AutonomousMusicPlayer(Screen):
         else:
             songs[self.current_song]["avg_rating"] = None
 
-        with open("../MidiFiles/song_statistics.json", "w+") as song_file:
+        with open(self.MIDI_FILES_DIR + "song_statistics.json", "w+") as song_file:
             song_file.write(json.dumps(songs, indent=4, sort_keys=True))
 
     def archive_file(self, file, appended_text="", relative_dir_path="", absolute_dir_path="", copy_number=1):

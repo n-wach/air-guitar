@@ -1,17 +1,17 @@
 import json
 import random
 
-from kivy.clock import Clock
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
 from GUI.song_grid_viewer import SongGridViewer
-
-import Pi.conductor
 
 
 class LimitedSongSelectMenu(Screen):
 
     song_viewer = ObjectProperty(None)
+
+    jacks_secret_list_of_preferred_songs = ["LoveStory.mid", "EyeOfTheTiger.mid", "Snow.mid", "Despacito.mid",
+                                            "JingleBellRock.mid", "CanonD.mid"]
 
     def __init__(self, **kwargs):
         super(LimitedSongSelectMenu, self).__init__(**kwargs)
@@ -51,25 +51,38 @@ class LimitedSongSelectMenu(Screen):
     def get_weighted_random_songs(song_list, num_randoms):
         weighted_list = []
         try:
-            with open("../MidiFiles/song_statistics") as song_file:
+            with open("../MidiFiles/song_statistics.json") as song_file:
                 song_statistics = json.loads(song_file.read())
         except (json.JSONDecodeError, FileNotFoundError):
                 song_statistics = {}
 
         for song in song_list:
             try:
-                # right now this will always raise a keyerror because filenames in song statistics are actually relative paths
-                weighted_list.extend([song["file_name"]] * song_statistics[song["filename"]]["avg_rating"])
+                stats = song_statistics[song["file_name"]]
+                weight = (stats["num_plays"] + 1) * (stats["avg_rating"] + 1)
+                weighted_list.extend([song["file_name"]] * weight)
             except (KeyError, TypeError):
                 # TypeError will happen if avg_rating is None
-                weighted_list.append(song["file_name"])
-
-        weighted_list.extend(["Megalovania.mid"] * 100)
+                try:
+                    weighted_list.append(song["file_name"])
+                except KeyError:
+                    pass
 
         random_songs = []
         while len(random_songs) < num_randoms:
             next_choice = random.choice(weighted_list)
             if next_choice not in random_songs:
                 random_songs.append(next_choice)
+
+        add_jacks_song = True
+        for song in random_songs:
+            if song in LimitedSongSelectMenu.jacks_secret_list_of_preferred_songs:
+                add_jacks_song = False
+
+        if add_jacks_song and random.randint(1, 100) <= 60:
+            random_songs.remove(random.choice(random_songs))
+            insert_index = random.randint(0, len(random_songs) - 1)
+            song_to_be_added = random.choice(LimitedSongSelectMenu.jacks_secret_list_of_preferred_songs)
+            random_songs.insert(insert_index, song_to_be_added)
 
         return [song for song in song_list for name in random_songs if song["file_name"] == name]
