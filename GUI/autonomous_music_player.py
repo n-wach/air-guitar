@@ -1,7 +1,7 @@
 # from guitar_playing_animation import GuitarPlayingAnimation
 import json
-from io import TextIOWrapper
 from json import JSONDecodeError
+import time
 from datetime import datetime
 import os.path
 
@@ -29,7 +29,7 @@ class AutonomousMusicPlayer(Screen):
         # current song is path to the midi file that the song is made from
         self.current_song = "DragonMode.mid"
         self.previous_song_select_menu = "limited song select menu"
-        # TODO play duration
+        self.last_play_time = 0
         self.play_duration = 0
         self.rating = -1
 
@@ -43,6 +43,7 @@ class AutonomousMusicPlayer(Screen):
 
     def on_pre_leave(self):
         Conductor.stop_song()
+        self.pause_song()
         self.guitar_animation.stop_tracking_pistons()
         self.record_statistics()
 
@@ -58,11 +59,13 @@ class AutonomousMusicPlayer(Screen):
         self.music_manager.pause_play_button.source = "Images/PlayButton.png"
         Conductor.set_pause(True)
         self.mode = "paused"
+        self.play_duration += time.time() - self.last_play_time
 
     def resume_song(self):
         self.music_manager.pause_play_button.source = "Images/PauseButton.png"
         Conductor.set_pause(False)
         self.mode = "playing"
+        self.last_play_time = time.time()
 
     def set_song_title_and_image(self):
         with open(self.MIDI_FILES_DIR + "songs.json", "r") as song_file:
@@ -109,7 +112,7 @@ class AutonomousMusicPlayer(Screen):
         if self.current_song not in songs:
             songs[self.current_song] = {"play_instances": [], "num_plays": 0, "avg_rating": None}
 
-        statistics_to_be_added = {"duration": 0, "rating": self.rating, "date_played": datetime.today().strftime("%d-%B-%Y %H:%M:%S")}
+        statistics_to_be_added = {"duration": self.play_duration, "rating": self.rating, "date_played": datetime.today().strftime("%d-%B-%Y %H:%M:%S")}
 
         try:
             songs[self.current_song]["play_instances"].append(statistics_to_be_added)
