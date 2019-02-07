@@ -1,0 +1,35 @@
+# kivy 1.10.1
+
+<GuitarPlayingAnimation>:
+
+    pistons_plate: PistonsPlate
+    pistons: Pistons
+
+    # giving GuitarAnimation the same aspect ratio as guitar image
+    height: self.width * 531/1070
+
+    Image:
+        pos_hint: {"center": (0.5, 0.5)}
+        source: "Images/GuitarNeck.png"
+        allow_stretch: True
+        size_hint: 1, 1
+
+
+    FloatLayout:
+        id: PistonsPlate
+
+        pos_hint: {"pos": (.335, .407)}
+
+        size_hint: .1, .31
+
+        GridLayout:
+            id: Pistons
+            cols: 3
+            spacing: self.width * .13, self.height * .025
+            size_hint: 1, .57
+            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+
+        Image:
+            source: "Images/AcrylicPlate.png"
+            pos_hint: {"center": (0.5, 0.5)}
+            size_hint: 1, 1

@@ -1,11 +1,21 @@
 #include "SerialSlave.h"
 
-#define ADDRESS 15
+#define ADDRESS 16
+#define NUM_PISTONS 24
 
-byte pistonPinMap[] = 
+byte badPistonPinMap[] = 
    {2, 64, 44, 63, 45, 62, 
     7, 18,  6, 19,  5, 65, 
-    4,  3, 12, 53, 11, 15};
+    4,  3, 12, 53, 11, 15,
+   10, 9, 25, 26, 27, 28};
+
+   
+byte pistonPinMap[] = 
+   {45, 5, 44, 63, 65, 19, 
+    4, 62, 53, 2, 64, 11, 
+    7, 12, 18, 15, 3, 6,
+   10, 9, 25, 26, 27, 28};
+
 /* Index->Physical location map:
  * 
  * Top
@@ -15,19 +25,21 @@ byte pistonPinMap[] =
  * Bottom
  * 
  * Mute strings:
- * [ 0,  1,  2,  3,  4,  5]
+ * [ 18, 19, 20, 21, 22, 23]
  */
+#include <SoftwareSerial.h>
 
-byte mutePistonPinMap[] = {10, 9, 10, 9, 10, 9};
+SoftwareSerial midiSerial(24, 23);
 
 void setup() {
   serialSlave.open(9600, ADDRESS, 40);
-  for(int i = 0; i < 18; i++){
+  for(int i = 0; i < NUM_PISTONS; i++){
     pinMode(pistonPinMap[i], OUTPUT);
   }
-  pinMode(9, OUTPUT);
-  pinMode(10, OUTPUT);
+  pinMode(24, OUTPUT);
+  pinMode(23, OUTPUT);
   Serial.begin(9600);
+  midiSerial.begin(31250);
 }
 
 void loop() {
@@ -37,7 +49,8 @@ void loop() {
 Callable callables[] = {
   {"set_pistons", setPistons},
   {"set_pin", setPin},
-  {"set_muted", setMuteBar},
+  {"forward_midi", forwardMidi},
+  {"reset_midi", resetMidi}
 };
 
 byte numberOfExternalCallables = sizeof(callables) / sizeof(Callable);
@@ -54,7 +67,7 @@ void setPistons(byte dataLength, byte *dataArray) {
     byte currentByte = dataArray[i];
     bool currentBit;
     for(int b = 0; b < 8; b++) {
-      if(i * 8 + b > sizeof(pistonPinMap)) {
+      if(i * 8 + b > NUM_PISTONS) {
         break;
       }
       byte mask = 1 << b;
@@ -64,15 +77,17 @@ void setPistons(byte dataLength, byte *dataArray) {
   }
 }
 
-void setMuteBar(byte dataLength, byte *dataArray) {
-  digitalWrite(9, dataArray[0]);
-  digitalWrite(10, dataArray[0]);
+void forwardMidi(byte dataLength, byte *dataArray) {
+  for(int i = 0; i < dataLength; i++) {
+    midiSerial.write(dataArray[i]);
+  }
 }
 
-
-//turns on specified piston and turns off mute piston that corresponds to that piston
-
-void setPiston(byte pistonNumber, boolean desiredState) {
-  digitalWrite(pistonPinMap[pistonNumber], desiredState);
-  //digitalWrite(mutePistonPinMap[pistonNumber % 6], !desiredState);
+void resetMidi(byte byteLength, byte *dataArray) {
+  for(byte channel = 0; channel < 16; channel++) {
+    midiSerial.write((byte)(0b10110000 | channel)); //channel mode message
+    midiSerial.write((byte)(120)); // all sounds off
+    midiSerial.write((byte)(0)); //
+  }
 }
+

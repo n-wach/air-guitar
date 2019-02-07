@@ -1,0 +1,53 @@
+# kivy 1.10.1
+
+<AutonomousMusicPlayer>:
+
+    guitar_animation: GuitarAnimation
+    music_manager: MusicManager
+    song_title_label: SongTitleLabel
+    #album_cover_image: AlbumCoverImage
+
+    canvas:
+        Color:
+            rgba: 1, 1, 1, 1
+        Rectangle:
+            size: root.size
+            pos: root.pos
+
+    GuitarPlayingAnimation:
+        id: GuitarAnimation
+        size_hint: 1, None
+        pos_hint: {"center_x": .5, "top": 1.05}
+
+    BoxLayout:
+        id: MusicManager
+        orientation: "horizontal"
+        spacing: 25
+        size_hint: .3, .2
+        pos_hint: {"center": (0.6, 0.25)}
+        pause_play_button: PausePlayButton
+
+        IconButton:
+            id: PausePlayButton
+            source: "Images/PauseButton.png"
+            on_press: root.toggle_pause_play()
+
+        IconButton:
+            source: "Images/StopButton.png"
+            on_press: root.manager.current = "song select menu"
+            on_press: root.manager.transition.direction = "right"
+
+    Label:
+        id: SongTitleLabel
+        text: "Song"
+        bold: True
+        color: 0, 0, 0, 1
+        font_size: self.height * 0.8
+        size_hint: 0.7, 0.1
+        pos_hint: {"center": (0.5, 0.85)}
+
+    #Image:
+    #    id: AlbumCoverImage
+    #    source: "../Album Covers/Originals/NoArt.jpg"
+    #    size_hint: .4, .45
+    #    pos_hint: {"pos": (.05, .05)}
