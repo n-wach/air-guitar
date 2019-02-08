@@ -4,7 +4,7 @@ from kivy.clock import Clock
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
 
-#import Pi.Conductor
+import GUI.settings
 
 
 class AllSongSelectMenu(Screen):
@@ -23,6 +23,7 @@ class AllSongSelectMenu(Screen):
         self.song_viewer.play_button = self.play_button
         self.return_scheduler = None
         self.change_mode("autonomous")
+        GUI.settings.apply(self)
 
     def on_pre_enter(self):
         self.song_viewer.deselect_buttons()

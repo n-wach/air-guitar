@@ -30,12 +30,12 @@
         IconButton:
             id: PausePlayButton
             source: "Images/PauseButton.png"
-            on_press: root.toggle_pause_play()
+            on_release: root.toggle_pause_play()
 
         IconButton:
             source: "Images/StopButton.png"
-            on_press: root.manager.current = root.previous_song_select_menu
-            on_press: root.manager.transition.direction = "right"
+            on_release: root.manager.current = root.previous_song_select_menu
+            on_release: root.manager.transition.direction = "right"
 
     Label:
         id: SongTitleLabel
@@ -56,5 +56,4 @@
         text: "Rate This Song"
         size_hint: .2, .1
         pos_hint: {"right": .95, "y": .05}
-        background_color: 1, 1, 0, 1
-        on_press: root.get_user_rating()
+        on_release: root.get_user_rating()

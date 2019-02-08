@@ -1,9 +1,19 @@
 #kivy 1.10.1
 
-<FormattedButton@Button>:
+<FormattedButton@ButtonBehavior+Label>:
     background_color: 1, 1, 1, 1
-    background_normal: ''
-    color: 0, 0, 0, 1
+    down_color: 0, 0, 1, 1
+    current_background_color: 1, 1, 1, 1
+    canvas:
+        Color:
+            rgba: self.current_background_color
+        Rectangle:
+            size: self.size
+            pos: self.pos
+
+    on_press: self.current_background_color = self.down_color
+    on_touch_up: self.current_background_color = self.background_color
+    color: 0, 0, 0, 1  # this is text color
     bold: True
     font_size: self.height / 3
     text_size: self.size

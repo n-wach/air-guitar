@@ -6,9 +6,10 @@
     size_hint: 1, None
 
 <GridSongButton>:
+    background_color: 1, 1, 1, 1
     canvas:
         Color:
-            rgba: 1, 1, 1, 1
+            rgba: self.background_color
         Rectangle:
             size: self.height, self.height
             pos: self.x + self.width/2 - self.height/2, self.y + self.height/2 - self.height/2
@@ -16,7 +17,7 @@
     album_cover: AlbumImage
     song_info: SongInfo
 
-    on_press: self.play_song()
+    on_release: self.play_song()
 
     FloatLayout:
         pos: root.pos

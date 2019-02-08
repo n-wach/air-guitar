@@ -4,6 +4,7 @@ from json import JSONDecodeError
 import time
 from datetime import datetime
 import os.path
+import GUI.settings
 
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
@@ -32,6 +33,7 @@ class AutonomousMusicPlayer(Screen):
         self.last_play_time = 0
         self.play_duration = 0
         self.rating = -1
+        GUI.settings.apply(self)
 
     def on_pre_enter(self):
         self.rating = -1

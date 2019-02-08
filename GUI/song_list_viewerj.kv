@@ -13,10 +13,10 @@
         size_hint: 1, None
 
 <ListSongButton>:
-    background_color: (1, 1, 1, 1)
+    current_background_color: (1, 1, 1, 1)
     canvas:
         Color:
-            rgba: self.background_color
+            rgba: self.current_background_color
         Rectangle:
             size: self.size
             pos: root.pos

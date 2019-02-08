@@ -19,8 +19,8 @@
     FormattedButton:
         id: PlayButton
         text: "Play"
-        on_press: root.manager.current = "autonomous music player"
-        on_press: root.manager.transition.direction = 'left'
+        on_release: root.manager.current = "autonomous music player"
+        on_release: root.manager.transition.direction = 'left'
         size_hint: .2, None
         height: self.width / 2
         pos_hint: {"center_x":0.5, "y":0.05}
@@ -29,20 +29,21 @@
     FormattedButton:
         id: AutonomousModeButton
         text: "Autonomous Mode"
-        on_press: root.change_mode("autonomous")
+        on_release: root.change_mode("autonomous")
         size_hint: .375, .1
         pos_hint: {"x": .1, "top": .975}
 
     FormattedButton:
         id: StrumModeButton
         text: "Strum Mode"
-        #on_press: root.change_mode("strum")
+        #on_release: root.change_mode("strum")
         size_hint: .375, .1
         pos_hint: {"right": .9, "top": .975}
 
     IconButton:
         source: "Images/BackButton.png"
-        on_press: root.manager.transition.direction = "right"
-        on_press: root.manager.current = "limited song select menu"
+        on_release: root.manager.transition.direction = "right"
+        on_release: root.manager.current = "limited song select menu"
         size_hint: .075, .2
         pos_hint: {"right": .9, "y": 0}
+        # color: 0, 1, 0, 1

@@ -12,20 +12,20 @@
     FormattedButton:
         id: AutonomousModeButton
         text: "Autonomous Mode"
-        on_press: root.change_mode("autonomous")
+        on_release: root.change_mode("autonomous")
         size_hint: .375, .1
         pos_hint: {"x": .1, "top": .975}
 
     FormattedButton:
         id: StrumModeButton
         text: "Strum Mode"
-        #on_press: root.change_mode("strum")
+        #on_release: root.change_mode("strum")
         size_hint: .375, .1
         pos_hint: {"right": .9, "top": .975}
 
     FormattedButton:
         text: "More Songs"
-        on_press: root.manager.transition.direction = "left"
-        on_press: root.manager.current = "all song select menu"
+        on_release: root.manager.transition.direction = "left"
+        on_release: root.manager.current = "all song select menu"
         size_hint: .4, .2
         pos_hint: {"center": (.5, .25)}

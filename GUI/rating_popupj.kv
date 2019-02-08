@@ -24,8 +24,8 @@
             size_hint: 0.2, 0.2
             text: "Close"
             pos_hint: {"x": 0.1, "y": 0.1}
-            on_press: root.rating = -1
-            on_press: root.dismiss()
+            on_release: root.rating = -1
+            on_release: root.dismiss()
 
         FormattedButton:
             size_hint: 0.2, 0.2

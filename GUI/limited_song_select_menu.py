@@ -1,5 +1,6 @@
 import json
 import random
+import GUI.settings
 
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
@@ -22,6 +23,7 @@ class LimitedSongSelectMenu(Screen):
 
         self.mode = ""
         self.change_mode("autonomous")
+        GUI.settings.apply(self)
 
     def change_mode(self, mode):
         if mode == self.mode:
