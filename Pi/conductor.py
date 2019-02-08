@@ -1,10 +1,11 @@
 import logging
 import math
-import mido
 import os
 import pickle
 from threading import Thread
 from time import sleep, time
+
+import mido
 
 import Pi.composing
 import Pi.hardware
@@ -67,7 +68,7 @@ class SongCache:
 
             path = []
             for tab in pathed_tabulations:
-                if tab.duration != 0:
+                if tab.frame.duration != 0:
                     path.append(PathNode(tab))
             if not SongCache.DISABLE_CACHE:
                 with open(cached_path, "wb+") as file:
