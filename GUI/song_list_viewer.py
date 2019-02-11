@@ -11,17 +11,8 @@ class SongListViewer(ScrollView):
 
     def __init__(self, **kwargs):
         super(SongListViewer, self).__init__(**kwargs)
-        self._play_button = None
         self.play_button = None
         self.song_buttons = []
-
-    @property  # is property for debugging purposes. remove when done.
-    def play_button(self):
-        return self._play_button
-
-    @play_button.setter
-    def play_button(self, value):
-        self._play_button = value
 
     def generate_buttons(self, song_list):
         self.song_grid.clear_widgets()
