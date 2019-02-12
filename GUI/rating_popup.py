@@ -1,3 +1,5 @@
+import GUI
+
 from kivy.uix.modalview import ModalView
 from kivy.uix.widget import Widget
 from kivy.uix.behaviors import ButtonBehavior
@@ -18,6 +20,10 @@ class RatingPopup(ModalView):
             self.rating_stars.add_widget(butt)
             self.star_buttons.append(butt)
         self.set_rating(1)
+        GUI.settings.apply(self)
+
+        # TODO fix bug: when person presses submit without pressing any stars, rating is 1
+        # TODO make default rating 3
 
     def set_rating(self, rater):
         if isinstance(rater, StarButton):
