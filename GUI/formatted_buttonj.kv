@@ -12,7 +12,7 @@
             pos: self.pos
 
     on_press: self.current_background_color = self.down_color
-    on_touch_up: self.current_background_color = self.background_color
+    on_touch_up: self.update_background_color()
     color: 0, 0, 0, 1  # this is text color
     bold: True
     font_size: self.height / 3

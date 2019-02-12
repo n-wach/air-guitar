@@ -24,9 +24,9 @@ class FormattedButton(ButtonBehavior, Label):
     @disabled.setter
     def disabled(self, nv):
         self._disabled = nv
-        self.change_background_color()
+        self.update_background_color()
 
-    def change_background_color(self):
+    def update_background_color(self):
         if self.disabled:
             if len(self.disabled_color) == 0:
                 temp_disabled_color = []
@@ -37,3 +37,4 @@ class FormattedButton(ButtonBehavior, Label):
                 self.current_background_color = self.disabled_color
         else:
             self.current_background_color = self.background_color
+
