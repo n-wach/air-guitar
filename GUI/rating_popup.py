@@ -16,14 +16,11 @@ class RatingPopup(ModalView):
         super(RatingPopup, self).__init__(**kwargs)
         self.star_buttons = []
         for i in range(5):
-            butt = StarButton(rating_value=i+1, on_release=self.set_rating)
+            butt = StarButton(rating_value=i+1, on_press=self.set_rating)
             self.rating_stars.add_widget(butt)
             self.star_buttons.append(butt)
-        self.set_rating(1)
+        self.set_rating(3)
         GUI.settings.apply(self)
-
-        # TODO fix bug: when person presses submit without pressing any stars, rating is 1
-        # TODO make default rating 3
 
     def set_rating(self, rater):
         if isinstance(rater, StarButton):
@@ -48,22 +45,28 @@ class RatingPopup(ModalView):
 
 class StarButton(ButtonBehavior, Widget):
 
-    star_color = ObjectProperty((1, 1, 1))
+    current_color = ObjectProperty((1, 1, 1, 1))
+    deselected_color = ObjectProperty((1, 1, 1, 1))
+    selected_color = ObjectProperty((1, 1, 0, 1))
+    down_color = ObjectProperty((1, 0, 0, 1))
 
     def __init__(self, rating_value=None, **kwargs):
         super(StarButton, self).__init__(**kwargs)
 
         self.rating_value = rating_value
+        self.is_selected = False
 
-        self.bind(star_color=lambda obj, nv: self.update_star())
+        self.bind(current_color=lambda obj, nv: self.update_star())
         self.bind(pos=lambda obj, nv: self.update_star())
         self.bind(size=lambda obj, nv: self.update_star())
+        self.bind(selected_color=lambda obj, nv: self.update_star())
+        self.bind(deselected_color=lambda obj, nv: self.update_star())
 
         self.update_star()
 
     def update_star(self):
         self.canvas.clear()
-        self.canvas.add(Color(*self.star_color))
+        self.canvas.add(Color(*self.current_color))
         self.canvas.add(self.build_star())
 
     def build_star(self):
@@ -83,8 +86,19 @@ class StarButton(ButtonBehavior, Widget):
         return Mesh(vertices=vertices, indices=indices, mode="triangle_fan")
 
     def select(self):
-        self.star_color = (1, 1, 0)
+        self.is_selected = True
+        self.current_color = self.selected_color
 
     def deselect(self):
-        self.star_color = (1, 1, 1)
+        self.is_selected = False
+        self.current_color = self.deselected_color
 
+    def on_press(self):
+        self.current_color = self.down_color
+
+    def on_touch_up(self, touch):
+        super(StarButton, self).on_touch_up(touch)
+        if self.is_selected is True:
+            self.current_color = self.selected_color
+        else:
+            self.current_color = self.deselected_color
