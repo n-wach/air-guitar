@@ -22,6 +22,6 @@ def apply(kivy_widget):
         kivy_widget.selected_color = button_selected_color
     elif isinstance(kivy_widget, GUI.song_grid_viewer.GridSongButton):
         kivy_widget.background_color = button_background_color
-
+        kivy_widget.down_color = button_down_color
     for child in kivy_widget.children:
         apply(child)

@@ -1,9 +1,6 @@
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.label import Label
-from kivy.properties import ListProperty, BooleanProperty, ObjectProperty
-from kivy.uix.button import Button
-from kivy.clock import Clock
-from functools import partial
+from kivy.properties import ListProperty
 
 
 class FormattedButton(ButtonBehavior, Label):

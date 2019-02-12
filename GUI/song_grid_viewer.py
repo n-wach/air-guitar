@@ -1,4 +1,4 @@
-from kivy.properties import ObjectProperty
+from kivy.properties import ObjectProperty, ListProperty
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.button import Button
 from kivy.uix.gridlayout import GridLayout
@@ -24,9 +24,13 @@ class GridSongButton(ButtonBehavior, Widget):
 
     album_art = ObjectProperty(None)
     song_info = ObjectProperty(None)
+    background_color = ListProperty(None)
+    current_background_color = ListProperty(None)
+    down_color = ListProperty(None)
 
     def __init__(self, song, **kwargs):
         super(GridSongButton, self).__init__(**kwargs)
+        self.bind(background_color=self.current_background_color.prop.set)
         self.song_file = song["file_name"]
         try:
             self.album_cover.source = "../Album Covers/Originals/" + song["album_cover"]

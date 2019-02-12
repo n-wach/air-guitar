@@ -2,21 +2,26 @@
 
 <SongGridViewer>:
     rows: 1
-    spacing: self.width * .0525
-    size_hint: 1, None
+    spacing: self.width * .01
+    size_hint: 1, .4
 
 <GridSongButton>:
-    background_color: 1, 1, 1, 1
-    canvas:
+    background_color: [1, 1, 1, 1]
+    down_color: [0, 0, 1, 1]
+    current_background_color: [1, 1, 1, 1]
+    canvas.before:
         Color:
-            rgba: self.background_color
+            rgba: self.current_background_color
         Rectangle:
-            size: self.height, self.height
-            pos: self.x + self.width/2 - self.height/2, self.y + self.height/2 - self.height/2
+            size: self.size
+            pos: self.pos
+            #pos: self.x + self.width/2 - self.height/2, self.y + self.height/2 - self.height/2
 
     album_cover: AlbumImage
     song_info: SongInfo
 
+    on_press: self.current_background_color = self.down_color
+    on_touch_up: self.current_background_color = self.background_color
     on_release: self.play_song()
 
     FloatLayout:
