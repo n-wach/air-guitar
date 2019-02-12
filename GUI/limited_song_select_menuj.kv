@@ -3,6 +3,14 @@
 <LimitedSongSelectMenu>:
 
     song_viewer: SongGridViewer
+    background_color: 0, 0, 0, 1
+
+    canvas:
+        Color:
+            rgba: self.background_color
+        Rectangle:
+            size: self.size
+            pos: self.pos
 
     SongGridViewer:
         id: SongGridViewer

@@ -13,7 +13,8 @@
         size_hint: 1, None
 
 <ListSongButton>:
-    current_background_color: (1, 1, 1, 1)
+    current_background_color: 1, 1, 1, 1
+    color: 0, 0, 0, 1  # this is the color of the label's font
     canvas:
         Color:
             rgba: self.current_background_color
@@ -37,5 +38,5 @@
             pos_hint: {"center_x": .6, "center_y": .5}
             size_hint: .6, .6
             bold: True
-            color: 0, 0, 0, 1
+            color: root.color
             font_size: self.height / 2

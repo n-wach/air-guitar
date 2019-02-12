@@ -6,9 +6,10 @@
     size_hint: 1, .4
 
 <GridSongButton>:
-    background_color: [1, 1, 1, 1]
-    down_color: [0, 0, 1, 1]
-    current_background_color: [1, 1, 1, 1]
+    background_color: 1, 1, 1, 1
+    down_color: 0, 0, 1, 1
+    current_background_color: 1, 1, 1, 1
+    color: 0, 0, 0, 1  # this is the color of the label's font
     canvas.before:
         Color:
             rgba: self.current_background_color
@@ -37,7 +38,7 @@
             pos_hint: {"center_x": .5, "top": .25}
             size_hint: 1, .25
             bold: True
-            color: 0, 0, 0, 1
+            color: root.color
             font_size: self.height *0.4
             text_size: self.size
             halign: 'center'
