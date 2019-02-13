@@ -68,8 +68,7 @@ class SongCache:
 
             path = []
             for tab in pathed_tabulations:
-                if tab.frame.duration != 0:
-                    path.append(PathNode(tab))
+                path.append(PathNode(tab))
             if not SongCache.DISABLE_CACHE:
                 with open(cached_path, "wb+") as file:
                     pickle.dump(path, file)
@@ -114,8 +113,8 @@ class Conductor:
             start_time = time()
 
             for path_node in path:
-                if path_node.duration == 0:
-                    continue
+                #if path_node.duration == 0:
+                #    continue
                 time_remaining -= path_node.duration
                 log.info(path_node)
                 move_time = time() - start_time
@@ -206,5 +205,5 @@ class Conductor:
 
 
 if __name__ == '__main__':
-    Conductor.interactive()
+    Conductor.interactive(True)
 

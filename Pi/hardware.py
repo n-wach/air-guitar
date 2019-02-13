@@ -126,7 +126,7 @@ class Guitar:
                     self.serial = serial
 
                 def set_pistons(self, pistons):
-                    print("Emulated set_pistons", pistons)
+                    print("Emulated set_pistons", "".join(list(map(lambda i: bin(i)[2:].zfill(8), pistons))))
 
             self.arduino = EmulatedArduino(EmulatedSerial())
         else:
