@@ -436,7 +436,7 @@ class Tabulator:
         playable_positions = []
         for note in notes:
             positions = []
-            for position in guitar.get_positions_for_note(note):
+            for position in guitar.get_states_for_note(note):
                 if position.fret == -1 or position.fret == fret:
                     positions.append(position)
             if len(positions) == 0:

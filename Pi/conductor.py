@@ -44,7 +44,7 @@ class PathNode:
 
 
 class SongCache:
-    DISABLE_CACHE = True
+    ENABLE_CACHE = False
 
     CACHE_VERSION = "1.1"
     CACHE_PATH_PREFIX = "../Paths/"
@@ -57,7 +57,7 @@ class SongCache:
     def fetch_path(midi_filename, guitar, version=CACHE_VERSION):
         song_name = midi_filename.split(".")[0]
         cached_path = "../Paths/v{}/{}.path_{}".format(version, song_name, guitar.play_mode)
-        if os.path.exists(cached_path) and not SongCache.DISABLE_CACHE:
+        if os.path.exists(cached_path) and SongCache.ENABLE_CACHE:
             # fetch from cache
             with open(cached_path, "rb") as file:
                 return pickle.load(file)
@@ -69,7 +69,7 @@ class SongCache:
             path = []
             for tab in pathed_tabulations:
                 path.append(PathNode(tab))
-            if not SongCache.DISABLE_CACHE:
+            if SongCache.ENABLE_CACHE:
                 with open(cached_path, "wb+") as file:
                     pickle.dump(path, file)
 
@@ -107,14 +107,16 @@ class Conductor:
             Conductor.ACTIVE_GUITAR = hardware_output
 
             log.info("Fetching path...")
-            path = SongCache.fetch_path(midi_filename, hardware_output if hardware_output else Conductor.get_guitar(emulated=True))
+
+            if not hardware_output:
+                hardware_output = Conductor.get_guitar(True)
+
+            path = SongCache.fetch_path(midi_filename, hardware_output)
             log.info("Playing...")
             time_remaining = duration_limit
             start_time = time()
 
             for path_node in path:
-                #if path_node.duration == 0:
-                #    continue
                 time_remaining -= path_node.duration
                 log.info(path_node)
                 move_time = time() - start_time
@@ -137,11 +139,11 @@ class Conductor:
                             midi_output.send(mido.messages.Message("note_on", note=int(note)))
 
                 if hardware_output:
-                    hardware_output.set_positions(path_node.positions)
+                    hardware_output.set_pistons(path_node.positions)
                     index = path.index(path_node)
                     if len(path_node.positions) == 0 and index + 1 < len(path):
                         next_node = path[index + 1]
-                        hardware_output.go_to_fret(next_node.fret)
+                        hardware_output.set_state(state)
 
         finally:
             print("End")
@@ -166,13 +168,17 @@ class Conductor:
             if Conductor.EMULATED_GUITAR:
                 return Conductor.EMULATED_GUITAR
             else:
-                Conductor.EMULATED_GUITAR = Pi.hardware.Guitar(15, play_mode=Pi.hardware.Guitar.PLAY_MODE_HAMMER, emulate_hardware=True)
+                Conductor.EMULATED_GUITAR = Pi.hardware.Guitar(15,
+                                                               play_mode=Pi.hardware.Guitar.PLAY_MODE_HAMMER,
+                                                               emulate_hardware=True)
                 return Conductor.EMULATED_GUITAR
         else:
             if Conductor.HARDWARE_GUITAR:
                 return Conductor.HARDWARE_GUITAR
             else:
-                Conductor.HARDWARE_GUITAR = Pi.hardware.Guitar(15, play_mode=Pi.hardware.Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
+                Conductor.HARDWARE_GUITAR = Pi.hardware.Guitar(15,
+                                                               play_mode=Pi.hardware.Guitar.PLAY_MODE_HAMMER,
+                                                               emulate_hardware=False)
                 return Conductor.HARDWARE_GUITAR
 
     @staticmethod
@@ -206,4 +212,3 @@ class Conductor:
 
 if __name__ == '__main__':
     Conductor.interactive(True)
-

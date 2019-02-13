@@ -1,5 +1,6 @@
 import json
 from collections import namedtuple
+from copy import deepcopy
 from time import sleep, time
 
 """
@@ -8,6 +9,27 @@ hardware.py
 Provides hardware ties for DPEA Air Guitar Project
 """
 
+Piston = namedtuple("Piston", ["row", "string"])
+
+
+class HardwareState:
+    """
+    a HardwareState represents a configuration of hardware that is capable of playing some set of notes
+    motor_position is in encoder steps
+    valid_positions is a tuple of Positions
+    back_notes is a tuple of notes for each
+    """
+
+    def __init__(self, guitar, first_row_fret, motor_position, invalid_pistons=None):
+        self.motor_position = motor_position
+        self.fret = first_row_fret
+        if invalid_pistons:
+            notes = []
+            for piston in guitar.ALL_PISTONS:
+                if piston not in invalid_pistons:
+                    f = piston.row + self.fret
+                    notes.append((guitar.REAR_STRING_NOTES[piston.string] + f))
+            self.notes = tuple(notes)
 
 
 # fret == -1 and row == -1 if can be played on any fret
@@ -54,7 +76,6 @@ class Guitar:
 
     NUM_FRETS = 9
     FRETS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
-    FRET_POSITIONS = [73940, 63030, 53102, 43437, 34267, 25818, 17843, 10347, 4188]
 
     NUM_ROWS = 3
     ROWS = [0, 1, 2]
@@ -62,21 +83,15 @@ class Guitar:
     NUM_PISTONS = NUM_STRINGS * NUM_ROWS
     NUM_MUTES = NUM_STRINGS
 
-    ALL_PISTONS = NUM_PISTONS + NUM_MUTES
+    NUM_ALL_PISTONS = NUM_PISTONS + NUM_MUTES
 
     REAR_STRING_NOTES = [40, 45, 50, 55, 59, 64]
 
-    BAD_POSITIONS = [
-        Position(1, 5, 2),
-        Position(1, 4, 2),
-        Position(1, 3, 2),
-        Position(1, 2, 2),
-        Position(2, 5, 2),
-        Position(2, 4, 2),
-        Position(2, 3, 2),
-        Position(2, 2, 2),
-        Position(3, 4, 2)
-    ]
+    _ALL_PISTONS = []
+    for row in ROWS:
+        for string in STRINGS:
+            _ALL_PISTONS.append(Piston(row, string))
+    ALL_PISTONS = tuple(_ALL_PISTONS)
 
     # in PLAY_MODE_STRUM, we can play 1 lower (subtract 1)
     MIN_NOTE = min(REAR_STRING_NOTES) + 1
@@ -104,15 +119,33 @@ class Guitar:
     COMMON_SERIAL_MASTER = None
 
     def __init__(self, arduino_address=15, emulate_motor=False, emulate_arduino=False, emulate_hardware=False, play_mode=PLAY_MODE_HAMMER):
-        self.note_position_cache = {}
+        self.states = [
+            HardwareState(self, 1, 73940, [Piston(2, 5),
+                                           Piston(2, 4),
+                                           Piston(2, 3),
+                                           Piston(2, 2)]),
+            HardwareState(self, 2, 63030, [Piston(2, 5),
+                                           Piston(2, 4),
+                                           Piston(2, 3),
+                                           Piston(2, 2)]),
+            HardwareState(self, 3, 53102, [Piston(2, 4)]),
+            HardwareState(self, 4, 43437, []),
+            HardwareState(self, 5, 34267, []),
+            HardwareState(self, 6, 25818, []),
+            HardwareState(self, 7, 17843, []),
+            HardwareState(self, 8, 10347, []),
+            HardwareState(self, 9, 4188, []),
+        ]
+
+        self.note_state_cache = {}
         self.play_mode = play_mode
 
         # positions != last_values to force retransmission
-        self.last_values = [True] * Guitar.ALL_PISTONS
+        self.last_values = [True] * Guitar.NUM_ALL_PISTONS
         self.last_out = None
-        self.positions = []
-        self.current_fret = Guitar.NUM_FRETS - 1
-        self.desired_fret = self.current_fret
+        self.current_pistons = []
+        self.current_state = self.states[-1]
+        self.desired_state = self.current_state
 
         self.emulate_motor = emulate_motor or emulate_hardware
         self.emulate_arduino = emulate_arduino or emulate_hardware
@@ -146,7 +179,7 @@ class Guitar:
                 def __init__(self, guitar):
                     self.guitar = guitar
 
-                def go_to(self, pos, tolerance):
+                def go_to(self, pos, tol):
                     t = Guitar.TIMING_DATA[self.guitar.current_fret][self.guitar.desired_fret]
                     print("Emulated go_to {} in {}".format(pos, t))
                     sleep(t)
@@ -154,25 +187,25 @@ class Guitar:
                 def get_pos(self):
                     return Guitar.FRET_POSITIONS[self.guitar.current_fret]
 
-            self.stepper = EmulatedODriveAxis(self)
+            self.motor = EmulatedODriveAxis(self)
         else:
             from Pi.ODriveEase import ODriveAxis, find_odrive
 
             print("Finding ODrive Stepper...")
             odrv0 = find_odrive()
-            self.stepper = ODriveAxis(odrv0.axis1)
-            self.stepper.set_vel_gain(Guitar.STEPPER_VEL_GAIN)
-            self.stepper.set_pos_gain(Guitar.STEPPER_POS_GAIN)
-            self.stepper.set_vel_limit(Guitar.STEPPER_VEL_LIMIT)
-            if not self.stepper.axis.motor.is_calibrated:
+            self.motor = ODriveAxis(odrv0.axis1)
+            self.motor.set_vel_gain(Guitar.STEPPER_VEL_GAIN)
+            self.motor.set_pos_gain(Guitar.STEPPER_POS_GAIN)
+            self.motor.set_vel_limit(Guitar.STEPPER_VEL_LIMIT)
+            if not self.motor.axis.motor.is_calibrated:
                 print("Calibrating ODrive Stepper...")
-                self.stepper.calibrate()
+                self.motor.calibrate()
             print("Homing...")
-            self.stepper.home_with_vel(20000,
-                                       length=Guitar.STEPPER_HOME_EXPECTED_DISTANCE,
-                                       tolerance=Guitar.STEPPER_HOME_TOLERANCE,
-                                       delay=Guitar.STEPPER_HOME_DELAYS)
-            self.stepper.set_curr_limit(Guitar.STEPPER_CURR_LIMIT)
+            self.motor.home_with_vel(20000,
+                                     length=Guitar.STEPPER_HOME_EXPECTED_DISTANCE,
+                                     tolerance=Guitar.STEPPER_HOME_TOLERANCE,
+                                     delay=Guitar.STEPPER_HOME_DELAYS)
+            self.motor.set_curr_limit(Guitar.STEPPER_CURR_LIMIT)
 
         self.go_to_fret(1)
 
@@ -180,40 +213,20 @@ class Guitar:
 
         print("Guitar Ready.")
 
-    def get_positions_for_note(self, note):
-        if note in self.note_position_cache.keys():
-            return self.note_position_cache[note]
-        else:
-            positions = []
+    def get_states_for_note(self, note):
+        if note not in self.note_state_cache.keys():
+            states = []
 
-            for string in range(Guitar.NUM_STRINGS):
-                rear_note = Guitar.REAR_STRING_NOTES[string]
-                if self.play_mode == Guitar.PLAY_MODE_STRUM and note.note == rear_note:
-                    return [Position(-1, string, -1, note)]
-                for row in range(Guitar.NUM_ROWS):
-                    fret = note.note - rear_note - row
-                    if 0 < fret < Guitar.NUM_FRETS:
-                        p = Position(fret, string, row, note)
-                        positions.append(p)
+            for state in self.states:
+                if note in state.notes:
+                    states.append(state)
 
-            for position in positions:
-                if position in Guitar.BAD_POSITIONS:
-                    positions.remove(position)
+            self.note_state_cache[note] = tuple(states)
 
-            self.note_position_cache[note] = tuple(positions)
-            return self.note_position_cache[note]
+        return self.note_state_cache[note]
 
-    def go_to_fret(self, fret, assert_pistons_up=True):
-        if self.current_fret == fret:
-            return
-        if assert_pistons_up:
-            self.set_pistons([False] * Guitar.NUM_PISTONS)
-        self.desired_fret = fret
-        self.stepper.go_to(Guitar.FRET_POSITIONS[self.desired_fret - min(Guitar.FRETS)], Guitar.STEPPER_FRET_TOLERANCE)
-        self.current_fret = fret
-
-    def set_pistons(self, values):
-        if len(values) not in [Guitar.ALL_PISTONS, Guitar.NUM_PISTONS, Guitar.NUM_MUTES]:
+    def update_pistons(self, values):
+        if len(values) not in [Guitar.NUM_ALL_PISTONS, Guitar.NUM_PISTONS, Guitar.NUM_MUTES]:
             raise ValueError("Must set either all pistons, mute pistons, or playing pistons")
 
         offset = 0
@@ -239,71 +252,47 @@ class Guitar:
 
         # print("Setting pistons: {0:b}".format(out))
         # round number of bytes up
-        bytes_out = out.to_bytes((Guitar.ALL_PISTONS + 7) // 8, byteorder="little")
+        bytes_out = out.to_bytes((Guitar.NUM_ALL_PISTONS + 7) // 8, byteorder="little")
 
-        self.arduino.set_pistons(bytes_out)
+        self.arduino.update_pistons(bytes_out)
 
-    def set_positions(self, positions):
-        self.positions = positions
-        self.update()
-
-    def get_motor_position(self):
-        return self.stepper.get_pos()
-
-    def update(self):
-        # external code should manage moving frets, but we do this to double check
-        if len(self.positions) > 0:
-            self.go_to_fret(self.positions[0].fret)
+    def set_pistons(self, pistons):
+        self.current_pistons = pistons
 
         if self.play_mode == Guitar.PLAY_MODE_HAMMER:
-            pistons = [False] * Guitar.ALL_PISTONS
-            for position in self.positions:
-                index = Guitar.NUM_STRINGS * position.row + position.string
+            pistons = [False] * Guitar.NUM_ALL_PISTONS
+            for piston in self.current_pistons:
+                index = Guitar.NUM_STRINGS * piston.row + piston.string
                 pistons[index] = True
-            self.set_pistons(pistons)
+            self.update_pistons(pistons)
+        else:
+            raise NotImplementedError("Only hammer mode is currently supported")
 
-        elif self.play_mode == Guitar.PLAY_MODE_MUTE_HAMMER:
-            pistons = [False] * Guitar.NUM_PISTONS + [True] * Guitar.NUM_MUTES
-            for position in self.positions:
-                index = Guitar.NUM_STRINGS * position.row + position.string
-                pistons[index] = True
-                pistons[Guitar.NUM_PISTONS + position.string] = False
-            self.set_pistons(pistons)
+    def set_state(self, state, assert_pistons_up=True):
+        self.desired_state = state
+        if self.current_state == state:
+            return
+        if assert_pistons_up:
+            self.set_pistons([])
+        self.motor.go_to(state.motor_position, Guitar.STEPPER_FRET_TOLERANCE)
+        self.current_state = state
 
-        elif self.play_mode == Guitar.PLAY_MODE_STRUM:
-            pistons = [False] * Guitar.ALL_PISTONS
-            # set pistons based on positions
-            for position in self.positions:
-                index = Guitar.NUM_STRINGS * position.row + position.string
-                pistons[index] = True
+    def play_node(self, state, pistons):
+        self.set_state(state)
+        self.set_pistons(pistons)
 
-            # turn on mutes
-            for i in Guitar.MUTE_PISTONS:
-                # TODO only mute strings that will be hammered or released
-                pistons[i] = True
-
-            # send
-            self.set_pistons(pistons)
-
-            # wait
-            sleep(Guitar.MUTE_DELAY)
-
-            # now turn mutes off
-            for p in self.positions:
-                pistons[Guitar.NUM_PISTONS + p.string] = False
-            self.set_pistons(pistons)
-
-            # user strums here
+    def get_motor_position(self):
+        return self.motor.get_pos()
 
 
 def cycle_pistons(guitar, t=0.5):
-    pistons = [False] * Guitar.ALL_PISTONS
-    for i in range(Guitar.ALL_PISTONS):
+    pistons = [False] * Guitar.NUM_ALL_PISTONS
+    for i in range(Guitar.NUM_ALL_PISTONS):
         pistons[i] = True
-        guitar.set_pistons(pistons)
+        guitar.update_pistons(pistons)
         sleep(t)
-        pistons = [False] * Guitar.ALL_PISTONS
-        guitar.set_pistons(pistons)
+        pistons = [False] * Guitar.NUM_ALL_PISTONS
+        guitar.update_pistons(pistons)
         sleep(t)
 
 
@@ -324,24 +313,9 @@ def time_frets(guitar, t=0.25):
         f.write(json.dumps(timing_data))
 
 
-Piston = namedtuple("Piston", ["row", "string"])
-
-
-class HardwareState:
-    """
-    a HardwareState represents a configuration of hardware that is capable of playing some set of notes
-    motor_position is in encoder steps
-    valid_positions is a tuple of Positions
-    back_notes is a tuple of notes for each
-    """
-    ALL = tuple(((row, string) for row in Guitar.ROWS) for string in Guitar.STRINGS)
-
-    def __init__(self, first_row_fret, motor_position, valid_pistons=ALL):
-        self.motor_position = motor_position
-        self.notes = tuple((Guitar.REAR_STRING_NOTES[piston.string] + first_row_fret + piston.row) for piston in valid_pistons)
-        
-
 if __name__ == "__main__":
-    g = Guitar(15)
-    time_frets(g, t=1)
+    print(HardwareState.ALL)
+
+    #g = Guitar(15)
+    #time_frets(g, t=1)
 
