@@ -14,12 +14,14 @@ class RatingPopup(ModalView):
 
     def __init__(self, **kwargs):
         super(RatingPopup, self).__init__(**kwargs)
+        self.rating = -1
         self.star_buttons = []
         for i in range(5):
             butt = StarButton(rating_value=i+1, on_press=self.set_rating)
             self.rating_stars.add_widget(butt)
             self.star_buttons.append(butt)
-        self.set_rating(3)
+        self.set_rating(0)
+
         GUI.settings.apply(self)
 
     def set_rating(self, rater):
@@ -32,7 +34,10 @@ class RatingPopup(ModalView):
 
         if new_rating == self.rating:
             return
-        self.rating = new_rating
+        elif new_rating == 0:
+            self.rating = -1
+        else:
+            self.rating = new_rating
 
         self.deselect_stars()
         for i in range(new_rating):
