@@ -5,13 +5,13 @@ from kivy.core.window import Window
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
 
-import Pi.Guitar
+import Pi.hardware
 from GUI.rating_popup import RatingPopup
 
 
 class AutonomousMusicPlayer(Screen):
 
-    guitar = Pi.Guitar.Guitar(15, emulate_hardware=False)
+    guitar = Pi.hardware.Guitar(15, emulate_hardware=False)
 
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)

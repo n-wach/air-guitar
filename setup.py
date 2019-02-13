@@ -3,7 +3,7 @@ from setuptools import setup
 setup(
     name='Guitar',
     version='',
-    packages=['Pi'],
+    packages=['Pi', 'GUI'],
     url='',
     license='',
     author='DPEA',

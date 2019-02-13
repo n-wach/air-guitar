@@ -4,7 +4,7 @@ from kivy.clock import Clock
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
 
-import Pi.Conductor
+import Pi.conductor
 
 
 class SongSelectMenu(Screen):
@@ -22,7 +22,7 @@ class SongSelectMenu(Screen):
         def foo(t):
             music_player = self.manager.get_screen("autonomous music player")
             for s in self.songs:
-                song = Pi.Conductor.Song({"file_name": "../MidiFiles/"+s["file_name"]}, music_player.guitar)
+                song = Pi.conductor.Song({"file_name": "../MidiFiles/" + s["file_name"]}, music_player.guitar)
                 song.path()
 
         Clock.schedule_once(foo)

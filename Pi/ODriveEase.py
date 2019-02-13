@@ -182,6 +182,7 @@ class ODriveAxis(object):
 if __name__ == "__main__":
     find_odrive()
     print(odrv0)
+
     odrv0.reboot()
 
 
