@@ -1,6 +1,6 @@
 #include "SerialSlave.h"
 
-#define ADDRESS 15
+#define ADDRESS 16
 #define NUM_PISTONS 24
 
 byte badPistonPinMap[] = 
