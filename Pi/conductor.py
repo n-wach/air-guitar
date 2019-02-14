@@ -33,14 +33,14 @@ class ConductorException(RuntimeError):
 
 
 class PathNode:
-    """Simplification of Tabulation to avoid recursive objects"""
+    """Simplification of Tabulation to avoid recursive objects for saving to disk"""
     def __init__(self, tabulation):
         frame = tabulation.frame
         self.notes = frame.all_notes
         self.previous_notes = frame.previous_frame.all_notes if frame.previous_frame else []
         self.duration = frame.duration
-        self.positions = tabulation.positions
-        self.fret = tabulation.fret
+        self.pistons = tabulation.pistons
+        self.state = tabulation.state
 
 
 class SongCache:
@@ -125,8 +125,8 @@ class Conductor:
                 if not Conductor.CONTINUE_PLAYING or time_remaining <= 0:
                     log.info("Stopped")
                     return
-                start_time = time()
 
+                start_time = time()
                 if midi_output:
                     current_notes = path_node.notes
                     previous_notes = path_node.previous_notes
@@ -139,17 +139,17 @@ class Conductor:
                             midi_output.send(mido.messages.Message("note_on", note=int(note)))
 
                 if hardware_output:
-                    hardware_output.set_pistons(path_node.positions)
+                    hardware_output.set_pistons(path_node.pistons)
                     index = path.index(path_node)
-                    if len(path_node.positions) == 0 and index + 1 < len(path):
+                    if len(path_node.pistons) == 0 and index + 1 < len(path):
                         next_node = path[index + 1]
-                        hardware_output.set_state(state)
+                        hardware_output.set_state(next_node.state)
 
         finally:
             print("End")
             Conductor.SONG_PLAYING = False
             if hardware_output:
-                hardware_output.go_to_fret(4)
+                hardware_output.set_state(hardware_output.states[4])
 
     @staticmethod
     def stop_song():

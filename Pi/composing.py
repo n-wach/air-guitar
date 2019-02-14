@@ -388,14 +388,13 @@ class Tabulation:
     Represents a list of positions on a Fret that will play all Notes in a Frame
     Used for pathfinding
     """
-    NODE_COUNT = 0
+    TAB_COUNT = itertools.count(0)
 
-    def __init__(self, frame, fret, positions):
+    def __init__(self, frame, state, pistons):
         self.frame = frame
-        self.fret = fret
-        self.positions = positions
-        self.id = Tabulation.NODE_COUNT
-        Tabulation.NODE_COUNT += 1
+        self.state = state
+        self.pistons = pistons
+        self.id = next(Tabulation.TAB_COUNT)
 
     def __hash__(self):
         return self.id
@@ -404,13 +403,19 @@ class Tabulation:
         return isinstance(other, Tabulation) and self.id == other.id
 
     def __repr__(self):
-        return "FretNode(fret={}, positions={}, frame={})".format(self.fret, self.positions, self.frame)
+        return "FretNode(state={}, pistons={}, frame={})".format(self.state, self.pistons, self.frame)
 
 
 class Tabulator:
     @staticmethod
     def tabulate_frame(frame, guitar):
-
+        """
+        Given frame and guitar, returns a list of Tabulations
+        that are capable of playing all of the notes in the frame
+        :param frame:
+        :param guitar:
+        :return:
+        """
         tabs = []
         if len(frame.all_notes) == 0:
             # we can play nothing from anywhere on the guitar...

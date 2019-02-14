@@ -314,8 +314,6 @@ def time_frets(guitar, t=0.25):
 
 
 if __name__ == "__main__":
-    print(HardwareState.ALL)
-
-    #g = Guitar(15)
-    #time_frets(g, t=1)
+    g = Guitar(15)
+    time_frets(g, t=1)
 
