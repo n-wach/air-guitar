@@ -90,6 +90,7 @@ class SongCache:
 
 class Conductor:
     CONTINUE_PLAYING = True
+    PAUSE_PLAYBACK = False
     SONG_PLAYING = False
 
     HARDWARE_GUITAR = None
@@ -103,6 +104,7 @@ class Conductor:
             Conductor.stop_song()
             Conductor.CONTINUE_PLAYING = True
             Conductor.SONG_PLAYING = True
+            Conductor.PAUSE_PLAYBACK = False
             Conductor.ACTIVE_GUITAR = hardware_output
 
             log.info("Fetching path...")
@@ -124,6 +126,9 @@ class Conductor:
                 if not Conductor.CONTINUE_PLAYING or time_remaining <= 0:
                     log.info("Stopped")
                     return
+
+                while Conductor.PAUSE_PLAYBACK:
+                    sleep(0.1)
 
                 start_time = time()
                 if midi_output:
@@ -157,6 +162,14 @@ class Conductor:
         Conductor.CONTINUE_PLAYING = False
         while Conductor.SONG_PLAYING:
             sleep(0.1)
+
+    @staticmethod
+    def pause():
+        Conductor.PAUSE_PLAYBACK = True
+
+    @staticmethod
+    def resume():
+        Conductor.PAUSE_PLAYBACK = False
 
     @staticmethod
     def play_song_async(**kwargs):
