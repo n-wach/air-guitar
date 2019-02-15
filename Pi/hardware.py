@@ -13,12 +13,19 @@ Provides hardware ties for DPEA Air Guitar Project
 Piston = namedtuple("Piston", ["row", "string"])
 
 
+# TODO:
+"""
+Idea! We can have each piston in invalid_pistons specify a weight 
+corresponding to how bad it is.  Then, we can make can_play_notes 
+return a weight about how bad the notes will sound!
+"""
+
 class HardwareState:
     """
     a HardwareState represents a configuration of hardware that is capable of playing some set of notes
     motor_position is in encoder steps
-    valid_positions is a tuple of Positions
-    back_notes is a tuple of notes for each
+    fret specifies the fret of row=0
+    invalid_pistons lists pistons that should not be played
     AN IMPORTANT FACT ABOUT HARDWARE STATES ON THE AIR GUITAR PROJECT:
         For all groups of 3 adjacent frets, a single MIDI notes can only be played one way.
         This means that we do not have to remember which specific pistons were used to play
@@ -41,12 +48,10 @@ class HardwareState:
         self.notes = tuple(notes)
         self.piston_map = piston_map
 
+    def can_play_all_notes(self, notes):
+        return all(note in self.notes for note in notes)
+
     def get_pistons_for_notes(self, notes):
-        """
-        THERE IS ONLY ONE WAY TO PLAY A NOTE FOR EACH STATE!!!!
-        :param notes:
-        :return:
-        """
         return tuple(self.piston_map[self.notes.index(note)] for note in notes)
 
     def __repr__(self):
@@ -232,7 +237,7 @@ class Guitar:
                                      delay=Guitar.STEPPER_HOME_DELAYS)
             self.motor.set_curr_limit(Guitar.STEPPER_CURR_LIMIT)
 
-        self.set_state(self.states[4])
+        self.go_to_safe_state()
 
         print("Guitar Ready.")
 
@@ -308,6 +313,9 @@ class Guitar:
     def get_motor_position(self):
         return self.motor.get_pos()
 
+    def go_to_safe_state(self):
+        self.set_state(self.states[4])
+
 
 def cycle_pistons(guitar, t=0.5):
     pistons = [False] * Guitar.NUM_ALL_PISTONS
@@ -341,8 +349,8 @@ if __name__ == "__main__":
     g = Guitar(emulate_hardware=True)
     # prints only true which is GOOD
     for s in g.states:
-        for note in s.notes:
-            print(s.notes.count(note) == 1)
+        for n in s.notes:
+            print(s.notes.count(n) == 1)
 
     # g = Guitar(15)
     # time_frets(g, t=1)

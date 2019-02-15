@@ -292,9 +292,9 @@ class Frame:
 
     def generate_tabs(self, guitar):
         self.possible_tabs = Tabulator.tabulate_frame(self, guitar)
-        if len(self.possible_tabs) == 0:
+        while len(self.possible_tabs) == 0:
             Simplifier.simplify_frame(self)
-            self.generate_tabs(guitar)
+            self.possible_tabs = Tabulator.tabulate_frame(self, guitar)
 
     @property
     def all_notes(self):
@@ -327,11 +327,8 @@ class Framer:
     """
     Utility class to turn a StandardMIDISong into a list of Frames
     """
-
-    # TODO must wait at least this long between two ON commands for same note
+    # TODO: test these values on our slowest pistons, up might != down
     MINIMUM_DURATION_UP = 0.04
-
-    # TODO must wait at least this long between two OFF commands for same note
     MINIMUM_DURATION_DOWN = 0.04
 
     @staticmethod
@@ -390,10 +387,9 @@ class Tabulation:
     """
     TAB_COUNT = itertools.count(0)
 
-    def __init__(self, frame, state, pistons):
+    def __init__(self, frame, state):
         self.frame = frame
         self.state = state
-        self.pistons = pistons
         self.id = next(Tabulation.TAB_COUNT)
 
     def __hash__(self):
@@ -403,7 +399,7 @@ class Tabulation:
         return isinstance(other, Tabulation) and self.id == other.id
 
     def __repr__(self):
-        return "FretNode(state={}, pistons={}, frame={})".format(self.state, self.pistons, self.frame)
+        return "FretNode(state={}, frame={})".format(self.state, self.frame)
 
 
 class Tabulator:
@@ -419,48 +415,33 @@ class Tabulator:
         tabs = []
         if len(frame.all_notes) == 0:
             # we can play nothing from anywhere on the guitar...
-            for fret in Pi.hardware.Guitar.FRETS:
-                fret_node = Tabulation(frame, fret, [])
-                tabs.append(fret_node)
+            for state in guitar.states:
+                tab = Tabulation(frame, state)
+                tabs.append(tab)
             return tabs
         else:
             if len(frame.sustained_notes) != 0:
-                previous_frets = [tab.fret for tab in frame.previous_frame.possible_tabs]
+                previous_states = [tab.state for tab in frame.previous_frame.possible_tabs]
             else:
-                previous_frets = Pi.hardware.Guitar.FRETS
+                previous_states = guitar.states
 
             # we can only play where we could play before
-            for fret in previous_frets:
-                for tab in Tabulator.positions_for_notes_on_fret(fret, frame.all_notes, guitar):
-                    tabs.append(Tabulation(frame, fret, tab))
+            for state in previous_states:
+                if Tabulator.state_can_play_frame(state, frame):
+                    tabs.append(Tabulation(frame, state))
 
             return tabs
 
     @staticmethod
-    def positions_for_notes_on_fret(fret, notes, guitar):
-        playable_positions = []
-        for note in notes:
-            positions = []
-            for position in guitar.get_states_for_note(note):
-                if position.fret == -1 or position.fret == fret:
-                    positions.append(position)
-            if len(positions) == 0:
-                return []
-            playable_positions.append(positions)
+    def state_can_play_frame(state, frame):
+        # assert all notes have a corresponding piston
+        if not state.can_play_all_notes(frame.all_notes):
+            return False
 
-        possible_tabs = itertools.product(*playable_positions)
-        good = []
-        for tab in possible_tabs:
-            if Tabulator.can_play_positions(tab):
-                good.append(tab)
-        return good
-
-    @staticmethod
-    def can_play_positions(positions):
+        pistons = state.get_pistons_for_notes
         strings = [0]*Pi.hardware.Guitar.NUM_STRINGS
-        # given tab on same fret, we need to test strings do not collide
-        for p in positions:
-            strings[p.string] += 1
+        for piston in pistons:
+            strings[piston.sting] += 1
         return max(strings) < 2
 
 
@@ -472,7 +453,6 @@ class Song:
     """
     def __init__(self, frames):
         self.frames = frames
-
         self.graph = networkx.DiGraph()
         self.first_node = "first_node"
         self.graph.add_node(self.first_node)
@@ -480,6 +460,7 @@ class Song:
         self.graph.add_node(self.last_node)
 
     def get_path(self, guitar):
+        print("Adding tabs to graph")
         for frame in self.frames:
             frame.generate_tabs(guitar)
             for tab in frame.possible_tabs:
@@ -494,6 +475,6 @@ class Song:
         for tab in self.frames[-1].possible_tabs:
             self.graph.add_edge(tab, self.last_node, weight=1)
 
-        # TODO assign fret to Positions with fret=-1 to make Guitar happy
+        print("Pathing...")
         return networkx.dijkstra_path(self.graph, self.first_node, self.last_node)[1:-1]
 

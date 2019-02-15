@@ -39,7 +39,6 @@ class PathNode:
         self.notes = frame.all_notes
         self.previous_notes = frame.previous_frame.all_notes if frame.previous_frame else []
         self.duration = frame.duration
-        self.pistons = tabulation.pistons
         self.state = tabulation.state
 
 
@@ -108,6 +107,7 @@ class Conductor:
 
             log.info("Fetching path...")
 
+            # just emulate guitar if we aren't given an output
             if not hardware_output:
                 hardware_output = Conductor.get_guitar(True)
 
@@ -120,7 +120,6 @@ class Conductor:
                 time_remaining -= path_node.duration
                 log.info(path_node)
                 move_time = time() - start_time
-                # moves and fires pistons
                 sleep(max(path_node.duration - move_time, 0))
                 if not Conductor.CONTINUE_PLAYING or time_remaining <= 0:
                     log.info("Stopped")
@@ -139,23 +138,25 @@ class Conductor:
                             midi_output.send(mido.messages.Message("note_on", note=int(note)))
 
                 if hardware_output:
-                    hardware_output.set_pistons(path_node.pistons)
-                    index = path.index(path_node)
-                    if len(path_node.pistons) == 0 and index + 1 < len(path):
-                        next_node = path[index + 1]
+                    hardware_output.play_node(path_node)
+
+                    # start moving immediately if nothing is being played
+                    next_index = path.index(path_node) + 1
+                    if len(path_node.pistons) == 0 and next_index < len(path):
+                        next_node = path[next_index]
                         hardware_output.set_state(next_node.state)
 
         finally:
             print("End")
             Conductor.SONG_PLAYING = False
             if hardware_output:
-                hardware_output.set_state(hardware_output.states[4])
+                hardware_output.go_to_safe_state()
 
     @staticmethod
     def stop_song():
         Conductor.CONTINUE_PLAYING = False
         while Conductor.SONG_PLAYING:
-            pass
+            sleep(0.1)
 
     @staticmethod
     def play_song_async(**kwargs):
