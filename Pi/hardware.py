@@ -13,29 +13,34 @@ Provides hardware ties for DPEA Air Guitar Project
 Piston = namedtuple("Piston", ["row", "string"])
 
 
-# TODO:
-"""
-Idea! We can have each piston in invalid_pistons specify a weight 
-corresponding to how bad it is.  Then, we can make can_play_notes 
-return a weight about how bad the notes will sound!
-"""
 
 class HardwareState:
+    # TODO:
     """
-    a HardwareState represents a configuration of hardware that is capable of playing some set of notes
-    motor_position is in encoder steps
-    fret specifies the fret of row=0
-    invalid_pistons lists pistons that should not be played
-    AN IMPORTANT FACT ABOUT HARDWARE STATES ON THE AIR GUITAR PROJECT:
-        For all groups of 3 adjacent frets, a single MIDI notes can only be played one way.
-        This means that we do not have to remember which specific pistons were used to play
-        a frame and can instead generate them at run time
+    Idea! We can have each piston in invalid_pistons specify a weight
+    corresponding to how bad it is.  Then, we can make can_play_notes
+    return a weight about how bad the notes will sound!
     """
     HS_COUNT = itertools.count()
+    WEIGHT_MULTIPLIER = 0.1
 
-    def __init__(self, guitar, first_row_fret, motor_position, invalid_pistons=None):
+    def __init__(self, guitar, first_row_fret, motor_position, weight=0, invalid_pistons=None):
+        """
+        AN IMPORTANT FACT ABOUT HARDWARE STATES ON THE AIR GUITAR PROJECT:
+            For all groups of 3 adjacent frets, a single MIDI notes can only be played one way.
+            This means that we do not have to remember which specific pistons were used to play
+            a frame and can instead generate them at run time
+
+        :param guitar: guitar to generate state for
+        :param first_row_fret: fret of row=0
+        :param motor_position: motor encoder value for state
+        :param weight: how bad the location is.  typically best
+        (with fewest pistons) is 0 and increased by 1 for each subsequent one
+        :param invalid_pistons: list of pistons that cannot (or shouldn't) be played from this position
+        """
         self.motor_position = motor_position
         self.fret = first_row_fret
+        self.weight = weight
         self.id = next(HardwareState.HS_COUNT)
         invalid_pistons = invalid_pistons if invalid_pistons else []
         notes = []
@@ -129,21 +134,21 @@ class Guitar:
     def __init__(self, arduino_address=15, emulate_motor=False, emulate_arduino=False, emulate_hardware=False,
                  play_mode=PLAY_MODE_HAMMER):
         self.states = [
-            HardwareState(self, 1, 73940, [Piston(2, 5),
-                                           Piston(2, 4),
-                                           Piston(2, 3),
-                                           Piston(2, 2)]),
-            HardwareState(self, 2, 63030, [Piston(2, 5),
-                                           Piston(2, 4),
-                                           Piston(2, 3),
-                                           Piston(2, 2)]),
-            HardwareState(self, 3, 53102, [Piston(2, 4)]),
-            HardwareState(self, 4, 43437, []),
-            HardwareState(self, 5, 34267, []),
-            HardwareState(self, 6, 25818, []),
-            HardwareState(self, 7, 17843, []),
-            HardwareState(self, 8, 10347, []),
-            HardwareState(self, 9, 4188, []),
+            HardwareState(self, 1, 73940, 0, [Piston(2, 5),
+                                              Piston(2, 4),
+                                              Piston(2, 3),
+                                              Piston(2, 2)]),
+            HardwareState(self, 2, 63030, 0, [Piston(2, 5),
+                                              Piston(2, 4),
+                                              Piston(2, 3),
+                                              Piston(2, 2)]),
+            HardwareState(self, 3, 53102, 0, [Piston(2, 4)]),
+            HardwareState(self, 4, 43437),
+            HardwareState(self, 5, 34267),
+            HardwareState(self, 6, 25818),
+            HardwareState(self, 7, 17843),
+            HardwareState(self, 8, 10347),
+            HardwareState(self, 9, 4188),
         ]
 
         self.note_state_cache = {}

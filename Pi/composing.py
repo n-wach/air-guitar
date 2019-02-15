@@ -468,7 +468,9 @@ class Song:
                 if frame.previous_frame:
                     for previous_tab in frame.previous_frame.possible_tabs:
                         travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.fret][tab.fret]
-                        self.graph.add_edge(previous_tab, tab, weight=travel_time)
+                        state_expense = tab.state.weight * Pi.hardware.HardwareState.WEIGHT_MULTIPLIER
+                        total_weight = travel_time + state_expense
+                        self.graph.add_edge(previous_tab, tab, weight=total_weight)
                 else:
                     self.graph.add_edge(self.first_node, tab)
 
