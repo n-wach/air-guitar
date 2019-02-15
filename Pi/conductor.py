@@ -37,19 +37,20 @@ class PathNode:
     def __init__(self, tabulation):
         frame = tabulation.frame
         self.notes = frame.all_notes
+        # self.unplayed_midi_messages = frame.unplayed_midi_messages
         self.previous_notes = frame.previous_frame.all_notes if frame.previous_frame else []
         self.duration = frame.duration
         self.state = tabulation.state
 
 
 class SongCache:
-    ENABLE_CACHE = False
+    ENABLE_CACHE = True
 
     CACHE_VERSION = "1.1"
     CACHE_PATH_PREFIX = "../Paths/"
     LASTEST_CACHE = CACHE_PATH_PREFIX + "v{}".format(CACHE_VERSION)
 
-    if not os.path.exists(LASTEST_CACHE):
+    if ENABLE_CACHE and not os.path.exists(LASTEST_CACHE):
         os.makedirs(LASTEST_CACHE)
 
     @staticmethod
@@ -147,7 +148,7 @@ class Conductor:
 
                     # start moving immediately if nothing is being played
                     next_index = path.index(path_node) + 1
-                    if len(path_node.pistons) == 0 and next_index < len(path):
+                    if len(path_node.notes) == 0 and next_index < len(path):
                         next_node = path[next_index]
                         hardware_output.set_state(next_node.state)
 
@@ -211,7 +212,7 @@ class Conductor:
                         input("Press enter to stop")
                         Conductor.stop_song()
                     finally:
-                        g.go_to_fret(4)
+                        g.go_to_safe_state()
 
     @staticmethod
     def get_active_guitar_info():

@@ -2,12 +2,9 @@ import itertools
 import logging
 import mido
 import networkx
-import sys
 from collections import namedtuple
 from music21.chord import Chord
 from music21.pitch import Pitch
-
-sys.setrecursionlimit(10000)
 
 import Pi.hardware
 
@@ -99,14 +96,15 @@ class StandardizedMidiSong:
 
         for msg in track:
             duration = tempo * msg.time / ticks_per_beat / 1000000  # in seconds
+            duration = duration if has_note else 0
             if msg.type == "set_tempo":
                 tempo = msg.tempo
             # sometimes midi files use note_on with velocity set to 0 to signal note_off...
             elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
-                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.OFF,  duration if has_note else 0))
+                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.OFF, duration))
                 has_note = True
             elif msg.type == "note_on":
-                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.ON, duration if has_note else 0))
+                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.ON, duration))
                 has_note = True
             else:
                 try:
@@ -165,7 +163,6 @@ class StandardizedMidiSong:
         return new_messages, octave_asymmetry
 
     def fit_between(self, min_, max_, shift_override=None):
-        #print(min_, max_)
         if shift_override == "lower":
             log.info("Shifter override: LOWER")
             self.playable_messages = self.get_notes_preserving_lower(min_, max_)[0]
@@ -201,12 +198,11 @@ class Simplifier:
         # first step is to remove redundant notes
         chord = Chord(chord_pitches)
 
-
         # second step is to move every pitch besides the bass pitch to within an octave above the bass pitch
         # at this point, there are no redundant notes in the chord. Otherwise, this method would have already returned.
         new_chord = Simplifier.move_pitches_to_octave_above_bass(chord)
         if chord_pitches != set(new_chord.pitches):
-            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord.pitches + (top_pitch,))
+            Simplifier.set_frame_notes(frame, new_chord.pitches + (top_pitch,))
             return
 
         # third step is to deal with funky chords that the aren't really very analyzable, and so will actually be
@@ -214,20 +210,20 @@ class Simplifier:
         # notes of the chord that music21 can analyze.
         new_chord = Simplifier.remove_funky_notes_from_chord(chord)
         if chord_pitches != set(new_chord.pitches):
-            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord.pitches + (top_pitch,))
+            Simplifier.set_frame_notes(frame, new_chord.pitches + (top_pitch,))
             return
 
         # fourth step is to remove the least musically important unique pitch.
         new_chord = Simplifier.remove_least_important_note(chord)
         if chord_pitches != set(new_chord.pitches):
-            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord.pitches + (top_pitch,))
+            Simplifier.set_frame_notes(frame, new_chord.pitches + (top_pitch,))
             return
 
         # tried to simplify a frame with only one pitch, which is the melody pitch that was excluded in the beginning
         raise ComposingException("Couldn't simplify further. Is the highest note not playable?")
 
     @staticmethod
-    def change_frame_notes_to_chord_and_melody(frame, pitches):
+    def set_frame_notes(frame, pitches):
         # in order to preserve the accuracy of the sustained_notes and rising_notes lists, we can only remove notes,
         # not add them.
 
@@ -320,7 +316,9 @@ class Frame:
             self.next_frame.end_note(note)
 
     def __str__(self):
-        return "Frame(rising={}, sustained={}, duration={})".format(self.rising_notes, self.sustained_notes, self.duration)
+        return "Frame(rising={}, sustained={}, duration={})".format(self.rising_notes,
+                                                                    self.sustained_notes,
+                                                                    self.duration)
 
 
 class Framer:
@@ -399,7 +397,7 @@ class Tabulation:
         return isinstance(other, Tabulation) and self.id == other.id
 
     def __repr__(self):
-        return "FretNode(state={}, frame={})".format(self.state, self.frame)
+        return "Tab(state={}, frame={})".format(self.state, self.frame)
 
 
 class Tabulator:
@@ -438,10 +436,10 @@ class Tabulator:
         if not state.can_play_all_notes(frame.all_notes):
             return False
 
-        pistons = state.get_pistons_for_notes
+        pistons = state.get_pistons_for_notes(frame.all_notes)
         strings = [0]*Pi.hardware.Guitar.NUM_STRINGS
         for piston in pistons:
-            strings[piston.sting] += 1
+            strings[piston.string] += 1
         return max(strings) < 2
 
 
@@ -467,7 +465,7 @@ class Song:
                 self.graph.add_node(tab)
                 if frame.previous_frame:
                     for previous_tab in frame.previous_frame.possible_tabs:
-                        travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.fret][tab.fret]
+                        travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.state.id][tab.state.id]
                         state_expense = tab.state.weight * Pi.hardware.HardwareState.WEIGHT_MULTIPLIER
                         total_weight = travel_time + state_expense
                         self.graph.add_edge(previous_tab, tab, weight=total_weight)
@@ -479,4 +477,3 @@ class Song:
 
         print("Pathing...")
         return networkx.dijkstra_path(self.graph, self.first_node, self.last_node)[1:-1]
-

@@ -13,7 +13,6 @@ Provides hardware ties for DPEA Air Guitar Project
 Piston = namedtuple("Piston", ["row", "string"])
 
 
-
 class HardwareState:
     # TODO:
     """
@@ -54,10 +53,10 @@ class HardwareState:
         self.piston_map = piston_map
 
     def can_play_all_notes(self, notes):
-        return all(note in self.notes for note in notes)
+        return all(int(note) in self.notes for note in notes)
 
     def get_pistons_for_notes(self, notes):
-        return tuple(self.piston_map[self.notes.index(note)] for note in notes)
+        return tuple(self.piston_map[self.notes.index(int(note))] for note in notes)
 
     def __repr__(self):
         return "HS<fret={},id={}>".format(self.fret, self.id)
@@ -197,7 +196,7 @@ class Guitar:
                     self.movement_duration = 0
                     self.movement_start_time = time()
 
-                def go_to(self, pos, tol):
+                def go_to(self, pos, tolerance):
                     try:
                         self.moving_from = self.get_pos()
                         self.moving_to = pos
