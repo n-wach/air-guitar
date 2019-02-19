@@ -33,31 +33,33 @@ class ConductorException(RuntimeError):
 
 
 class PathNode:
-    """Simplification of Tabulation to avoid recursive objects"""
+    """Simplification of Tabulation to avoid recursive objects for saving to disk"""
     def __init__(self, tabulation):
         frame = tabulation.frame
         self.notes = frame.all_notes
+        # self.unplayed_midi_messages = frame.unplayed_midi_messages
         self.previous_notes = frame.previous_frame.all_notes if frame.previous_frame else []
         self.duration = frame.duration
-        self.positions = tabulation.positions
-        self.fret = tabulation.fret
+        self.state = tabulation.state
 
 
 class SongCache:
-    DISABLE_CACHE = True
+    ENABLE_CACHE = True
 
-    CACHE_VERSION = "1.1"
+    CACHE_VERSION = "1.2.1"
     CACHE_PATH_PREFIX = "../Paths/"
     LASTEST_CACHE = CACHE_PATH_PREFIX + "v{}".format(CACHE_VERSION)
 
-    if not os.path.exists(LASTEST_CACHE):
-        os.makedirs(LASTEST_CACHE)
-
     @staticmethod
     def fetch_path(midi_filename, guitar, version=CACHE_VERSION):
+        if SongCache.ENABLE_CACHE and not os.path.exists(SongCache.LASTEST_CACHE):
+            os.makedirs(SongCache.LASTEST_CACHE)
+
         song_name = midi_filename.split(".")[0]
+        print(song_name, midi_filename)
         cached_path = "../Paths/v{}/{}.path_{}".format(version, song_name, guitar.play_mode)
-        if os.path.exists(cached_path) and not SongCache.DISABLE_CACHE:
+
+        if os.path.exists(cached_path) and SongCache.ENABLE_CACHE:
             # fetch from cache
             with open(cached_path, "rb") as file:
                 return pickle.load(file)
@@ -69,7 +71,7 @@ class SongCache:
             path = []
             for tab in pathed_tabulations:
                 path.append(PathNode(tab))
-            if not SongCache.DISABLE_CACHE:
+            if SongCache.ENABLE_CACHE:
                 with open(cached_path, "wb+") as file:
                     pickle.dump(path, file)
 
@@ -86,11 +88,19 @@ class SongCache:
     @staticmethod
     def populate_cache(midi_filenames, guitar):
         for midi_filename in midi_filenames:
+            print("Caching " + midi_filename)
             SongCache.fetch_path(midi_filename, guitar)
+
+    @staticmethod
+    def cache_all(guitar):
+        files = os.listdir("../MidiFiles")
+        midi_files = filter(lambda file: file.endswith(".midi") or file.endswith(".mid"), files)
+        SongCache.populate_cache(midi_files, guitar)
 
 
 class Conductor:
     CONTINUE_PLAYING = True
+    PAUSE_PLAYBACK = False
     SONG_PLAYING = False
 
     HARDWARE_GUITAR = None
@@ -104,27 +114,33 @@ class Conductor:
             Conductor.stop_song()
             Conductor.CONTINUE_PLAYING = True
             Conductor.SONG_PLAYING = True
+            Conductor.PAUSE_PLAYBACK = False
             Conductor.ACTIVE_GUITAR = hardware_output
 
             log.info("Fetching path...")
-            path = SongCache.fetch_path(midi_filename, hardware_output if hardware_output else Conductor.get_guitar(emulated=True))
+
+            # just emulate guitar if we aren't given an output
+            if not hardware_output:
+                hardware_output = Conductor.get_guitar(True)
+
+            path = SongCache.fetch_path(midi_filename, hardware_output)
             log.info("Playing...")
             time_remaining = duration_limit
             start_time = time()
 
             for path_node in path:
-                #if path_node.duration == 0:
-                #    continue
                 time_remaining -= path_node.duration
                 log.info(path_node)
                 move_time = time() - start_time
-                # moves and fires pistons
                 sleep(max(path_node.duration - move_time, 0))
                 if not Conductor.CONTINUE_PLAYING or time_remaining <= 0:
                     log.info("Stopped")
                     return
-                start_time = time()
 
+                while Conductor.PAUSE_PLAYBACK:
+                    sleep(0.1)
+
+                start_time = time()
                 if midi_output:
                     current_notes = path_node.notes
                     previous_notes = path_node.previous_notes
@@ -137,23 +153,33 @@ class Conductor:
                             midi_output.send(mido.messages.Message("note_on", note=int(note)))
 
                 if hardware_output:
-                    hardware_output.set_positions(path_node.positions)
-                    index = path.index(path_node)
-                    if len(path_node.positions) == 0 and index + 1 < len(path):
-                        next_node = path[index + 1]
-                        hardware_output.go_to_fret(next_node.fret)
+                    hardware_output.play_node(path_node)
+
+                    # start moving immediately if nothing is being played
+                    next_index = path.index(path_node) + 1
+                    if len(path_node.notes) == 0 and next_index < len(path):
+                        next_node = path[next_index]
+                        hardware_output.set_state(next_node.state)
 
         finally:
             print("End")
             Conductor.SONG_PLAYING = False
             if hardware_output:
-                hardware_output.go_to_fret(4)
+                hardware_output.go_to_safe_state()
 
     @staticmethod
     def stop_song():
         Conductor.CONTINUE_PLAYING = False
         while Conductor.SONG_PLAYING:
-            pass
+            sleep(0.1)
+
+    @staticmethod
+    def pause():
+        Conductor.PAUSE_PLAYBACK = True
+
+    @staticmethod
+    def resume():
+        Conductor.PAUSE_PLAYBACK = False
 
     @staticmethod
     def play_song_async(**kwargs):
@@ -166,13 +192,17 @@ class Conductor:
             if Conductor.EMULATED_GUITAR:
                 return Conductor.EMULATED_GUITAR
             else:
-                Conductor.EMULATED_GUITAR = Pi.hardware.Guitar(15, play_mode=Pi.hardware.Guitar.PLAY_MODE_HAMMER, emulate_hardware=True)
+                Conductor.EMULATED_GUITAR = Pi.hardware.Guitar(15,
+                                                               play_mode=Pi.hardware.Guitar.PLAY_MODE_HAMMER,
+                                                               emulate_hardware=True)
                 return Conductor.EMULATED_GUITAR
         else:
             if Conductor.HARDWARE_GUITAR:
                 return Conductor.HARDWARE_GUITAR
             else:
-                Conductor.HARDWARE_GUITAR = Pi.hardware.Guitar(15, play_mode=Pi.hardware.Guitar.PLAY_MODE_HAMMER, emulate_hardware=False)
+                Conductor.HARDWARE_GUITAR = Pi.hardware.Guitar(15,
+                                                               play_mode=Pi.hardware.Guitar.PLAY_MODE_HAMMER,
+                                                               emulate_hardware=False)
                 return Conductor.HARDWARE_GUITAR
 
     @staticmethod
@@ -191,7 +221,28 @@ class Conductor:
                         input("Press enter to stop")
                         Conductor.stop_song()
                     finally:
-                        g.go_to_fret(4)
+                        g.go_to_safe_state()
+
+    @staticmethod
+    def play_all(emulated=True):
+
+        g = Conductor.get_guitar(emulated=emulated)
+        SongCache.cache_all(g)
+
+        midi_output_name = mido.get_output_names()[0]
+
+        files = os.listdir("../MidiFiles")
+        midi_files = filter(lambda file: file.endswith(".midi") or file.endswith(".mid"), files)
+
+        with mido.open_output(midi_output_name) as o:
+            for midi_file in midi_files:
+                try:
+                    Conductor.play_song_async(midi_filename=midi_file, hardware_output=g, midi_output=o)
+                    input("Press enter to continue to next song")
+                    Conductor.stop_song()
+                finally:
+                    g.go_to_safe_state()
+
 
     @staticmethod
     def get_active_guitar_info():
@@ -205,5 +256,4 @@ class Conductor:
 
 
 if __name__ == '__main__':
-    Conductor.interactive(True)
-
+    Conductor.play_all(emulated=True)

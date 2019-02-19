@@ -2,12 +2,9 @@ import itertools
 import logging
 import mido
 import networkx
-import sys
 from collections import namedtuple
 from music21.chord import Chord
 from music21.pitch import Pitch
-
-sys.setrecursionlimit(10000)
 
 import Pi.hardware
 
@@ -99,14 +96,15 @@ class StandardizedMidiSong:
 
         for msg in track:
             duration = tempo * msg.time / ticks_per_beat / 1000000  # in seconds
+            duration = duration if has_note else 0
             if msg.type == "set_tempo":
                 tempo = msg.tempo
             # sometimes midi files use note_on with velocity set to 0 to signal note_off...
             elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
-                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.OFF,  duration if has_note else 0))
+                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.OFF, duration))
                 has_note = True
             elif msg.type == "note_on":
-                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.ON, duration if has_note else 0))
+                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.ON, duration))
                 has_note = True
             else:
                 try:
@@ -165,7 +163,6 @@ class StandardizedMidiSong:
         return new_messages, octave_asymmetry
 
     def fit_between(self, min_, max_, shift_override=None):
-        #print(min_, max_)
         if shift_override == "lower":
             log.info("Shifter override: LOWER")
             self.playable_messages = self.get_notes_preserving_lower(min_, max_)[0]
@@ -201,12 +198,11 @@ class Simplifier:
         # first step is to remove redundant notes
         chord = Chord(chord_pitches)
 
-
         # second step is to move every pitch besides the bass pitch to within an octave above the bass pitch
         # at this point, there are no redundant notes in the chord. Otherwise, this method would have already returned.
         new_chord = Simplifier.move_pitches_to_octave_above_bass(chord)
         if chord_pitches != set(new_chord.pitches):
-            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord.pitches + (top_pitch,))
+            Simplifier.set_frame_notes(frame, new_chord.pitches + (top_pitch,))
             return
 
         # third step is to deal with funky chords that the aren't really very analyzable, and so will actually be
@@ -214,20 +210,20 @@ class Simplifier:
         # notes of the chord that music21 can analyze.
         new_chord = Simplifier.remove_funky_notes_from_chord(chord)
         if chord_pitches != set(new_chord.pitches):
-            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord.pitches + (top_pitch,))
+            Simplifier.set_frame_notes(frame, new_chord.pitches + (top_pitch,))
             return
 
         # fourth step is to remove the least musically important unique pitch.
         new_chord = Simplifier.remove_least_important_note(chord)
         if chord_pitches != set(new_chord.pitches):
-            Simplifier.change_frame_notes_to_chord_and_melody(frame, new_chord.pitches + (top_pitch,))
+            Simplifier.set_frame_notes(frame, new_chord.pitches + (top_pitch,))
             return
 
         # tried to simplify a frame with only one pitch, which is the melody pitch that was excluded in the beginning
         raise ComposingException("Couldn't simplify further. Is the highest note not playable?")
 
     @staticmethod
-    def change_frame_notes_to_chord_and_melody(frame, pitches):
+    def set_frame_notes(frame, pitches):
         # in order to preserve the accuracy of the sustained_notes and rising_notes lists, we can only remove notes,
         # not add them.
 
@@ -292,9 +288,9 @@ class Frame:
 
     def generate_tabs(self, guitar):
         self.possible_tabs = Tabulator.tabulate_frame(self, guitar)
-        if len(self.possible_tabs) == 0:
+        while len(self.possible_tabs) == 0:
             Simplifier.simplify_frame(self)
-            self.generate_tabs(guitar)
+            self.possible_tabs = Tabulator.tabulate_frame(self, guitar)
 
     @property
     def all_notes(self):
@@ -320,18 +316,17 @@ class Frame:
             self.next_frame.end_note(note)
 
     def __str__(self):
-        return "Frame(rising={}, sustained={}, duration={})".format(self.rising_notes, self.sustained_notes, self.duration)
+        return "Frame(rising={}, sustained={}, duration={})".format(self.rising_notes,
+                                                                    self.sustained_notes,
+                                                                    self.duration)
 
 
 class Framer:
     """
     Utility class to turn a StandardMIDISong into a list of Frames
     """
-
-    # TODO must wait at least this long between two ON commands for same note
+    # TODO: test these values on our slowest pistons, up might != down
     MINIMUM_DURATION_UP = 0.04
-
-    # TODO must wait at least this long between two OFF commands for same note
     MINIMUM_DURATION_DOWN = 0.04
 
     @staticmethod
@@ -388,14 +383,12 @@ class Tabulation:
     Represents a list of positions on a Fret that will play all Notes in a Frame
     Used for pathfinding
     """
-    NODE_COUNT = 0
+    TAB_COUNT = itertools.count(0)
 
-    def __init__(self, frame, fret, positions):
+    def __init__(self, frame, state):
         self.frame = frame
-        self.fret = fret
-        self.positions = positions
-        self.id = Tabulation.NODE_COUNT
-        Tabulation.NODE_COUNT += 1
+        self.state = state
+        self.id = next(Tabulation.TAB_COUNT)
 
     def __hash__(self):
         return self.id
@@ -404,58 +397,49 @@ class Tabulation:
         return isinstance(other, Tabulation) and self.id == other.id
 
     def __repr__(self):
-        return "FretNode(fret={}, positions={}, frame={})".format(self.fret, self.positions, self.frame)
+        return "Tab(state={}, frame={})".format(self.state, self.frame)
 
 
 class Tabulator:
     @staticmethod
     def tabulate_frame(frame, guitar):
-
+        """
+        Given frame and guitar, returns a list of Tabulations
+        that are capable of playing all of the notes in the frame
+        :param frame:
+        :param guitar:
+        :return:
+        """
         tabs = []
         if len(frame.all_notes) == 0:
             # we can play nothing from anywhere on the guitar...
-            for fret in Pi.hardware.Guitar.FRETS:
-                fret_node = Tabulation(frame, fret, [])
-                tabs.append(fret_node)
+            for state in guitar.states:
+                tab = Tabulation(frame, state)
+                tabs.append(tab)
             return tabs
         else:
             if len(frame.sustained_notes) != 0:
-                previous_frets = [tab.fret for tab in frame.previous_frame.possible_tabs]
+                previous_states = [tab.state for tab in frame.previous_frame.possible_tabs]
             else:
-                previous_frets = Pi.hardware.Guitar.FRETS
+                previous_states = guitar.states
 
             # we can only play where we could play before
-            for fret in previous_frets:
-                for tab in Tabulator.positions_for_notes_on_fret(fret, frame.all_notes, guitar):
-                    tabs.append(Tabulation(frame, fret, tab))
+            for state in previous_states:
+                if Tabulator.state_can_play_frame(state, frame):
+                    tabs.append(Tabulation(frame, state))
 
             return tabs
 
     @staticmethod
-    def positions_for_notes_on_fret(fret, notes, guitar):
-        playable_positions = []
-        for note in notes:
-            positions = []
-            for position in guitar.get_positions_for_note(note):
-                if position.fret == -1 or position.fret == fret:
-                    positions.append(position)
-            if len(positions) == 0:
-                return []
-            playable_positions.append(positions)
+    def state_can_play_frame(state, frame):
+        # assert all notes have a corresponding piston
+        if not state.can_play_all_notes(frame.all_notes):
+            return False
 
-        possible_tabs = itertools.product(*playable_positions)
-        good = []
-        for tab in possible_tabs:
-            if Tabulator.can_play_positions(tab):
-                good.append(tab)
-        return good
-
-    @staticmethod
-    def can_play_positions(positions):
+        pistons = state.get_pistons_for_notes(frame.all_notes)
         strings = [0]*Pi.hardware.Guitar.NUM_STRINGS
-        # given tab on same fret, we need to test strings do not collide
-        for p in positions:
-            strings[p.string] += 1
+        for piston in pistons:
+            strings[piston.string] += 1
         return max(strings) < 2
 
 
@@ -467,7 +451,6 @@ class Song:
     """
     def __init__(self, frames):
         self.frames = frames
-
         self.graph = networkx.DiGraph()
         self.first_node = "first_node"
         self.graph.add_node(self.first_node)
@@ -475,20 +458,25 @@ class Song:
         self.graph.add_node(self.last_node)
 
     def get_path(self, guitar):
+        print("Adding tabs to graph")
         for frame in self.frames:
             frame.generate_tabs(guitar)
             for tab in frame.possible_tabs:
                 self.graph.add_node(tab)
                 if frame.previous_frame:
                     for previous_tab in frame.previous_frame.possible_tabs:
-                        travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.fret][tab.fret]
-                        self.graph.add_edge(previous_tab, tab, weight=travel_time)
+                        #travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.state.id][tab.state.id]
+
+                        travel_time = 0 if previous_tab.state.id == tab.state.id else 0.1
+
+                        state_expense = tab.state.weight * Pi.hardware.HardwareState.WEIGHT_MULTIPLIER
+                        total_weight = travel_time + state_expense
+                        self.graph.add_edge(previous_tab, tab, weight=total_weight)
                 else:
                     self.graph.add_edge(self.first_node, tab)
 
         for tab in self.frames[-1].possible_tabs:
             self.graph.add_edge(tab, self.last_node, weight=1)
 
-        # TODO assign fret to Positions with fret=-1 to make Guitar happy
+        print("Pathing...")
         return networkx.dijkstra_path(self.graph, self.first_node, self.last_node)[1:-1]
-
