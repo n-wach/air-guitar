@@ -46,17 +46,19 @@ class PathNode:
 class SongCache:
     ENABLE_CACHE = True
 
-    CACHE_VERSION = "1.1"
+    CACHE_VERSION = "1.2.1"
     CACHE_PATH_PREFIX = "../Paths/"
     LASTEST_CACHE = CACHE_PATH_PREFIX + "v{}".format(CACHE_VERSION)
 
-    if ENABLE_CACHE and not os.path.exists(LASTEST_CACHE):
-        os.makedirs(LASTEST_CACHE)
-
     @staticmethod
     def fetch_path(midi_filename, guitar, version=CACHE_VERSION):
+        if SongCache.ENABLE_CACHE and not os.path.exists(SongCache.LASTEST_CACHE):
+            os.makedirs(SongCache.LASTEST_CACHE)
+
         song_name = midi_filename.split(".")[0]
+        print(song_name, midi_filename)
         cached_path = "../Paths/v{}/{}.path_{}".format(version, song_name, guitar.play_mode)
+
         if os.path.exists(cached_path) and SongCache.ENABLE_CACHE:
             # fetch from cache
             with open(cached_path, "rb") as file:
@@ -86,7 +88,14 @@ class SongCache:
     @staticmethod
     def populate_cache(midi_filenames, guitar):
         for midi_filename in midi_filenames:
+            print("Caching " + midi_filename)
             SongCache.fetch_path(midi_filename, guitar)
+
+    @staticmethod
+    def cache_all(guitar):
+        files = os.listdir("../MidiFiles")
+        midi_files = filter(lambda file: file.endswith(".midi") or file.endswith(".mid"), files)
+        SongCache.populate_cache(midi_files, guitar)
 
 
 class Conductor:
@@ -215,6 +224,27 @@ class Conductor:
                         g.go_to_safe_state()
 
     @staticmethod
+    def play_all(emulated=True):
+
+        g = Conductor.get_guitar(emulated=emulated)
+        SongCache.cache_all(g)
+
+        midi_output_name = mido.get_output_names()[0]
+
+        files = os.listdir("../MidiFiles")
+        midi_files = filter(lambda file: file.endswith(".midi") or file.endswith(".mid"), files)
+
+        with mido.open_output(midi_output_name) as o:
+            for midi_file in midi_files:
+                try:
+                    Conductor.play_song_async(midi_filename=midi_file, hardware_output=g, midi_output=o)
+                    input("Press enter to continue to next song")
+                    Conductor.stop_song()
+                finally:
+                    g.go_to_safe_state()
+
+
+    @staticmethod
     def get_active_guitar_info():
         g = Conductor.ACTIVE_GUITAR
         if g is None:
@@ -226,4 +256,4 @@ class Conductor:
 
 
 if __name__ == '__main__':
-    Conductor.interactive(True)
+    Conductor.play_all(emulated=True)
