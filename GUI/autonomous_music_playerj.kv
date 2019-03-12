@@ -26,12 +26,15 @@
         spacing: 25
         size_hint: .3, .2
         pos_hint: {"center": (0.6, 0.25)}
-        pause_play_button: PausePlayButton
+        toggle_play_button: TogglePlayButton
 
-        IconButton:
-            id: PausePlayButton
-            source: "Images/PauseButton.png"
-            on_release: root.toggle_pause_play()
+        #IconButton:
+        #    id: PausePlayButton
+        #    source: "Images/PauseButton.png"
+        #    on_release: root.toggle_pause_play()
+
+        PausePlayButton:
+            id: TogglePlayButton
 
         IconButton:
             source: "Images/StopButton.png"

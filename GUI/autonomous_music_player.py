@@ -12,6 +12,7 @@ from kivy.uix.screenmanager import Screen
 
 from Pi.conductor import Conductor
 from GUI.rating_popup import RatingPopup
+from GUI.pause_play_button import PausePlayButton
 
 
 class AutonomousMusicPlayer(Screen):
@@ -58,12 +59,14 @@ class AutonomousMusicPlayer(Screen):
             raise Exception("bad mode:", self.mode)
 
     def pause_song(self):
+        return
         self.music_manager.pause_play_button.source = "Images/PlayButton.png"
         Conductor.set_pause(True)
         self.mode = "paused"
         self.play_duration += time.time() - self.last_play_time
 
     def resume_song(self):
+        return
         self.music_manager.pause_play_button.source = "Images/PauseButton.png"
         Conductor.set_pause(False)
         self.mode = "playing"
@@ -98,6 +101,8 @@ class AutonomousMusicPlayer(Screen):
 
     def record_statistics(self):
         song_statistics_path = self.MIDI_FILES_DIR + "song_statistics.json"
+        statistics_to_be_added = {"duration": self.play_duration, "rating": self.rating, "date_played": datetime.today().strftime("%d-%B-%Y %H:%M:%S")}
+
         try:
             with open(song_statistics_path, "r") as song_file:
                 c = song_file.read()
@@ -113,8 +118,6 @@ class AutonomousMusicPlayer(Screen):
             songs = {}
         if self.current_song not in songs:
             songs[self.current_song] = {"play_instances": [], "num_plays": 0, "avg_rating": None}
-
-        statistics_to_be_added = {"duration": self.play_duration, "rating": self.rating, "date_played": datetime.today().strftime("%d-%B-%Y %H:%M:%S")}
 
         try:
             songs[self.current_song]["play_instances"].append(statistics_to_be_added)

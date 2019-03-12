@@ -102,6 +102,10 @@ class Conductor:
     @staticmethod
     def play_song(midi_filename, hardware_output=None, midi_output=None, duration_limit=math.inf):
         try:
+            midi_output_name = mido.get_output_names()[0]
+            o = mido.open_output(midi_output_name)
+            if midi_output == None:
+                midi_output = o
             Conductor.stop_song()
             Conductor.CONTINUE_PLAYING = True
             Conductor.SONG_PLAYING = True
@@ -154,6 +158,8 @@ class Conductor:
             Conductor.SONG_PLAYING = False
             if hardware_output:
                 hardware_output.go_to_fret(4)
+                if midi_output:
+                    midi_output.close()
 
     @staticmethod
     def stop_song():

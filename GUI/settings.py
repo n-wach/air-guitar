@@ -1,16 +1,16 @@
 # defining constants
 
-mode = "T-Mobile"
+mode = "T-Mobil"
 
-button_background_color = [1, 1, 1, 1]
+button_background_color = [1, 0, 0, 1]
 button_selected_color = [1, 0, 0, 1]
 button_down_color = [1, 1, 0, 1]
-button_font_color = [0, 0, 0, 1]
+button_font_color = [1, 1, 1, 1]
+
+menu_background_color = [0, 0, 1, 1]
 
 music_player_background_color = [1, 1, 0, 1]
 music_title_color = [0, 0, 0, 1]
-
-menu_background_color = [0, 0, 0, 1]
 
 rating_popup_background_color = [.2, .2, .2, 1]
 rating_star_selected_color = [1, 1, 0, 1]
