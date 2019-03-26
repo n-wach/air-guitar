@@ -65,120 +65,46 @@ class StandardizedMidiSong:
     ON = 1
     OFF = 0
 
-    """
-    This class turns MIDI files into a consistent format:
-     - Time is in seconds
-     - Command alone describes on/off behaviour
-    """
     def __init__(self, file_name):
+        """
+        This class turns MIDI files into a consistent format:
+         - Time is in seconds
+         - Command alone describes on/off behaviour
+        """
         self.file_name = file_name
         self.raw_midi = mido.MidiFile(self.file_name)
-        self.playable_messages = []
+        self.standard_messages = []
         self.process()
-
-        # statistics
-        self.notes = None
-        self.min_note = None
-        self.max_note = None
-        self.update_note_stats()
 
     def process(self):
         tempo = 500000  # default MIDI tempo
         ticks_per_beat = self.raw_midi.ticks_per_beat
-        # we only play the last track
+
         try:
             track = mido.merge_tracks(self.raw_midi.tracks)
-        except TypeError:
+        except TypeError as e:
             track = self.raw_midi.tracks[-1]
+            raise e
 
         # used to removed silence at start of track
         has_note = False
 
         for msg in track:
-            duration = tempo * msg.time / ticks_per_beat / 1000000  # in seconds
+            duration = tempo * msg.time / ticks_per_beat / 1000000  # to seconds
             duration = duration if has_note else 0
             if msg.type == "set_tempo":
                 tempo = msg.tempo
             # sometimes midi files use note_on with velocity set to 0 to signal note_off...
             elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
-                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.OFF, duration))
+                m = mido.Message("note_off", channel=msg.channel, note=msg.note, time=duration)
+                self.standard_messages.append(m)
                 has_note = True
             elif msg.type == "note_on":
-                self.playable_messages.append(MidiMessage(msg.note, StandardizedMidiSong.ON, duration))
+                m = mido.Message("note_on", channel=msg.channel, note=msg.note, velocity=msg.velocity, time=duration)
+                self.standard_messages.append(m)
                 has_note = True
             else:
-                try:
-                    log.warning("Unrecognized msg: " + str(msg))
-                except AttributeError:
-                    log.warning("Unprintable message")
-
-    def update_note_stats(self):
-        self.notes = [message.note for message in self.playable_messages]
-        self.min_note = min(self.notes)
-        self.max_note = max(self.notes)
-
-    def shift_messages(self, offset):
-        new_messages = []
-        for m in self.playable_messages:
-            new_messages.append(MidiMessage(m.note + offset, m.command, m.duration))
-        self.playable_messages = new_messages
-        self.update_note_stats()
-
-    def get_notes_preserving_lower(self, min_, max_, octave=Note.NOTES_IN_OCTAVE):
-        octave_asymmetry = 0
-
-        while self.max_note > max_:
-            self.shift_messages(-Note.NOTES_IN_OCTAVE)
-
-        while self.min_note < min_:
-            self.shift_messages(Note.NOTES_IN_OCTAVE)
-
-        new_messages = []
-        for m in self.playable_messages:
-            n = m.note
-            while n and n > max_:
-                n -= octave
-                octave_asymmetry += 1
-            new_messages.append(MidiMessage(n, m.command, m.duration))
-
-        return new_messages, octave_asymmetry
-
-    def get_notes_preserving_upper(self, min_, max_, octave=Note.NOTES_IN_OCTAVE):
-        octave_asymmetry = 0
-
-        while self.min_note < min_:
-            self.shift_messages(Note.NOTES_IN_OCTAVE)
-
-        while self.max_note > max_:
-            self.shift_messages(-Note.NOTES_IN_OCTAVE)
-
-        new_messages = []
-        for m in self.playable_messages:
-            n = m.note
-            while n and n < min_:
-                n += octave
-                octave_asymmetry += 1
-            new_messages.append(MidiMessage(n, m.command, m.duration))
-
-        return new_messages, octave_asymmetry
-
-    def fit_between(self, min_, max_, shift_override=None):
-        if shift_override == "lower":
-            log.info("Shifter override: LOWER")
-            self.playable_messages = self.get_notes_preserving_lower(min_, max_)[0]
-        elif shift_override == "upper":
-            log.info("Shifter override: UPPER")
-            self.playable_messages = self.get_notes_preserving_upper(min_, max_)[0]
-        else:
-            p_l = self.get_notes_preserving_lower(min_, max_)
-            p_u = self.get_notes_preserving_upper(min_, max_)
-
-            if p_l[1] < p_u[1]:
-                log.info("Shifter decided lower: {} vs {}".format(p_l[1], p_u[1]))
-                self.playable_messages = p_l[0]
-            else:
-                log.info("Shifter decided upper: {} vs {}".format(p_l[1], p_u[1]))
-                self.playable_messages = p_u[0]
+                self.standard_messages.append(msg.copy(time=duration))
 
 
 class Simplifier:
@@ -278,7 +204,9 @@ class Simplifier:
 
 
 class Frame:
-    def __init__(self, duration=0, previous_frame=None):
+    def __init__(self, duration=0, guitar_channel=0, previous_frame=None):
+        self.midi_messages = []
+        self.guitar_channel = guitar_channel
         self.duration = duration
         self.previous_frame = previous_frame
         self.next_frame = None
@@ -329,20 +257,26 @@ class Framer:
     MINIMUM_DURATION_UP = 0.04
     MINIMUM_DURATION_DOWN = 0.04
 
+    GUITAR_PROGRAMS = [25, 26, 27, 28, 29, 30, 31, 32]
+
     @staticmethod
-    def generate_frames_from_midi(standard_midi):
+    def generate_frames_from_midi(standard_midi, guitar):
         frames = [Frame()]
+
+        guitar_channels = set()
 
         recent_up = {}
         recent_down = {}
 
         frame_time = 0
 
+        time_since_last_frame = 0
+
         def new_frame(dt):
             nonlocal frame_time
             frame_time += dt
             last_frame = frames[-1]
-            new = Frame(dt, last_frame)
+            new = Frame(dt, min(guitar_channels), last_frame)
             last_frame.finalize(new)
             frames.append(new)
 
@@ -352,28 +286,48 @@ class Framer:
             frames[-1].duration += dt
 
         # Framer only cares about messages that pertain to notes we want to play
-        for message in standard_midi.playable_messages:
-            note = Note(message.note)
+        for msg in standard_midi.standard_messages:
+            if isinstance(msg, mido.MetaMessage) or not hasattr(msg, "channel"):
+                continue
 
-            if message.duration > 0 or len(frames[-1].sustained_notes) == 0:
-                new_frame(message.duration)
+            time_since_last_frame += msg.time
 
-            if message.command == StandardizedMidiSong.ON:
-                if note in recent_up.keys():
-                    last_up = recent_up[note]
-                    time_since = frame_time - last_up
-                    if time_since < Framer.MINIMUM_DURATION_UP:
-                        extend_previous_frame(Framer.MINIMUM_DURATION_UP - time_since)
-                frames[-1].start_note(note)
-                recent_down[note] = frame_time
-            elif message.command == StandardizedMidiSong.OFF:
-                if note in recent_down.keys():
-                    last_down = recent_down[note]
-                    time_since = frame_time - last_down
-                    if time_since < Framer.MINIMUM_DURATION_DOWN:
-                        extend_previous_frame(Framer.MINIMUM_DURATION_DOWN - time_since)
-                frames[-1].end_note(note)
-                recent_up[note] = frame_time
+            if msg.type == "program_change":
+                if msg.program in Framer.GUITAR_PROGRAMS:
+                    guitar_channels.add(msg.channel)
+                else:
+                    guitar_channels.discard(msg.channel)
+
+            if msg.channel in guitar_channels \
+                    and (msg.type == "note_on" or msg.type == "note_off") \
+                    and guitar.min_note <= msg.note <= guitar.max_note:
+
+                note = Note(msg.note)
+
+                if msg.time > 0 or len(frames[-1].sustained_notes) == 0:
+                    new_frame(time_since_last_frame)
+                    time_since_last_frame = 0
+
+                if msg.type == "note_on":
+                    if note in recent_up.keys():
+                        last_up = recent_up[note]
+                        time_since = frame_time - last_up
+                        if time_since < Framer.MINIMUM_DURATION_UP:
+                            extend_previous_frame(Framer.MINIMUM_DURATION_UP - time_since)
+                    frames[-1].start_note(note)
+                    recent_down[note] = frame_time
+
+                elif msg.type == "note_off":
+                    if note in recent_down.keys():
+                        last_down = recent_down[note]
+                        time_since = frame_time - last_down
+                        if time_since < Framer.MINIMUM_DURATION_DOWN:
+                            extend_previous_frame(Framer.MINIMUM_DURATION_DOWN - time_since)
+                    frames[-1].end_note(note)
+                    recent_up[note] = frame_time
+
+            else:
+                frames[-1].midi_messages.append(msg)
 
         return frames
 
@@ -437,7 +391,7 @@ class Tabulator:
             return False
 
         pistons = state.get_pistons_for_notes(frame.all_notes)
-        strings = [0]*Pi.hardware.Guitar.NUM_STRINGS
+        strings = [0] * Pi.hardware.Guitar.NUM_STRINGS
         for piston in pistons:
             strings[piston.string] += 1
         return max(strings) < 2
@@ -449,6 +403,7 @@ class Song:
     Uses Tabulator and Simplifier to become playable
     Provides a list of positions and delays to be played to best play the Frames
     """
+
     def __init__(self, frames):
         self.frames = frames
         self.graph = networkx.DiGraph()
@@ -465,7 +420,7 @@ class Song:
                 self.graph.add_node(tab)
                 if frame.previous_frame:
                     for previous_tab in frame.previous_frame.possible_tabs:
-                        #travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.state.id][tab.state.id]
+                        # TODO: travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.state.id][tab.state.id]
 
                         travel_time = 0 if previous_tab.state.id == tab.state.id else 0.1
 

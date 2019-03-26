@@ -4,6 +4,8 @@ from collections import namedtuple
 from copy import deepcopy
 from time import sleep, time
 
+import mido
+
 """
 hardware.py
 
@@ -14,27 +16,24 @@ Piston = namedtuple("Piston", ["row", "string"])
 
 
 class HardwareState:
-    # TODO:
-    """
-    Idea! We can have each piston in invalid_pistons specify a weight
-    corresponding to how bad it is.  Then, we can make can_play_notes
-    return a weight about how bad the notes will sound!
-    """
     HS_COUNT = itertools.count()
     WEIGHT_MULTIPLIER = 0.1
 
     def __init__(self, guitar, first_row_fret, motor_position, weight=0, invalid_pistons=None):
         """
         AN IMPORTANT FACT ABOUT HARDWARE STATES ON THE AIR GUITAR PROJECT:
-            For all groups of 3 adjacent frets, a single MIDI notes can only be played one way.
+            For all groups of 4 adjacent frets, a single MIDI notes can only be played one way.
             This means that we do not have to remember which specific pistons were used to play
             a frame and can instead generate them at run time
+        TODO: We can have each piston in invalid_pistons specify a weight
+            corresponding to how bad it is.  Then, we can make can_play_notes
+            return a weight about how bad the notes will sound!
 
         :param guitar: guitar to generate state for
         :param first_row_fret: fret of row=0
         :param motor_position: motor encoder value for state
-        :param weight: how bad the location is.  typically best
-        (with fewest pistons) is 0 and increased by 1 for each subsequent one
+        :param weight: how bad the location is.  typically best per fret(
+            with fewest pistons) is 0 and increased by 1 for each subsequent one
         :param invalid_pistons: list of pistons that cannot (or shouldn't) be played from this position
         """
         self.motor_position = motor_position
@@ -53,9 +52,18 @@ class HardwareState:
         self.piston_map = piston_map
 
     def can_play_all_notes(self, notes):
+        """
+        We don't care about two notes on the same string.  That is handled later in conductor.py...
+        :param notes: List of notes
+        :return: if HardwareState can play all the notes
+        """
         return all(int(note) in self.notes for note in notes)
 
     def get_pistons_for_notes(self, notes):
+        """
+        :param notes: List of notes
+        :return: List of pistons that would play notes
+        """
         return tuple(self.piston_map[self.notes.index(int(note))] for note in notes)
 
     def __repr__(self):
@@ -63,39 +71,18 @@ class HardwareState:
 
 
 class Guitar:
-    """
-    A Guitar connects to an Arduino on a specified address using pidev.SerialMaster.
-    A Guitar does two things:
-        - Controls pistons (mutes and playing)
-        - Moves the piston assembly using ODrive
-    A Guitar is given a list of Positions and immediately plays them if it can.
-    A Guitar has two different play modes:
-        - Hammer, where it makes noise by hammering strings
-        - Strum, where it relies on an external player to strum the strings.  In this mode, mute pistons are dropped
-    Guitar play mode is determined on __init__ and may not be changed
-    """
     TIMING_DATA_PATH = "../Pi/odrive_timing.json"
 
     with open(TIMING_DATA_PATH, "r") as file:
         TIMING_DATA = json.loads(file.read())
 
-    PLAY_MODE_HAMMER = "hammer"
-    PLAY_MODE_STRUM = "strum"
-    PLAY_MODE_MUTE_HAMMER = "mute_hammer"
-
     NUM_STRINGS = 6
     STRINGS = [0, 1, 2, 3, 4, 5]
 
-    NUM_FRETS = 9
-    FRETS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
-
-    NUM_ROWS = 3
-    ROWS = [0, 1, 2]
+    NUM_ROWS = 4
+    ROWS = [0, 1, 2, 3]
 
     NUM_PISTONS = NUM_STRINGS * NUM_ROWS
-    NUM_MUTES = NUM_STRINGS
-
-    NUM_ALL_PISTONS = NUM_PISTONS + NUM_MUTES
 
     REAR_STRING_NOTES = [40, 45, 50, 55, 59, 64]
 
@@ -105,33 +92,36 @@ class Guitar:
             _ALL_PISTONS.append(Piston(row, string))
     ALL_PISTONS = tuple(_ALL_PISTONS)
 
-    # in PLAY_MODE_STRUM, we can play 1 lower (subtract 1)
-    MIN_NOTE = min(REAR_STRING_NOTES) + 1
-    MAX_NOTE = max(REAR_STRING_NOTES) + max(FRETS) + max(ROWS) - 1
-
     MUTE_DELAY = 0.1
-    MUTE_PISTONS = [18, 19, 20, 21, 22, 23]
 
     # recalculate odrive timings after editing any of these values!
-    STEPPER_VEL_GAIN = 0.0005
-    STEPPER_POS_GAIN = 30
-    STEPPER_VEL_LIMIT = 10 ** 8
-    STEPPER_CURR_LIMIT = 15
+    MOTOR_VEL_GAIN = 0.0005
+    MOTOR_POS_GAIN = 30
+    MOTOR_VEL_LIMIT = 10 ** 8
+    MOTOR_CURR_LIMIT = 15
+    MOTOR_POS_TOLERANCE = 1000
 
-    STEPPER_HOME_SEEK_CURRENT = 6
-    STEPPER_HOME_VERIFY_CURRENT = 4
-    STEPPER_HOME_EXPECTED_DISTANCE = 75770
-    STEPPER_HOME_DELAYS = 0.5
-    STEPPER_HOME_TOLERANCE = 200
-
-    STEPPER_FRET_TOLERANCE = 1000
+    MOTOR_HOME_VEL = 2000
+    MOTOR_HOME_EXPECTED_DISTANCE = 75770
+    MOTOR_HOME_DELAYS = 0.5
+    MOTOR_HOME_TOLERANCE = 200
 
     REQUIRED_CALLABLES = ["set_pistons"]
-
     COMMON_SERIAL_MASTER = None
 
-    def __init__(self, arduino_address=15, emulate_motor=False, emulate_arduino=False, emulate_hardware=False,
-                 play_mode=PLAY_MODE_HAMMER):
+    def __init__(self, emulate_motor=False, emulate_pistons=False, arduino_address=15, midi_device=None, emulate_hardware=False):
+        """
+        A Guitar is used to play notes from a Song using a motor and pistons connected to an Arduino over RS485
+        A Guitar can emulate its motor, which uses simple linear interpolation and saved timing data
+        A Guitar can emulate its pistons, which can send played notes to a specified midi_device
+
+        :param emulate_motor: Whether to emulate ODrive motor or not
+        :param emulate_pistons: Whether to emulate pistons and send commands to Arduino
+        :param arduino_address: Address of piston Arduino on RS485
+        :param midi_device: This may specify a MIDI device to send MIDI messages to (in parallel with pistons)
+        :param emulate_hardware: If True, makes emulate_motor and emulate_pistons True
+        """
+
         self.states = [
             HardwareState(self, 1, 73940, 0, [Piston(2, 5),
                                               Piston(2, 4),
@@ -150,20 +140,30 @@ class Guitar:
             HardwareState(self, 9, 4188),
         ]
 
+        self.notes = set()
+        for state in self.states:
+            for note in state.notes:
+                self.notes.add(note)
+
+        self.min_note = min(self.notes)
+        self.max_note = max(self.notes)
+
         self.note_state_cache = {}
-        self.play_mode = play_mode
+        for note in self.notes:
+            states = []
+            for state in self.states:
+                if note in state.notes:
+                    states.append(state)
+            self.note_state_cache[note] = tuple(states)
 
         # positions != last_values to force retransmission
-        self.last_values = [True] * Guitar.NUM_ALL_PISTONS
         self.last_out = None
         self.current_pistons = []
         self.current_state = self.states[-1]
         self.desired_state = self.current_state
 
-        self.emulate_motor = emulate_motor or emulate_hardware
-        self.emulate_arduino = emulate_arduino or emulate_hardware
-
-        if self.emulate_arduino:
+        self.emulate_pistons = emulate_pistons or emulate_hardware
+        if self.emulate_pistons:
             class EmulatedSerial(object):
                 status = 0
 
@@ -175,6 +175,7 @@ class Guitar:
                     print("Emulated set_pistons", "".join(list(map(lambda i: bin(i)[2:].zfill(8), pistons))))
 
             self.arduino = EmulatedArduino(EmulatedSerial())
+
         else:
             from pidev import SerialMaster, Arduino
 
@@ -186,7 +187,7 @@ class Guitar:
                 if not hasattr(self.arduino, c):
                     raise ValueError("Arduino missing required '" + c + "'!  Check address")
 
-        # connect stepper motor
+        self.emulate_motor = emulate_motor or emulate_hardware
         if self.emulate_motor:
             class EmulatedODriveAxis(object):
                 def __init__(self, guitar):
@@ -196,14 +197,16 @@ class Guitar:
                     self.movement_duration = 0
                     self.movement_start_time = time()
 
-                def go_to(self, pos, tolerance):
+                def go_to(self, pos, tolerance, wait_pos):
                     try:
                         self.moving_from = self.get_pos()
                         self.moving_to = pos
-                        self.movement_duration = Guitar.TIMING_DATA[self.guitar.current_state.id][self.guitar.desired_state.id]
+                        self.movement_duration = Guitar.TIMING_DATA[self.guitar.current_state.id][
+                            self.guitar.desired_state.id]
                         self.movement_start_time = time()
                         print("Emulated go_to {} in {}".format(pos, self.movement_duration))
-                        sleep(self.movement_duration)
+                        if wait_pos:
+                            sleep(self.movement_duration)
                     except IndexError or ValueError:
                         print("goto time lookup failed")
 
@@ -228,111 +231,181 @@ class Guitar:
             print("Finding ODrive Stepper...")
             odrv0 = find_odrive()
             self.motor = ODriveAxis(odrv0.axis1)
-            self.motor.set_vel_gain(Guitar.STEPPER_VEL_GAIN)
-            self.motor.set_pos_gain(Guitar.STEPPER_POS_GAIN)
-            self.motor.set_vel_limit(Guitar.STEPPER_VEL_LIMIT)
+            self.motor.set_vel_gain(Guitar.MOTOR_VEL_GAIN)
+            self.motor.set_pos_gain(Guitar.MOTOR_POS_GAIN)
+            self.motor.set_vel_limit(Guitar.MOTOR_VEL_LIMIT)
             if not self.motor.axis.motor.is_calibrated:
                 print("Calibrating ODrive Stepper...")
                 self.motor.calibrate()
             print("Homing...")
-            self.motor.home_with_vel(20000,
-                                     length=Guitar.STEPPER_HOME_EXPECTED_DISTANCE,
-                                     tolerance=Guitar.STEPPER_HOME_TOLERANCE,
-                                     delay=Guitar.STEPPER_HOME_DELAYS)
-            self.motor.set_curr_limit(Guitar.STEPPER_CURR_LIMIT)
+
+            # TODO repeat homing until within tolerance
+            self.motor.home_with_vel(Guitar.MOTOR_HOME_VEL,
+                                     length=Guitar.MOTOR_HOME_EXPECTED_DISTANCE,
+                                     tolerance=Guitar.MOTOR_HOME_TOLERANCE,
+                                     delay=Guitar.MOTOR_HOME_DELAYS)
+
+            self.motor.set_curr_limit(Guitar.MOTOR_CURR_LIMIT)
+
+        self.midi_device = midi_device
 
         self.go_to_safe_state()
 
         print("Guitar Ready.")
 
     def get_states_for_note(self, note):
-        if note not in self.note_state_cache.keys():
-            states = []
-
-            for state in self.states:
-                if note in state.notes:
-                    states.append(state)
-
-            self.note_state_cache[note] = tuple(states)
-
+        """
+        States are generated and cached on __init__
+        :param note: Note
+        :return: List of HardwareStates that can produce this note
+        """
         return self.note_state_cache[note]
 
     def update_pistons(self, values):
-        if len(values) not in [Guitar.NUM_ALL_PISTONS, Guitar.NUM_PISTONS, Guitar.NUM_MUTES]:
+        """
+        Set pistons to values
+        :param values: list of booleans
+        :return: None
+        """
+        if len(values) != Guitar.NUM_PISTONS:
             raise ValueError("Must set either all pistons, mute pistons, or playing pistons")
-
-        offset = 0
-        if len(values) == Guitar.NUM_MUTES:
-            offset = Guitar.NUM_PISTONS
-
-        all_values = self.last_values
-        # set new values
-        for i in range(len(values)):
-            all_values[i + offset] = values[i]
-        self.last_values = all_values
 
         # assemble bitmap
         out = 0
-        for i in range(len(all_values)):
+        for i in range(len(values)):
             out <<= 1
-            out |= all_values[-(i + 1)]
+            out |= values[-(i + 1)]
 
         # avoid duplicate commands
         if out == self.last_out:
             return
         self.last_out = out
 
-        # print("Setting pistons: {0:b}".format(out))
         # round number of bytes up
-        bytes_out = out.to_bytes((Guitar.NUM_ALL_PISTONS + 7) // 8, byteorder="little")
+        bytes_out = out.to_bytes((Guitar.NUM_PISTONS + 7) // 8, byteorder="little")
 
         self.arduino.set_pistons(bytes_out)
 
-    def set_pistons(self, pistons):
+    def extend_pistons(self, pistons):
+        """
+        Sets pistons as extended
+        :param pistons: List of Piston objects to be extended
+        """
         self.current_pistons = pistons
 
-        if self.play_mode == Guitar.PLAY_MODE_HAMMER:
-            pistons = [False] * Guitar.NUM_ALL_PISTONS
-            for piston in self.current_pistons:
-                index = Guitar.NUM_STRINGS * piston.row + piston.string
-                pistons[index] = True
-            self.update_pistons(pistons)
-        else:
-            raise NotImplementedError("Only hammer mode is currently supported")
+        pistons = [False] * Guitar.NUM_PISTONS
+        for piston in self.current_pistons:
+            index = Guitar.NUM_STRINGS * piston.row + piston.string
+            pistons[index] = True
+        self.update_pistons(pistons)
 
-    def set_state(self, state, assert_pistons_up=True):
-        self.desired_state = state
+    def set_state(self, state):
+        """
+        Make Guitar go to a certain HardwareState
+        :param state: HardwareState to go to
+        :return: None
+        """
         if self.current_state == state:
             return
-        if assert_pistons_up:
-            self.set_pistons([])
-        self.motor.go_to(state.motor_position, Guitar.STEPPER_FRET_TOLERANCE)
+
+        self.desired_state = state
+        if self.last_out != 0:
+            self.extend_pistons([])
+        self.motor.go_to(state.motor_position, Guitar.MOTOR_POS_TOLERANCE, False)
+
         self.current_state = state
 
     def play_node(self, node):
+        """
+        Play a conductor.PathNode by setting the state, then extending the correct pistons
+        If midi_device is defined, this also sends the appropriate MIDI messages
+        :param guitar_channel: If midi_device is defined, send messages to this channel
+        :param node: PathNode to play
+        """
         state = node.state
         self.set_state(state)
-        self.set_pistons(state.get_pistons_for_notes(node.notes))
+
+        current_notes = node.notes
+        self.extend_pistons(state.get_pistons_for_notes(current_notes))
+
+        if self.midi_device:
+            self.send_midi(current_notes, node.previous_notes, guitar_channel=node.guitar_channel)
+
+    def send_midi(self, current_notes, previous_notes, guitar_channel=0):
+        """
+        Sends midi messages to guitar_channel based on the differences between current and previous notes
+        Supports sending messages in chunks of raw data if device is Arduino to reduce packet count
+        :param current_notes: list of notes currently being played
+        :param previous_notes: list of notes previously being played
+        :param guitar_channel: MIDI channel to send notes
+        """
+        messages = []
+        for note in previous_notes:
+            if note not in current_notes:
+                messages.append(mido.messages.Message("note_off",
+                                                      note=int(note),
+                                                      channel=guitar_channel))
+        for note in current_notes:
+            if note not in previous_notes:
+                messages.append(mido.messages.Message("note_on",
+                                                      note=int(note),
+                                                      channel=guitar_channel,
+                                                      velocity=127))
+
+        # send midi data in batches if we are using an Arduino
+        if hasattr(self.midi_device, "forward_midi"):
+            data = []
+            for m in messages:
+                data += m.bytes()
+
+            # 16 is standard max message size for RS485 lib
+            size = 16
+            for i in range(0, len(data), size):
+                chunk = data[i:min(len(data), i + size)]
+                self.midi_device.forward_midi(chunk)
+
+        else:
+            for m in messages:
+                self.midi_device.send(m)
 
     def get_motor_position(self):
+        """
+        :return: Current motor position
+        """
         return self.motor.get_pos()
 
     def go_to_safe_state(self):
+        """
+        Go to a HardwareState that is considered a safe place to stop
+        """
         self.set_state(self.states[4])
 
 
-def cycle_pistons(guitar, t=0.5):
-    pistons = [False] * Guitar.NUM_ALL_PISTONS
-    for i in range(Guitar.NUM_ALL_PISTONS):
+def cycle_pistons(guitar, t=1.0):
+    pistons = [False] * Guitar.NUM_PISTONS
+    for i in range(Guitar.NUM_PISTONS):
         pistons[i] = True
         guitar.update_pistons(pistons)
-        sleep(t)
-        pistons = [False] * Guitar.NUM_ALL_PISTONS
+        sleep(t/2)
+        pistons[i] = False
         guitar.update_pistons(pistons)
-        sleep(t)
+        sleep(t/2)
 
 
-def time_frets(guitar, t=0.25):
+def find_states(guitar, t=0.2):
+    guitar.motor.set_current(0)
+    while True:
+        c = input()
+        print("Pos:", guitar.get_motor_position())
+        if c == "careful":
+            cycle_pistons(guitar, t*5)
+        elif c == "end":
+            break
+        else:
+            cycle_pistons(guitar, t)
+
+
+def time_states(guitar, t=0.25):
     timing_data = [[0 for _ in guitar.states] for _ in guitar.states]
     for from_state in guitar.states:
         for to_state in guitar.states:
@@ -356,5 +429,3 @@ if __name__ == "__main__":
         for n in s.notes:
             print(s.notes.count(n) == 1)
 
-    # g = Guitar(15)
-    # time_frets(g, t=1)

@@ -24,7 +24,7 @@ class ODriveAxis(object):
 
     def __init__(self, axis):
         self.axis = axis
-        self.zero = 0;
+        self.zero = 0
         self.axis.controller.config.vel_limit = 20000
 
     def calibrate(self):
@@ -103,9 +103,9 @@ class ODriveAxis(object):
         else:
             return False
 
-    def go_to(self, pos, tolerance):
+    def go_to(self, pos, tolerance, wait_pos):
         self.set_pos(pos)
-        while abs(self.get_pos() - pos) > tolerance:
+        while abs(self.get_pos() - pos) > tolerance and wait_pos:
             pass
 
     def set_calibration_current(self, curr):
