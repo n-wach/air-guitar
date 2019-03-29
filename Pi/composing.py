@@ -10,14 +10,12 @@ import Pi.hardware
 
 log = logging.Logger("Composing", logging.DEBUG)
 
-MidiMessage = namedtuple("MidiMessage", ["note", "command", "duration"])
-
 
 class ComposingException(RuntimeError):
     pass
 
 
-class Note:
+class Note(int):
     NOTES_IN_OCTAVE = 12
     NOTES = [
         "C-1", "C#-1", "D-1", "D#-1", "E-1", "F-1", "F#-1", "G-1", "G#-1", "A-1", "A#-1", "B-1",
@@ -33,32 +31,8 @@ class Note:
         "C9", "C#9", "D9", "D#9", "E9", "F9", "F#9", "G9", "G#9", "A9", "A#9", "B9",
     ]
 
-    def __init__(self, note):
-        self.note = note
-
-    def __int__(self):
-        return self.note
-
-    def __hash__(self):
-        return self.note
-
     def __repr__(self):
-        return "<{}>".format(Note.NOTES[self.note])
-
-    def __lt__(self, other):
-        return self.note.__lt__(other.note)
-
-    def __le__(self, other):
-        return self.note.__le__(other.note)
-
-    def __eq__(self, other):
-        return isinstance(other, Note) and self.note == other.note
-
-    def __ge__(self, other):
-        return self.note.__ge__(other.note)
-
-    def __gt__(self, other):
-        return self.note.__gt__(other.note)
+        return "<{}>".format(Note.NOTES[self])
 
 
 class StandardizedMidiSong:
@@ -257,7 +231,7 @@ class Framer:
     MINIMUM_DURATION_UP = 0.04
     MINIMUM_DURATION_DOWN = 0.04
 
-    GUITAR_PROGRAMS = [25, 26, 27, 28, 29, 30, 31, 32]
+    GUITAR_PROGRAMS = [27, 43]  # [25, 26, 27, 28, 29, 30, 31, 32]
 
     @staticmethod
     def generate_frames_from_midi(standard_midi, guitar):

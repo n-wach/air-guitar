@@ -13,21 +13,6 @@ import Pi.hardware
 log = logging.Logger("Conductor", logging.DEBUG)
 
 
-"""
-Parse MIDI File into standardized list of MidiMessages
-Iterate through MidiMessages and arrange into Frames
-For each frame, for each note, determine all the places it can be played on the Guitar (here we account for play_mode).
-For each frame, determine all frets that can play all notes (save as a list of FretNodes).
-Convert list of FretNodes into a networkx Graph
-Connect FretNodes between Frames that are "compatible":
-    - same fret OR contains only notes that can be played anywhere (open strings on PLAY_MODE_STRUM)
-Assigned weights between FretNodes based on estimated travel time. TODO: actually calculate and save times
-Add start and end nodes, connecting them to all FretNodes on first and last frames respectively
-Call networkx.dijkstra_path with our graph and start/end nodes. This returns the path with minimum total travel time
-We run through this list, sending the FretNodes to the Guitar to be played.
-"""
-
-
 class ConductorException(RuntimeError):
     pass
 
@@ -111,7 +96,17 @@ class Conductor:
     ACTIVE_GUITAR = None
 
     @staticmethod
-    def play_song(midi_filename, hardware_output=None, midi_output=None, duration_limit=math.inf):
+    def should_continue_playing():
+        if not Conductor.CONTINUE_PLAYING:
+            return False
+
+        while Conductor.PAUSE_PLAYBACK:
+            sleep(0.1)
+
+        return True
+
+    @staticmethod
+    def play_song(midi_filename, hardware_output=None, midi_output=None):
         try:
             Conductor.stop_song()
             Conductor.CONTINUE_PLAYING = True
@@ -123,48 +118,35 @@ class Conductor:
 
             # just emulate guitar if we aren't given an output
             if not hardware_output:
-                hardware_output = Conductor.get_guitar(True)
+                hardware_output = Conductor.get_guitar(emulated=True)
 
             path = SongCache.fetch_path(midi_filename, hardware_output)
             log.info("Playing...")
-            time_remaining = duration_limit
             start_time = time()
 
             for path_node in path:
-                time_remaining -= path_node.duration
-                log.info(path_node)
-                if midi_output:
-                    for msg in path_node.midi_messages:
-                        print(msg)
-                        if not Conductor.CONTINUE_PLAYING or time_remaining <= 0:
-                            log.info("Stopped")
-                            return
-
-                        while Conductor.PAUSE_PLAYBACK:
-                            sleep(0.1)
-
-                        sleep(msg.time)
-                        midi_output.send(msg)
-
-                move_time = time() - start_time
-                sleep(max(path_node.duration - move_time, 0))
-                if not Conductor.CONTINUE_PLAYING or time_remaining <= 0:
+                if not Conductor.should_continue_playing():
                     log.info("Stopped")
                     return
 
-                while Conductor.PAUSE_PLAYBACK:
-                    sleep(0.1)
+                # start moving immediately if nothing is being played
+                if len(path_node.previous_notes) == 0 and hardware_output.current_state != path_node.state:
+                    print("preemptive move")
+                    hardware_output.set_state(path_node.state, blocking=False)
 
+                log.info(path_node)
+
+                move_time = time() - start_time
+                sleep(max(path_node.duration - move_time, 0))
                 start_time = time()
 
-                if hardware_output:
-                    hardware_output.play_node(path_node)
+                # play_node makes sure we have stopped moving
+                print("play node")
+                hardware_output.play_node(path_node)
 
-                    # start moving immediately if nothing is being played
-                    next_index = path.index(path_node) + 1
-                    if len(path_node.notes) == 0 and next_index < len(path):
-                        next_node = path[next_index]
-                        hardware_output.set_state(next_node.state)
+                if midi_output:
+                    pass
+                    # midi_output.send_timed(path_node.midi_messages, Conductor.should_continue_playing)
 
         finally:
             print("End")
@@ -213,14 +195,15 @@ class Conductor:
         midi_output_name = mido.get_output_names()[0]
         print(midi_output_name)
         with mido.open_output(midi_output_name) as o:
-            g = Conductor.get_guitar(emulated=emulated, midi_device=o if emulated else None)
+            d = Pi.hardware.MidiDevice(o)
+            g = Conductor.get_guitar(emulated=emulated, midi_device=d)
             while True:
                 name = input("Song? ")
                 if name == "":
                     break
                 else:
                     try:
-                        Conductor.play_song_async(midi_filename=name, hardware_output=g, midi_output=o)
+                        Conductor.play_song_async(midi_filename=name, hardware_output=g, midi_output=d)
                         input("Press enter to stop")
                         Conductor.stop_song()
                     finally:
@@ -234,12 +217,13 @@ class Conductor:
         midi_files = filter(lambda file: file.endswith(".midi") or file.endswith(".mid"), files)
 
         with mido.open_output(midi_output_name) as o:
-            g = Conductor.get_guitar(emulated=emulated, midi_device=o if emulated else None)
+            d = Pi.hardware.MidiDevice(o)
+            g = Conductor.get_guitar(emulated=emulated, midi_device=d)
             SongCache.cache_all(g)
 
             for midi_file in midi_files:
                 try:
-                    Conductor.play_song_async(midi_filename=midi_file, hardware_output=g, midi_output=o)
+                    Conductor.play_song_async(midi_filename=midi_file, hardware_output=g, midi_output=d)
                     input("Press enter to continue to next song")
                     Conductor.stop_song()
                 finally:

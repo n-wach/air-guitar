@@ -103,10 +103,14 @@ class ODriveAxis(object):
         else:
             return False
 
-    def go_to(self, pos, tolerance, wait_pos):
+    def is_within(self, pos, tolerance):
+        return abs(self.get_pos() - pos) < tolerance
+
+    def go_to(self, pos, tolerance, blocking=False):
         self.set_pos(pos)
-        while abs(self.get_pos() - pos) > tolerance and wait_pos:
-            pass
+        if blocking:
+            while not self.is_within(pos, tolerance):
+                pass
 
     def set_calibration_current(self, curr):
         self.axis.motor.config.calibration_current = curr

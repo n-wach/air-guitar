@@ -12,6 +12,79 @@ hardware.py
 Provides hardware ties for DPEA Air Guitar Project
 """
 
+
+class MidiDevice:
+    def __init__(self, device):
+        """
+        Wrapper class for MIDI output
+        Supports sending messages in chunks of raw data if device is Arduino to reduce packet count
+        :param device:
+        """
+        self.device = device
+
+    def send(self, msg):
+        self.device.send(msg)
+
+    def send_multiple(self, msgs):
+        # send midi data in batches if we are using an Arduino
+        if hasattr(self.device, "forward_midi"):
+            data = []
+            for m in msgs:
+                data += m.bytes()
+
+            # 16 is standard max message size for RS485 lib
+            size = 16
+            for i in range(0, len(data), size):
+                chunk = data[i:min(len(data), i + size)]
+                self.device.forward_midi(chunk)
+
+        else:
+            for m in msgs:
+                self.device.send(m)
+
+    def send_timed(self, msgs, checker=None):
+        """
+        Send msgs respecting their timing info
+        :param msgs: list of mido.Message to send
+        :param checker: optional function to call with every message
+        :return:
+        """
+        start = time()
+        position = 0
+        buffer = []
+
+        for msg in msgs:
+            if checker:
+                if not checker():
+                    return
+
+            position += msg.time
+
+            delay = max(0, (start + position) - time())
+
+            if delay > 0.001:
+                print("sending")
+                self.send_multiple(buffer)
+                buffer = []
+
+            sleep(delay)
+
+            if not isinstance(msg, mido.MetaMessage):
+                buffer.append(msg)
+                print(msg)
+
+
+
+        if len(buffer) > 0:
+            self.send_multiple(buffer)
+
+    def reset(self):
+        if hasattr(self.device, "reset_midi"):
+            self.device.reset_midi()
+        else:
+            self.device.reset()
+
+
 Piston = namedtuple("Piston", ["row", "string"])
 
 
@@ -197,7 +270,7 @@ class Guitar:
                     self.movement_duration = 0
                     self.movement_start_time = time()
 
-                def go_to(self, pos, tolerance, wait_pos):
+                def go_to(self, pos, tolerance, blocking=False):
                     try:
                         self.moving_from = self.get_pos()
                         self.moving_to = pos
@@ -205,10 +278,13 @@ class Guitar:
                             self.guitar.desired_state.id]
                         self.movement_start_time = time()
                         print("Emulated go_to {} in {}".format(pos, self.movement_duration))
-                        if wait_pos:
+                        if blocking:
                             sleep(self.movement_duration)
                     except IndexError or ValueError:
                         print("goto time lookup failed")
+
+                def is_within(self, pos, tolerance):
+                    return abs(self.get_pos() - pos) < tolerance
 
                 def get_pos(self):
                     """
@@ -299,19 +375,17 @@ class Guitar:
             pistons[index] = True
         self.update_pistons(pistons)
 
-    def set_state(self, state):
+    def set_state(self, state, blocking=False):
         """
         Make Guitar go to a certain HardwareState
         :param state: HardwareState to go to
         :return: None
         """
-        if self.current_state == state:
-            return
-
         self.desired_state = state
-        if self.last_out != 0:
+
+        if not self.motor.is_within(state.motor_position, Guitar.MOTOR_POS_TOLERANCE):
             self.extend_pistons([])
-        self.motor.go_to(state.motor_position, Guitar.MOTOR_POS_TOLERANCE, False)
+            self.motor.go_to(state.motor_position, Guitar.MOTOR_POS_TOLERANCE, blocking=blocking)
 
         self.current_state = state
 
@@ -319,11 +393,10 @@ class Guitar:
         """
         Play a conductor.PathNode by setting the state, then extending the correct pistons
         If midi_device is defined, this also sends the appropriate MIDI messages
-        :param guitar_channel: If midi_device is defined, send messages to this channel
         :param node: PathNode to play
         """
         state = node.state
-        self.set_state(state)
+        self.set_state(state, blocking=True)
 
         current_notes = node.notes
         self.extend_pistons(state.get_pistons_for_notes(current_notes))
@@ -334,7 +407,6 @@ class Guitar:
     def send_midi(self, current_notes, previous_notes, guitar_channel=0):
         """
         Sends midi messages to guitar_channel based on the differences between current and previous notes
-        Supports sending messages in chunks of raw data if device is Arduino to reduce packet count
         :param current_notes: list of notes currently being played
         :param previous_notes: list of notes previously being played
         :param guitar_channel: MIDI channel to send notes
@@ -352,21 +424,7 @@ class Guitar:
                                                       channel=guitar_channel,
                                                       velocity=127))
 
-        # send midi data in batches if we are using an Arduino
-        if hasattr(self.midi_device, "forward_midi"):
-            data = []
-            for m in messages:
-                data += m.bytes()
-
-            # 16 is standard max message size for RS485 lib
-            size = 16
-            for i in range(0, len(data), size):
-                chunk = data[i:min(len(data), i + size)]
-                self.midi_device.forward_midi(chunk)
-
-        else:
-            for m in messages:
-                self.midi_device.send(m)
+        self.midi_device.send_multiple(messages)
 
     def get_motor_position(self):
         """
@@ -378,6 +436,9 @@ class Guitar:
         """
         Go to a HardwareState that is considered a safe place to stop
         """
+        if self.midi_device:
+            self.midi_device.send(mido.Message("reset"))
+            self.midi_device.send(mido.Message("stop"))
         self.set_state(self.states[4])
 
 
