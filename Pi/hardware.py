@@ -42,7 +42,7 @@ class MidiDevice:
             for m in msgs:
                 self.device.send(m)
 
-    def send_timed(self, msgs, checker=None):
+    def send_timed(self, msgs, checker=None, starting_position=0):
         """
         Send msgs respecting their timing info
         :param msgs: list of mido.Message to send
@@ -50,7 +50,7 @@ class MidiDevice:
         :return:
         """
         start = time()
-        position = 0
+        position = -starting_position
         buffer = []
 
         for msg in msgs:
@@ -63,7 +63,6 @@ class MidiDevice:
             delay = max(0, (start + position) - time())
 
             if delay > 0.001:
-                print("sending")
                 self.send_multiple(buffer)
                 buffer = []
 
@@ -71,9 +70,6 @@ class MidiDevice:
 
             if not isinstance(msg, mido.MetaMessage):
                 buffer.append(msg)
-                print(msg)
-
-
 
         if len(buffer) > 0:
             self.send_multiple(buffer)

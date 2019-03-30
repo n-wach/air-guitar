@@ -47,6 +47,7 @@ class StandardizedMidiSong:
         """
         self.file_name = file_name
         self.raw_midi = mido.MidiFile(self.file_name)
+        self.num_tracks = len(self.raw_midi.tracks)
         self.standard_messages = []
         self.process()
 
@@ -231,10 +232,10 @@ class Framer:
     MINIMUM_DURATION_UP = 0.04
     MINIMUM_DURATION_DOWN = 0.04
 
-    GUITAR_PROGRAMS = [27, 43]  # [25, 26, 27, 28, 29, 30, 31, 32]
+    GUITAR_PROGRAMS = [26]  # [25, 26, 27, 28, 29, 30, 31, 32]
 
     @staticmethod
-    def generate_frames_from_midi(standard_midi, guitar):
+    def generate_frames_from_midi(standard_midi, guitar, play_everything=False):
         frames = [Frame()]
 
         guitar_channels = set()
@@ -267,12 +268,14 @@ class Framer:
             time_since_last_frame += msg.time
 
             if msg.type == "program_change":
-                if msg.program in Framer.GUITAR_PROGRAMS:
+                if msg.program in Framer.GUITAR_PROGRAMS or play_everything:
+                    print("Adding channel", msg.channel)
                     guitar_channels.add(msg.channel)
                 else:
+                    print("Removing channel", msg.channel)
                     guitar_channels.discard(msg.channel)
 
-            if msg.channel in guitar_channels \
+            if (msg.channel in guitar_channels or play_everything) \
                     and (msg.type == "note_on" or msg.type == "note_off") \
                     and guitar.min_note <= msg.note <= guitar.max_note:
 

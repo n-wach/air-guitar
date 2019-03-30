@@ -68,7 +68,7 @@ class SongCache:
     @staticmethod
     def generate_path(midi_filename, guitar):
         midi = Pi.composing.StandardizedMidiSong("../MidiFiles/" + midi_filename)
-        frames = Pi.composing.Framer.generate_frames_from_midi(midi, guitar)
+        frames = Pi.composing.Framer.generate_frames_from_midi(midi, guitar, midi.num_tracks == 1)
         song = Pi.composing.Song(frames)
         return song.get_path(guitar)
 
@@ -123,6 +123,7 @@ class Conductor:
             path = SongCache.fetch_path(midi_filename, hardware_output)
             log.info("Playing...")
             start_time = time()
+            last_midi = time()
 
             for path_node in path:
                 if not Conductor.should_continue_playing():
@@ -145,8 +146,9 @@ class Conductor:
                 hardware_output.play_node(path_node)
 
                 if midi_output:
-                    pass
-                    # midi_output.send_timed(path_node.midi_messages, Conductor.should_continue_playing)
+                    midi_offset = time() - last_midi
+                    midi_output.send_timed(path_node.midi_messages, Conductor.should_continue_playing, starting_position=midi_offset)
+                    last_midi = time()
 
         finally:
             print("End")
