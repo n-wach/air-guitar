@@ -1,11 +1,11 @@
 import logging
-import math
 import os
 import pickle
 from threading import Thread
 from time import sleep, time
 
 import mido
+import pidev
 
 import Pi.composing
 import Pi.hardware
@@ -26,6 +26,7 @@ class PathNode:
         self.guitar_channel = frame.guitar_channel
         self.previous_notes = frame.previous_frame.all_notes if frame.previous_frame else []
         self.duration = frame.duration
+        self.msg_duration = frame.msg_duration
         self.state = tabulation.state
 
 
@@ -108,6 +109,9 @@ class Conductor:
     @staticmethod
     def play_song(midi_filename, hardware_output=None, midi_output=None):
         try:
+            if midi_output:
+                midi_output.reset()
+
             Conductor.stop_song()
             Conductor.CONTINUE_PLAYING = True
             Conductor.SONG_PLAYING = True
@@ -142,11 +146,12 @@ class Conductor:
                 start_time = time()
 
                 # play_node makes sure we have stopped moving
-                print("play node")
+                print("play node", path_node)
                 hardware_output.play_node(path_node)
 
                 if midi_output:
-                    midi_offset = time() - last_midi
+                    print("midi out")
+                    midi_offset = time() - last_midi - path_node.msg_duration
                     midi_output.send_timed(path_node.midi_messages, Conductor.should_continue_playing, starting_position=midi_offset)
                     last_midi = time()
 
@@ -179,16 +184,14 @@ class Conductor:
     def get_guitar(emulated=False, midi_device=None):
         if emulated:
             if not Conductor.EMULATED_GUITAR:
-                if midi_device is None:
-                    midi_output_name = mido.get_output_names()[0]
-                    midi_device = mido.open_output(midi_output_name)
-                Conductor.EMULATED_GUITAR = Pi.hardware.Guitar(15,
+                Conductor.EMULATED_GUITAR = Pi.hardware.Guitar(arduino_address=16,
                                                                midi_device=midi_device,
                                                                emulate_hardware=True)
             return Conductor.EMULATED_GUITAR
         else:
             if not Conductor.HARDWARE_GUITAR:
-                Conductor.HARDWARE_GUITAR = Pi.hardware.Guitar(15,
+                Conductor.HARDWARE_GUITAR = Pi.hardware.Guitar(arduino_address=16,
+                                                               midi_device=midi_device,
                                                                emulate_hardware=False)
             return Conductor.HARDWARE_GUITAR
 
@@ -196,20 +199,20 @@ class Conductor:
     def interactive(emulated=False):
         midi_output_name = mido.get_output_names()[0]
         print(midi_output_name)
-        with mido.open_output(midi_output_name) as o:
-            d = Pi.hardware.MidiDevice(o)
-            g = Conductor.get_guitar(emulated=emulated, midi_device=d)
-            while True:
-                name = input("Song? ")
-                if name == "":
-                    break
-                else:
-                    try:
-                        Conductor.play_song_async(midi_filename=name, hardware_output=g, midi_output=d)
-                        input("Press enter to stop")
-                        Conductor.stop_song()
-                    finally:
-                        g.go_to_safe_state()
+        d = Pi.hardware.MidiDevice(pidev.Arduino(pidev.SerialMaster(), 16))
+        g = Conductor.get_guitar(emulated=emulated, midi_device=d)
+        while True:
+            name = input("Song? ")
+            if name == "":
+                break
+            else:
+                try:
+                    Conductor.play_song_async(midi_filename=name, hardware_output=g, midi_output=d)
+                    input("Press enter to stop")
+                    Conductor.stop_song()
+                finally:
+                    g.go_to_safe_state()
+                    d.reset()
 
     @staticmethod
     def play_all(emulated=True):
@@ -218,18 +221,18 @@ class Conductor:
         files = os.listdir("../MidiFiles")
         midi_files = filter(lambda file: file.endswith(".midi") or file.endswith(".mid"), files)
 
-        with mido.open_output(midi_output_name) as o:
-            d = Pi.hardware.MidiDevice(o)
-            g = Conductor.get_guitar(emulated=emulated, midi_device=d)
-            SongCache.cache_all(g)
+        d = Pi.hardware.MidiDevice(pidev.Arduino(pidev.SerialMaster(), 16))
+        g = Conductor.get_guitar(emulated=emulated)
+        SongCache.cache_all(g)
 
-            for midi_file in midi_files:
-                try:
-                    Conductor.play_song_async(midi_filename=midi_file, hardware_output=g, midi_output=d)
-                    input("Press enter to continue to next song")
-                    Conductor.stop_song()
-                finally:
-                    g.go_to_safe_state()
+        for midi_file in midi_files:
+            try:
+                Conductor.play_song_async(midi_filename=midi_file, hardware_output=g, midi_output=d)
+                input("Press enter to continue to next song")
+                Conductor.stop_song()
+            finally:
+                g.go_to_safe_state()
+                d.reset()
 
 
     @staticmethod
@@ -244,6 +247,4 @@ class Conductor:
 
 
 if __name__ == '__main__':
-    while input("DO NOT RUN THIS WITH REAL HARDWARE!!!") != "okay":
-        pass
-    Conductor.interactive(emulated=True)
+    Conductor.interactive(emulated=False)

@@ -1,8 +1,8 @@
 import itertools
 import logging
+
 import mido
 import networkx
-from collections import namedtuple
 from music21.chord import Chord
 from music21.pitch import Pitch
 
@@ -179,10 +179,11 @@ class Simplifier:
 
 
 class Frame:
-    def __init__(self, duration=0, guitar_channel=0, previous_frame=None):
+    def __init__(self, duration=0, msg_duration=0, guitar_channel=0, previous_frame=None):
         self.midi_messages = []
         self.guitar_channel = guitar_channel
         self.duration = duration
+        self.msg_duration = msg_duration
         self.previous_frame = previous_frame
         self.next_frame = None
         self.possible_tabs = []
@@ -232,7 +233,7 @@ class Framer:
     MINIMUM_DURATION_UP = 0.04
     MINIMUM_DURATION_DOWN = 0.04
 
-    GUITAR_PROGRAMS = [26]  # [25, 26, 27, 28, 29, 30, 31, 32]
+    GUITAR_PROGRAMS = [24, 25, 26, 27, 72, 71, 73]  # [25, 26, 27, 28, 29, 30, 31, 32]
 
     @staticmethod
     def generate_frames_from_midi(standard_midi, guitar, play_everything=False):
@@ -247,11 +248,11 @@ class Framer:
 
         time_since_last_frame = 0
 
-        def new_frame(dt):
+        def new_frame(dt, t):
             nonlocal frame_time
             frame_time += dt
             last_frame = frames[-1]
-            new = Frame(dt, min(guitar_channels), last_frame)
+            new = Frame(dt, t, min(guitar_channels), last_frame)
             last_frame.finalize(new)
             frames.append(new)
 
@@ -268,6 +269,7 @@ class Framer:
             time_since_last_frame += msg.time
 
             if msg.type == "program_change":
+                print(msg)
                 if msg.program in Framer.GUITAR_PROGRAMS or play_everything:
                     print("Adding channel", msg.channel)
                     guitar_channels.add(msg.channel)
@@ -282,7 +284,7 @@ class Framer:
                 note = Note(msg.note)
 
                 if msg.time > 0 or len(frames[-1].sustained_notes) == 0:
-                    new_frame(time_since_last_frame)
+                    new_frame(time_since_last_frame, msg.time)
                     time_since_last_frame = 0
 
                 if msg.type == "note_on":

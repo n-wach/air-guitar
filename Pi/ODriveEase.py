@@ -186,7 +186,12 @@ class ODriveAxis(object):
 if __name__ == "__main__":
     find_odrive()
     print(odrv0)
-
     odrv0.reboot()
+    motor = ODriveAxis(odrv0.axis1)
+    motor.calibrate()
+    motor.set_current(0)
+    while True:
+        print("Pos:", motor.get_pos())
+
 
 

@@ -1,7 +1,6 @@
 import itertools
 import json
 from collections import namedtuple
-from copy import deepcopy
 from time import sleep, time
 
 import mido
@@ -23,7 +22,10 @@ class MidiDevice:
         self.device = device
 
     def send(self, msg):
-        self.device.send(msg)
+        if hasattr(self.device, "forward_midi"):
+            self.device.forward_midi(msg.bytes())
+        else:
+            self.device.send(msg)
 
     def send_multiple(self, msgs):
         # send midi data in batches if we are using an Arduino
@@ -32,11 +34,11 @@ class MidiDevice:
             for m in msgs:
                 data += m.bytes()
 
-            # 16 is standard max message size for RS485 lib
-            size = 16
+            # 64 is standard max message size for RS485 lib
+            size = 63
             for i in range(0, len(data), size):
                 chunk = data[i:min(len(data), i + size)]
-                self.device.forward_midi(chunk)
+                self.device.forward_midi(chunk, format_out=3)
 
         else:
             for m in msgs:
@@ -45,6 +47,7 @@ class MidiDevice:
     def send_timed(self, msgs, checker=None, starting_position=0):
         """
         Send msgs respecting their timing info
+        :param starting_position: delay if we need to play catchup due to external delays between calls
         :param msgs: list of mido.Message to send
         :param checker: optional function to call with every message
         :return:
@@ -62,8 +65,9 @@ class MidiDevice:
 
             delay = max(0, (start + position) - time())
 
-            if delay > 0.001:
+            if delay > 0.01:
                 self.send_multiple(buffer)
+                # print(buffer)
                 buffer = []
 
             sleep(delay)
@@ -75,7 +79,9 @@ class MidiDevice:
             self.send_multiple(buffer)
 
     def reset(self):
+        print("reset")
         if hasattr(self.device, "reset_midi"):
+            self.device.serial.status = 1
             self.device.reset_midi()
         else:
             self.device.reset()
@@ -167,10 +173,10 @@ class Guitar:
     MOTOR_VEL_GAIN = 0.0005
     MOTOR_POS_GAIN = 30
     MOTOR_VEL_LIMIT = 10 ** 8
-    MOTOR_CURR_LIMIT = 15
+    MOTOR_CURR_LIMIT = 12
     MOTOR_POS_TOLERANCE = 1000
 
-    MOTOR_HOME_VEL = 2000
+    MOTOR_HOME_VEL = 15000
     MOTOR_HOME_EXPECTED_DISTANCE = 75770
     MOTOR_HOME_DELAYS = 0.5
     MOTOR_HOME_TOLERANCE = 200
@@ -178,7 +184,7 @@ class Guitar:
     REQUIRED_CALLABLES = ["set_pistons"]
     COMMON_SERIAL_MASTER = None
 
-    def __init__(self, emulate_motor=False, emulate_pistons=False, arduino_address=15, midi_device=None, emulate_hardware=False):
+    def __init__(self, emulate_motor=False, emulate_pistons=False, arduino_address=16, midi_device=None, emulate_hardware=False):
         """
         A Guitar is used to play notes from a Song using a motor and pistons connected to an Arduino over RS485
         A Guitar can emulate its motor, which uses simple linear interpolation and saved timing data
@@ -240,7 +246,7 @@ class Guitar:
                 def __init__(self, serial):
                     self.serial = serial
 
-                def set_pistons(self, pistons):
+                def set_pistons(self, pistons, format_out=3):
                     print("Emulated set_pistons", "".join(list(map(lambda i: bin(i)[2:].zfill(8), pistons))))
 
             self.arduino = EmulatedArduino(EmulatedSerial())
@@ -320,6 +326,7 @@ class Guitar:
             self.motor.set_curr_limit(Guitar.MOTOR_CURR_LIMIT)
 
         self.midi_device = midi_device
+        print(midi_device)
 
         self.go_to_safe_state()
 
@@ -356,7 +363,7 @@ class Guitar:
         # round number of bytes up
         bytes_out = out.to_bytes((Guitar.NUM_PISTONS + 7) // 8, byteorder="little")
 
-        self.arduino.set_pistons(bytes_out)
+        self.arduino.set_pistons(bytes_out, format_out=3)
 
     def extend_pistons(self, pistons):
         """
@@ -480,9 +487,8 @@ def time_states(guitar, t=0.25):
 
 
 if __name__ == "__main__":
-    g = Guitar(emulate_hardware=True)
-    # prints only true which is GOOD
-    for s in g.states:
-        for n in s.notes:
-            print(s.notes.count(n) == 1)
+    import odrive
+    odrive.find_any().reboot()
+
+
 

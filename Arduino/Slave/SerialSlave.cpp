@@ -226,6 +226,7 @@ ISR(USART2_RX_vect)
   unsigned long periodSinceBeginningOfPacket;
 
 
+
   //
   // check for a timeout receiving data from the host
   //
@@ -397,9 +398,9 @@ void SerialSlave::sentResponsePacketToMaster(void)
   // enable the RS485 transmit lines for this board
   //
   digitalWrite(transmitEnablePin, RS485_TRANSMIT_ENABLED);
-//delayMicroseconds(50);	// caused servo jitter
-//delayMicroseconds(5);		// communication fails at 5us
-//delayMicroseconds(6);	 	// communication fails at 6us
+//delayMicroseconds(50);  // caused servo jitter
+//delayMicroseconds(5);   // communication fails at 5us
+//delayMicroseconds(6);   // communication fails at 6us
   delayMicroseconds(18); 
 
   //
@@ -453,6 +454,11 @@ Callable internalCallables[] = {
   {"num_calls", numberOfCallables},
   {"get_nth_call", getNthCallable},
   {"echo", echo},
+  {"pin_mode", _pinMode},
+  {"digital_write", _digitalWrite},
+  {"digital_read", _digitalRead},
+  {"analog_read", _analogRead},
+  {"analog_write", _analogWrite},
 };
 
 
@@ -480,6 +486,25 @@ void getNthCallable(byte dataLength, byte *dataArray) {
 
 void echo(byte dataLength, byte *dataArray) {
   returns(dataLength, dataArray);
+}
+
+
+void _pinMode(byte dataLength, byte *dataArray) {
+  pinMode(dataArray[0], dataArray[1]);
+}
+void _digitalWrite(byte dataLength, byte *dataArray) {
+  digitalWrite(dataArray[0], dataArray[1]);
+}
+void _digitalRead(byte dataLength, byte *dataArray) {
+  returns(digitalRead(dataArray[0]));
+}
+void _analogWrite(byte dataLength, byte *dataArray) {
+  analogWrite(dataArray[0], dataArray[1]*256 + dataArray[2]);
+}
+void _analogRead(byte dataLength, byte *dataArray) {
+  int value = digitalRead(dataArray[0]);
+  byte arr[2] = {value%256, value};
+  returns(2, arr);
 }
 
 byte lengthOf(const char* string) {
