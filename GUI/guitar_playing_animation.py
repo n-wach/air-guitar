@@ -5,6 +5,8 @@ from kivy.vector import Vector
 
 from Pi.conductor import Conductor, ConductorException
 
+from math import exp
+
 from GUI.piston import Piston
 
 

@@ -23,7 +23,9 @@ if mode == "T-Mobile":
     button_down_color = [.2578, .6172, .9531, 1]
     button_font_color = [1, 1, 1, 1]
 
+    music_player_background_color = [0, 0, 1, 1]
     menu_background_color = [0, 0, 0, 1]
+
 elif mode == "Superman":
     button_background_color = [1, 0, 0, 1]
     button_selected_color = [1, 0, 0, 1]
