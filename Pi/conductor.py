@@ -243,7 +243,7 @@ class Conductor:
             raise ConductorException("Unable to get info on guitar before it has been created")
         return {
             "motor_position": g.motor.get_pos(),
-            "last_values": g.last_out
+            "last_values": g.current_pistons
         }
 
 

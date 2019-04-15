@@ -60,12 +60,10 @@ class GuitarPlayingAnimation(FloatLayout):
         self.multiplier = (current_pos - min_pos) / max_pos
         self.pistons_plate.pos_hint = {"pos": self.fretboard_origin + self.fretboard_vector * self.multiplier}
 
+        # these are just graphical pistons so it doesn't matter that we retract all of them
+        for piston in self.piston_widgets_list:
+            piston.retract()
         piston_array = info["last_values"]
-        for p in range(0, 18):
-            row = p // 6
-            string = 5 - (p % 6)
-            current_piston = self.piston_widgets_list[string * 3 + row]
-            if piston_array[p]:
-                current_piston.color = (1, 0, 0, 1)
-            else:
-                current_piston.color = (0, 0, 0, 1)
+        for p in piston_array:
+            self.piston_widgets_list[p.string + p.row * 4].extend()
+
