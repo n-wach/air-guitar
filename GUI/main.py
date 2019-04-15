@@ -14,6 +14,7 @@ from GUI.guitar_playing_animation import GuitarPlayingAnimation
 from GUI.limited_song_select_menu import LimitedSongSelectMenu
 from kivy.uix.screenmanager import ScreenManager, ScreenManagerException
 from kivy.lang import Builder
+from kivy.factory import Factory
 from kivy.clock import Clock
 from kivy.properties import StringProperty
 import kivy
@@ -28,6 +29,7 @@ kivy.require("1.10.1")
 #Window.size = (1280, 720)
 
 Builder.load_file("mainj.kv")
+Factory.register("VariableHorizontalSpacingGridLayout", module="GUI.variable_horizontal_spacing_grid_layout")
 
 
 class MainApp(App):
