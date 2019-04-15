@@ -5,7 +5,7 @@ from threading import Thread
 from time import sleep, time
 
 import mido
-import pidev
+# import pidev
 
 import Pi.composing
 import Pi.hardware
@@ -178,8 +178,8 @@ class Conductor:
         Conductor.PAUSE_PLAYBACK = False
 
     @staticmethod
-    def play_song_async(**kwargs):
-        t = Thread(target=Conductor.play_song, kwargs=kwargs)
+    def play_song_async(*args, **kwargs):
+        t = Thread(target=Conductor.play_song, args=args, kwargs=kwargs)
         t.start()
 
     @staticmethod
@@ -242,8 +242,8 @@ class Conductor:
         if g is None:
             raise ConductorException("Unable to get info on guitar before it has been created")
         return {
-            "motor_position": g.stepper.get_pos(),
-            "last_values": g.last_values
+            "motor_position": g.motor.get_pos(),
+            "last_values": g.last_out
         }
 
 

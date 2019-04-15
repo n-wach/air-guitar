@@ -55,8 +55,8 @@ class GuitarPlayingAnimation(FloatLayout):
 
         current_pos = info["motor_position"]
         guitar = Conductor.get_guitar(emulated=self.emulated)
-        max_pos = max(guitar.FRET_POSITIONS)
-        min_pos = min(guitar.FRET_POSITIONS)
+        max_pos = max(guitar.states, key=lambda state: state.motor_position).motor_position
+        min_pos = min(guitar.states, key=lambda state: state.motor_position).motor_position
         self.multiplier = (current_pos - min_pos) / max_pos
         self.pistons_plate.pos_hint = {"pos": self.fretboard_origin + self.fretboard_vector * self.multiplier}
 

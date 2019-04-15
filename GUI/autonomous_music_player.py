@@ -38,7 +38,7 @@ class AutonomousMusicPlayer(Screen):
 
     def on_pre_enter(self):
         self.rating = -1
-        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song, hardware_output=Conductor.get_guitar(True))
+        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song, hardware_output=Conductor.get_guitar(emulated=True))
         # use resume_song to set mode to "playing"
         self.resume_song()
         self.guitar_animation.start_tracking_pistons()
@@ -60,13 +60,13 @@ class AutonomousMusicPlayer(Screen):
 
     def pause_song(self):
         self.music_manager.toggle_play_button.source = "Images/PlayButton.png"
-        Conductor.set_pause(True)
+        Conductor.pause()
         self.mode = "paused"
         self.play_duration += time.time() - self.last_play_time
 
     def resume_song(self):
         self.music_manager.toggle_play_button.source = "Images/PauseButton.png"
-        Conductor.set_pause(False)
+        Conductor.resume()
         self.mode = "playing"
         self.last_play_time = time.time()
 
