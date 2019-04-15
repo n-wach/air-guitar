@@ -3,14 +3,14 @@
 #define ADDRESS 16
 #define NUM_PISTONS 24
 
-byte badPistonPinMap[] = 
-   {2, 64, 44, 63, 45, 62, 
-    7, 18,  6, 19,  5, 65, 
-    4,  3, 12, 53, 11, 15,
-   10, 9, 25, 26, 27, 28};
+byte pistonPinMap[] = 
+   { 9,  4,  6,  7, 26, 28, 
+    10,  3, 15, 53, 27, 25, 
+    19, 12, 44, 11,  5, 45,
+    65, 18, 64, 62,  2, 63};
 
    
-byte pistonPinMap[] = 
+byte oldPistonPinMap[] = 
    {45, 5, 44, 63, 65, 19, 
     4, 62, 53, 2, 64, 11, 
     7, 12, 18, 15, 3, 6,

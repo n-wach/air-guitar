@@ -174,6 +174,7 @@ class ODriveAxis(object):
             while self.is_busy():
                 pass
 
+            time.sleep(delay)
             # end pos should be length
             if abs(self.get_pos() - length) > tolerance:
                 print('ODrive could not home correctly: off by {}'.format(self.get_pos() - length))

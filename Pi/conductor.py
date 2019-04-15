@@ -33,7 +33,7 @@ class PathNode:
 class SongCache:
     ENABLE_CACHE = False
 
-    CACHE_VERSION = "1.2.1"
+    CACHE_VERSION = "synthed_test0"
     CACHE_PATH_PREFIX = "../Paths/"
     LASTEST_CACHE = CACHE_PATH_PREFIX + "v{}".format(CACHE_VERSION)
 
@@ -69,21 +69,23 @@ class SongCache:
     @staticmethod
     def generate_path(midi_filename, guitar):
         midi = Pi.composing.StandardizedMidiSong("../MidiFiles/" + midi_filename)
+        print(midi.num_tracks)
         frames = Pi.composing.Framer.generate_frames_from_midi(midi, guitar, midi.num_tracks == 1)
         song = Pi.composing.Song(frames)
         return song.get_path(guitar)
 
     @staticmethod
-    def populate_cache(midi_filenames, guitar):
+    def populate_cache(midi_filenames):
+        guitar = Conductor.get_guitar(True, None)
         for midi_filename in midi_filenames:
             print("Caching " + midi_filename)
             SongCache.fetch_path(midi_filename, guitar)
 
     @staticmethod
-    def cache_all(guitar):
+    def cache_all():
         files = os.listdir("../MidiFiles")
         midi_files = filter(lambda file: file.endswith(".midi") or file.endswith(".mid"), files)
-        SongCache.populate_cache(midi_files, guitar)
+        SongCache.populate_cache(midi_files)
 
 
 class Conductor:
@@ -200,7 +202,7 @@ class Conductor:
         midi_output_name = mido.get_output_names()[0]
         print(midi_output_name)
         d = Pi.hardware.MidiDevice(pidev.Arduino(pidev.SerialMaster(), 16))
-        g = Conductor.get_guitar(emulated=emulated, midi_device=d)
+        g = Conductor.get_guitar(emulated=emulated, midi_device=d if emulated else None)
         while True:
             name = input("Song? ")
             if name == "":
@@ -219,21 +221,20 @@ class Conductor:
         midi_output_name = mido.get_output_names()[0]
 
         files = os.listdir("../MidiFiles")
-        midi_files = filter(lambda file: file.endswith(".midi") or file.endswith(".mid"), files)
+        midi_files = sorted(filter(lambda file: file.endswith(".midi") or file.endswith(".mid"), files))
 
         d = Pi.hardware.MidiDevice(pidev.Arduino(pidev.SerialMaster(), 16))
-        g = Conductor.get_guitar(emulated=emulated)
-        SongCache.cache_all(g)
+        g = Conductor.get_guitar(emulated=emulated, midi_device=d)
+        SongCache.cache_all()
 
         for midi_file in midi_files:
             try:
-                Conductor.play_song_async(midi_filename=midi_file, hardware_output=g, midi_output=d)
-                input("Press enter to continue to next song")
+                Conductor.play_song(midi_filename=midi_file, hardware_output=g, midi_output=d)
+                # input("Press enter to continue to next song")
                 Conductor.stop_song()
             finally:
                 g.go_to_safe_state()
                 d.reset()
-
 
     @staticmethod
     def get_active_guitar_info():
@@ -247,4 +248,5 @@ class Conductor:
 
 
 if __name__ == '__main__':
-    Conductor.interactive(emulated=False)
+    Conductor.interactive()
+

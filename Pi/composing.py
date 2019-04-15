@@ -233,7 +233,7 @@ class Framer:
     MINIMUM_DURATION_UP = 0.04
     MINIMUM_DURATION_DOWN = 0.04
 
-    GUITAR_PROGRAMS = [24, 25, 26, 27, 72, 71, 73]  # [25, 26, 27, 28, 29, 30, 31, 32]
+    GUITAR_PROGRAMS = [1, 64, 13, 12, 14, 63, 65, 24, 25, 26, 27, 28, 29, 30, 31, 32]
 
     @staticmethod
     def generate_frames_from_midi(standard_midi, guitar, play_everything=False):
@@ -399,9 +399,7 @@ class Song:
                 self.graph.add_node(tab)
                 if frame.previous_frame:
                     for previous_tab in frame.previous_frame.possible_tabs:
-                        # TODO: travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.state.id][tab.state.id]
-
-                        travel_time = 0 if previous_tab.state.id == tab.state.id else 0.1
+                        travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.state.id][tab.state.id]
 
                         state_expense = tab.state.weight * Pi.hardware.HardwareState.WEIGHT_MULTIPLIER
                         total_weight = travel_time + state_expense
