@@ -28,13 +28,13 @@
         pos_hint: {"center": (0.6, 0.25)}
         toggle_play_button: TogglePlayButton
 
-        #IconButton:
-        #    id: PausePlayButton
-        #    source: "Images/PauseButton.png"
-        #    on_release: root.toggle_pause_play()
-
-        PausePlayButton:
+        IconButton:
             id: TogglePlayButton
+            source: "Images/PauseButton.png"
+            on_release: root.toggle_pause_play()
+
+#        PausePlayButton:
+#            id: TogglePlayButton
 
         IconButton:
             source: "Images/StopButton.png"

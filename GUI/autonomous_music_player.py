@@ -59,15 +59,13 @@ class AutonomousMusicPlayer(Screen):
             raise Exception("bad mode:", self.mode)
 
     def pause_song(self):
-        return
-        self.music_manager.pause_play_button.source = "Images/PlayButton.png"
+        self.music_manager.toggle_play_button.source = "Images/PlayButton.png"
         Conductor.set_pause(True)
         self.mode = "paused"
         self.play_duration += time.time() - self.last_play_time
 
     def resume_song(self):
-        return
-        self.music_manager.pause_play_button.source = "Images/PauseButton.png"
+        self.music_manager.toggle_play_button.source = "Images/PauseButton.png"
         Conductor.set_pause(False)
         self.mode = "playing"
         self.last_play_time = time.time()
