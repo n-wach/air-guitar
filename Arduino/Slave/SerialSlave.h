@@ -16,8 +16,8 @@
 //
 // maximum packet sizes
 //
-const byte MASTER_COMMAND_MAX_DATA_BYTES = 16;
-const byte SLAVE_RESPONSE_MAX_DATA_BYTES = 16;
+const byte MASTER_COMMAND_MAX_DATA_BYTES = 64;
+const byte SLAVE_RESPONSE_MAX_DATA_BYTES = 64;
 
 //
 // the SerialSlave class
@@ -52,12 +52,15 @@ typedef struct callable {
 Func numberOfCallables;
 Func getNthCallable;
 Func echo;
+Func _pinMode;
+Func _digitalWrite;
+Func _digitalRead;
+Func _analogWrite;
+Func _analogRead;
+
 
 extern Callable callables[];
 
-void numberOfCallables(byte dataLength, byte *dataArray);
-
-void getNthCallable(byte dataLength, byte *dataArray);
 
 byte lengthOf(const char* string);
 

@@ -24,7 +24,7 @@ class ODriveAxis(object):
 
     def __init__(self, axis):
         self.axis = axis
-        self.zero = 0;
+        self.zero = 0
         self.axis.controller.config.vel_limit = 20000
 
     def calibrate(self):
@@ -103,10 +103,14 @@ class ODriveAxis(object):
         else:
             return False
 
-    def go_to(self, pos, tolerance):
+    def is_within(self, pos, tolerance):
+        return abs(self.get_pos() - pos) < tolerance
+
+    def go_to(self, pos, tolerance, blocking=False):
         self.set_pos(pos)
-        while abs(self.get_pos() - pos) > tolerance:
-            pass
+        if blocking:
+            while not self.is_within(pos, tolerance):
+                pass
 
     def set_calibration_current(self, curr):
         self.axis.motor.config.calibration_current = curr
@@ -170,6 +174,7 @@ class ODriveAxis(object):
             while self.is_busy():
                 pass
 
+            time.sleep(delay)
             # end pos should be length
             if abs(self.get_pos() - length) > tolerance:
                 print('ODrive could not home correctly: off by {}'.format(self.get_pos() - length))
@@ -183,5 +188,11 @@ if __name__ == "__main__":
     find_odrive()
     print(odrv0)
     odrv0.reboot()
+    motor = ODriveAxis(odrv0.axis1)
+    motor.calibrate()
+    motor.set_current(0)
+    while True:
+        print("Pos:", motor.get_pos())
+
 
 
