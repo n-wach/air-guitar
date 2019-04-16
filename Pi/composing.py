@@ -61,10 +61,32 @@ class StandardizedMidiSong:
             track = self.raw_midi.tracks[-1]
             raise e
 
+        min_vel = 500
+        max_vel = -1
+
+        print("Fetching velocities")
+        for msg in track:
+            if hasattr(msg, "velocity"):
+                min_vel = min(min_vel, msg.velocity)
+                max_vel = max(max_vel, msg.velocity)
+
+        vel_range = max_vel - min_vel
+
+        desired_min = 100
+        desired_max = 127
+
+        desired_range = desired_max - desired_min
+
         # used to removed silence at start of track
         has_note = False
 
+        print("Adjusting times and velocities")
         for msg in track:
+            if hasattr(msg, "velocity"):
+                o_v = msg.velocity - min_vel
+                new_vel = int((o_v * desired_range / vel_range)) + desired_min
+                msg = msg.copy(velocity=new_vel)
+
             duration = tempo * msg.time / ticks_per_beat / 1000000  # to seconds
             duration = duration if has_note else 0
             if msg.type == "set_tempo":
