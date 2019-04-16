@@ -109,7 +109,7 @@ class Conductor:
         return True
 
     @staticmethod
-    def play_song(midi_filename, hardware_output=None, midi_output=None):
+    def play_song(midi_filename, hardware_output=None, midi_output=None, on_complete_function=lambda: None):
         try:
             if midi_output:
                 midi_output.reset()
@@ -160,6 +160,7 @@ class Conductor:
         finally:
             print("End")
             Conductor.SONG_PLAYING = False
+            on_complete_function()
             if hardware_output:
                 hardware_output.go_to_safe_state()
 

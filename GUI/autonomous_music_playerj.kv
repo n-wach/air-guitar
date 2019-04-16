@@ -38,8 +38,7 @@
 
         IconButton:
             source: "Images/StopButton.png"
-            on_release: root.manager.current = root.previous_song_select_menu
-            on_release: root.manager.transition.direction = "right"
+            on_release: root.stop_and_exit()
 
     Label:
         id: SongTitleLabel
