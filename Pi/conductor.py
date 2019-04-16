@@ -5,7 +5,7 @@ from threading import Thread
 from time import sleep, time
 
 import mido
-# import pidev
+import pidev
 
 import Pi.composing
 import Pi.hardware
