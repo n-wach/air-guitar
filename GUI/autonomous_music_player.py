@@ -9,6 +9,7 @@ import GUI.settings
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
+from kivy.clock import Clock
 
 from Pi.conductor import Conductor
 from GUI.rating_popup import RatingPopup
@@ -38,7 +39,9 @@ class AutonomousMusicPlayer(Screen):
 
     def on_pre_enter(self):
         self.rating = -1
-        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song, hardware_output=Conductor.get_guitar(emulated=True))
+        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song,
+                                  hardware_output=Conductor.get_guitar(emulated=True),
+                                  on_complete_function=lambda: Clock.schedule_once(lambda dt: self.stop_and_exit(), 2))
         # use resume_song to set mode to "playing"
         self.resume_song()
         self.guitar_animation.start_tracking_pistons()
@@ -69,6 +72,10 @@ class AutonomousMusicPlayer(Screen):
         Conductor.resume()
         self.mode = "playing"
         self.last_play_time = time.time()
+
+    def stop_and_exit(self):
+        self.manager.current = self.previous_song_select_menu
+        self.manager.transition.direction = "right"
 
     def set_song_title_and_image(self):
         with open(self.MIDI_FILES_DIR + "songs.json", "r") as song_file:

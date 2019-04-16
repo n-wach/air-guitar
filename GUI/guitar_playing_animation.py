@@ -12,8 +12,8 @@ from GUI.piston import Piston
 
 class GuitarPlayingAnimation(FloatLayout):
     # Paul told me to put the trues in there
-    fretboard_origin_multipliers = (.25 * (True + True * False), .549)
-    fretboard_vector_multipliers = (.415, .012)
+    fretboard_origin_multipliers = (.75 * (True + True * False), .55)
+    fretboard_vector_multipliers = (-.415, .012)
     pistons_plate = ObjectProperty(None)
     pistons = ObjectProperty(None)
     move_button = ObjectProperty(None)
