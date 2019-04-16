@@ -1,6 +1,6 @@
 # defining constants
 
-mode = "T-Mobile"
+mode = "DPEA"
 
 button_background_color = [1, 0, 0, 1]
 button_selected_color = [1, 0, 0, 1]
@@ -38,6 +38,16 @@ elif mode == "Superman":
 
     music_player_background_color = [1, 1, 0, 1]
     music_title_color = [0, 0, 0, 1]
+
+elif mode == "DPEA":
+    button_background_color = [1, 1, 1, 1]
+    button_selected_color = [.9567, .7059, .1257, 1]
+    button_down_color = [.9567, .7059, .1257, 1]
+    button_font_color = [0, 0, 0, 1]
+
+    music_player_background_color = [.9567, .7059, .1257, 1]
+    menu_background_color = [0, 0, 0, 1]
+    menu_title_color = [.9567, .7059, .1257, 1]
 
 import kivy
 from weakref import ref
