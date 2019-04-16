@@ -17,19 +17,27 @@
         pos_hint: {"center_y": .65, "center_x": .5}
         size_hint: .9, .3
 
-    FormattedButton:
-        id: AutonomousModeButton
-        text: "Autonomous Mode"
-        on_release: root.change_mode("autonomous")
-        size_hint: .375, .1
-        pos_hint: {"x": .1, "top": .975}
+#    FormattedButton:
+#        id: AutonomousModeButton
+#        text: "Autonomous Mode"
+#        on_release: root.change_mode("autonomous")
+#        size_hint: .375, .1
+#        pos_hint: {"x": .1, "top": .975}
+#
+#    FormattedButton:
+#        id: StrumModeButton
+#        text: "Strum Mode"
+#        #on_release: root.change_mode("strum")
+#        size_hint: .375, .1
+#        pos_hint: {"right": .9, "top": .975}
 
-    FormattedButton:
-        id: StrumModeButton
-        text: "Strum Mode"
-        #on_release: root.change_mode("strum")
-        size_hint: .375, .1
-        pos_hint: {"right": .9, "top": .975}
+    Label:
+        text: "Choose a song to play"
+        bold: True
+        color: 0, 0, 0, 1
+        font_size: self.height * 0.8
+        size_hint: 0.7, 0.1
+        pos_hint: {"center": (0.5, 0.9)}
 
     FormattedButton:
         text: "More Songs"

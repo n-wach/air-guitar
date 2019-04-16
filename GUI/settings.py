@@ -8,6 +8,7 @@ button_down_color = [1, 1, 0, 1]
 button_font_color = [1, 1, 1, 1]
 
 menu_background_color = [0, 0, 1, 1]
+menu_title_color = [0, 0, 0, 1]
 
 music_player_background_color = [1, 1, 0, 1]
 music_title_color = [0, 0, 0, 1]
@@ -25,6 +26,7 @@ if mode == "T-Mobile":
 
     music_player_background_color = [0, 0, 1, 1]
     menu_background_color = [0, 0, 0, 1]
+    menu_title_color = [.9176, .0392, .5569, 1]
 
 elif mode == "Superman":
     button_background_color = [1, 0, 0, 1]
@@ -83,6 +85,9 @@ def apply(kivy_widget, monitor_widget=True):
     elif isinstance(kivy_widget, (GUI.limited_song_select_menu.LimitedSongSelectMenu,
                                   GUI.all_song_select_menu.AllSongSelectMenu)):
         kivy_widget.background_color = menu_background_color
+        for child in kivy_widget.children:
+            if isinstance(child, kivy.uix.label.Label):
+                child.color = menu_title_color
     elif isinstance(kivy_widget, GUI.rating_popup.RatingPopup):
         kivy_widget.background_color = rating_popup_background_color
 
