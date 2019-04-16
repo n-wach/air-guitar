@@ -5,10 +5,10 @@ import time
 from datetime import datetime
 from json import JSONDecodeError
 
+from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
-from kivy.clock import Clock
 
 import GUI.settings
 from GUI.rating_popup import RatingPopup
