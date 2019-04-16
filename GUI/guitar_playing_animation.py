@@ -12,8 +12,8 @@ from GUI.piston import Piston
 
 class GuitarPlayingAnimation(FloatLayout):
     # Paul told me to put the trues in there
-    fretboard_right_boundary_multipliers = (.155 * (True + True * False), .395)
-    fretboard_left_boundary_multipliers = (.6, .405)
+    fretboard_origin_multipliers = (.25 * (True + True * False), .549)
+    fretboard_vector_multipliers = (.415, .012)
     pistons_plate = ObjectProperty(None)
     pistons = ObjectProperty(None)
     move_button = ObjectProperty(None)
@@ -27,15 +27,14 @@ class GuitarPlayingAnimation(FloatLayout):
         self.has_been_opened_before = False
         self.emulated = True
 
-        for i in range(0, 18):
+        for i in range(0, 24):
             self.piston_widgets_list.append(Piston())
 
     def start_tracking_pistons(self):
-        self.fretboard_origin = Vector(self.fretboard_left_boundary_multipliers)
-        fretboard_terminal_point = Vector(self.fretboard_right_boundary_multipliers)
-        self.fretboard_vector = fretboard_terminal_point - self.fretboard_origin
+        self.fretboard_origin = Vector(self.fretboard_origin_multipliers)
+        self.fretboard_vector = Vector(self.fretboard_vector_multipliers)
 
-        self.pistons_plate.pos_hint = {"pos": self.fretboard_origin}
+        self.pistons_plate.pos_hint = {"center": self.fretboard_origin}
 
         # add pistons to pistons_plate
         if not self.has_been_opened_before:
@@ -60,12 +59,13 @@ class GuitarPlayingAnimation(FloatLayout):
         max_pos = max(guitar.states, key=lambda state: state.motor_position).motor_position
         min_pos = min(guitar.states, key=lambda state: state.motor_position).motor_position
         self.multiplier = (current_pos - min_pos) / max_pos
-        self.pistons_plate.pos_hint = {"pos": self.fretboard_origin + self.fretboard_vector * self.multiplier}
+        self.pistons_plate.pos_hint = {"center": self.fretboard_origin + self.fretboard_vector * self.multiplier}
 
         # these are just graphical pistons so it doesn't matter that we retract all of them
         for piston in self.piston_widgets_list:
             piston.retract()
         piston_array = info["last_values"]
         for p in piston_array:
-            self.piston_widgets_list[p.string + p.row * 4].extend()
+            self.piston_widgets_list[p.row + p.string * 4].extend()
+
 

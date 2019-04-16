@@ -18,17 +18,19 @@
     FloatLayout:
         id: PistonsPlate
 
-        pos_hint: {"pos": (.335, .407)}
+        pos_hint: {"pos": (.5, .5)}
 
-        size_hint: .1, .31
+        size_hint: .155, None
+
+        height: self.width * 1.5
 
         canvas:
             Color:
                 rgba: 1, 1, 1, .5
             RoundedRectangle:
                 pos: self.pos
-                size: self.height * .65, self.height
-                radius: [self.height * .1]
+                size: self.size
+                radius: [self.height * .025]
 
 #        GridLayout:
 #            id: Pistons
@@ -40,8 +42,8 @@
         VariableHorizontalSpacingGridLayout:
             id: Pistons
             width: 4
-            initial_horizontal_spacing: .01
-            vertical_spacing: .01
+            initial_horizontal_spacing: .2
+            vertical_spacing: self.height * .03
             spacing_function: lambda space: space * 2**(1/12)
-            size_hint: 1, .57
-            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+            size_hint: .875, .38
+            pos_hint: {"center": (.5, .5)}

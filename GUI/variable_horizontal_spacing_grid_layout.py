@@ -1,6 +1,7 @@
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.boxlayout import BoxLayout
 from kivy.properties import ObjectProperty, NumericProperty
+from kivy.clock import Clock
 
 
 class VariableHorizontalSpacingGridLayout(FloatLayout):
@@ -34,25 +35,20 @@ class VariableHorizontalSpacingGridLayout(FloatLayout):
         for i in range(0, len(self.children) - 1):
             spacings.append(self.spacing_function(spacings[-1]))
         space_for_layouts = 1
-        for s in spacings:
+        for s in spacings[:-1]:
             space_for_layouts -= s
         layout_width = space_for_layouts / len(self.children)
-
-        right_side_of_last_layout_multiplier = self.width - self.height * .65
-
-        # if right_side_of_last_layout_multiplier > 0:
-        #     layout_width *= right_side_of_last_layout_multiplier
-        #     for i in range(0, len(spacings)):
-        #         spacings[i] *= right_side_of_last_layout_multiplier
 
         pos_tracker = 0
         for i in range(0, len(self.children)):
             self.children[i].pos_hint = {"pos": (pos_tracker, 0)}
             self.children[i].size_hint_x = layout_width
             pos_tracker += spacings[i] + layout_width
-        return
 
     def update_box_layout_vertical_spacings(self):
-        return
-        for layout in self.box_layouts:
+        for layout in self.children:
             layout.spacing = self.vertical_spacing
+
+        def foo(self):
+            pass
+        Clock.schedule_once(lambda dt: foo(self), 1)

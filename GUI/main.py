@@ -43,7 +43,7 @@ class MainApp(App):
         self.sm.add_widget(AllSongSelectMenu(name="all song select menu"))
         self.sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
         self.sm.add_widget(LimitedSongSelectMenu(name="limited song select menu"))
-        self.sm.current = "limited song select menu"
+        self.sm.current = "autonomous music player"
         return self.sm
 
     def on_stop(self):
