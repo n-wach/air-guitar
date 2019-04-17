@@ -1,7 +1,10 @@
 import os
 #os.environ["DISPLAY"] = ":0.0"
 #os.environ["KIVY_WINDOW"] = "pygame"
-#os.system("xrandr --size 1280x720")
+os.system("xrandr --size 1280x720")
+os.system("xrandr -o 2")
+os.system("xinput set-prop 4 --type=float 'Coordinate Transformation Matrix' -1 0 1 0 -1 1 0 0 1")
+os.system("xinput set-prop 6 --type=float 'Coordinate Transformation Matrix' -1 0 1 0 -1 1 0 0 1")
 
 from kivy.app import App
 from kivy.core.window import Window
