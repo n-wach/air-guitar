@@ -1,19 +1,19 @@
 # from guitar_playing_animation import GuitarPlayingAnimation
 import json
-from json import JSONDecodeError
+import os.path
 import time
 from datetime import datetime
-import os.path
-import GUI.settings
+from json import JSONDecodeError
 
+from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import Screen
-from kivy.clock import Clock
 
-from Pi.conductor import Conductor
+import GUI.settings
 from GUI.rating_popup import RatingPopup
-from GUI.pause_play_button import PausePlayButton
+from Pi.conductor import Conductor
+from Pi.hardware import MidiDevice
 
 
 class AutonomousMusicPlayer(Screen):
@@ -39,8 +39,10 @@ class AutonomousMusicPlayer(Screen):
 
     def on_pre_enter(self):
         self.rating = -1
-        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song,
-                                  hardware_output=Conductor.get_guitar(emulated=True),
+        g = Conductor.get_guitar(emulated=False)
+        m = MidiDevice(g.arduino)
+        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song, midi_output=m,
+                                  hardware_output=g,
                                   on_complete_function=lambda: Clock.schedule_once(lambda dt: self.stop_and_exit(), 2))
         # use resume_song to set mode to "playing"
         self.resume_song()

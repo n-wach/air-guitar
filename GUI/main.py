@@ -15,14 +15,12 @@ from GUI.icon_button import IconButton
 from GUI.piston import Piston
 from GUI.guitar_playing_animation import GuitarPlayingAnimation
 from GUI.limited_song_select_menu import LimitedSongSelectMenu
-from kivy.uix.screenmanager import ScreenManager, ScreenManagerException
+from kivy.uix.screenmanager import ScreenManager
 from kivy.lang import Builder
 from kivy.factory import Factory
-from kivy.clock import Clock
-from kivy.properties import StringProperty
 import kivy
 
-from Pi.conductor import Conductor, ConductorException
+from Pi.conductor import Conductor
 
 _yes_these_are_important = ListSongButton, SongListViewer, IconButton, Piston, GuitarPlayingAnimation
 

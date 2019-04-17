@@ -3,11 +3,8 @@ from kivy.properties import ObjectProperty
 from kivy.uix.floatlayout import FloatLayout
 from kivy.vector import Vector
 
-from Pi.conductor import Conductor, ConductorException
-
-from math import exp
-
 from GUI.piston import Piston
+from Pi.conductor import Conductor, ConductorException
 
 
 class GuitarPlayingAnimation(FloatLayout):
