@@ -255,7 +255,7 @@ class Framer:
     MINIMUM_DURATION_UP = 0.04
     MINIMUM_DURATION_DOWN = 0.04
 
-    GUITAR_PROGRAMS = [1, 64, 13, 12, 14, 63, 65, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+    GUITAR_PROGRAMS = [24]
 
     @staticmethod
     def generate_frames_from_midi(standard_midi, guitar, play_everything=False):
@@ -274,7 +274,10 @@ class Framer:
             nonlocal frame_time
             frame_time += dt
             last_frame = frames[-1]
-            new = Frame(dt, t, min(guitar_channels), last_frame)
+            if len(guitar_channels) == 0:
+                new = Frame(dt, t, 0, last_frame)
+            else:
+                new = Frame(dt, t, min(guitar_channels), last_frame)
             last_frame.finalize(new)
             frames.append(new)
 
