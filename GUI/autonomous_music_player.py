@@ -41,8 +41,7 @@ class AutonomousMusicPlayer(Screen):
         self.rating = -1
         g = Conductor.get_guitar(emulated=False)
         m = MidiDevice(g.arduino)
-        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song, midi_output=m,
-                                  hardware_output=g,
+        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song, midi_output=m, hardware_output=g,
                                   on_complete_function=lambda: Clock.schedule_once(lambda dt: self.stop_and_exit(), 2))
         # use resume_song to set mode to "playing"
         self.resume_song()
