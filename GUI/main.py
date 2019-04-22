@@ -1,6 +1,6 @@
 import os
 #os.environ["DISPLAY"] = ":0.0"
-#os.environ["KIVY_WINDOW"] = "pygame"
+#os.environ["KIVY_WINDOW"] = "sdl2"
 os.system("xrandr --size 1280x720")
 os.system("xrandr -o 2")
 os.system("xinput set-prop 4 --type=float 'Coordinate Transformation Matrix' -1 0 1 0 -1 1 0 0 1")
@@ -26,11 +26,13 @@ _yes_these_are_important = ListSongButton, SongListViewer, IconButton, Piston, G
 
 kivy.require("1.10.1")
 
-#Window.fullscreen = True
-#Window.size = (1280, 720)
+Window.fullscreen = True
+Window.size = (1280, 720)
 
 Builder.load_file("mainj.kv")
 Factory.register("VariableHorizontalSpacingGridLayout", module="GUI.variable_horizontal_spacing_grid_layout")
+
+Conductor.get_guitar()
 
 
 class MainApp(App):
