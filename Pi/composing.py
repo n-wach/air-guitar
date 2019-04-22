@@ -49,6 +49,7 @@ class StandardizedMidiSong:
         self.raw_midi = mido.MidiFile(self.file_name)
         self.num_tracks = len(self.raw_midi.tracks)
         self.standard_messages = []
+        self.programs = set()
         self.process()
 
     def process(self):
@@ -69,6 +70,8 @@ class StandardizedMidiSong:
             if hasattr(msg, "velocity"):
                 min_vel = min(min_vel, msg.velocity)
                 max_vel = max(max_vel, msg.velocity)
+            if hasattr(msg, "program"):
+                self.programs.add(msg.program)
 
         vel_range = max_vel - min_vel
 
@@ -261,6 +264,17 @@ class Framer:
     def generate_frames_from_midi(standard_midi, guitar, play_everything=False):
         frames = [Frame()]
 
+        guitar_programs = []
+        for p in Framer.GUITAR_PROGRAMS:
+            if p in standard_midi.programs:
+                guitar_programs.append(p)
+
+        if len(guitar_programs) == 0:
+            if len(standard_midi.programs) == 0:
+                guitar_programs.append(0)
+            else:
+                guitar_programs.append(list(standard_midi.programs)[0])
+
         guitar_channels = set()
 
         recent_up = {}
@@ -295,7 +309,7 @@ class Framer:
 
             if msg.type == "program_change":
                 print(msg)
-                if msg.program in Framer.GUITAR_PROGRAMS or play_everything:
+                if msg.program in guitar_programs or play_everything:
                     print("Adding channel", msg.channel)
                     guitar_channels.add(msg.channel)
                 else:
