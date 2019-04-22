@@ -233,7 +233,7 @@ class Framer:
     MINIMUM_DURATION_UP = 0.04
     MINIMUM_DURATION_DOWN = 0.04
 
-    GUITAR_PROGRAMS = [1, 64, 13, 12, 14, 63, 65, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+    GUITAR_PROGRAMS = [26]
 
     @staticmethod
     def generate_frames_from_midi(standard_midi, guitar, play_everything=False):

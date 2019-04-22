@@ -5,7 +5,6 @@ from threading import Thread
 from time import sleep, time
 
 import mido
-import pidev
 
 import Pi.composing
 import Pi.hardware
@@ -31,9 +30,9 @@ class PathNode:
 
 
 class SongCache:
-    ENABLE_CACHE = False
+    ENABLE_CACHE = True
 
-    CACHE_VERSION = "synthed_test0"
+    CACHE_VERSION = "money"
     CACHE_PATH_PREFIX = "../Paths/"
     LASTEST_CACHE = CACHE_PATH_PREFIX + "v{}".format(CACHE_VERSION)
 
@@ -249,5 +248,5 @@ class Conductor:
 
 
 if __name__ == '__main__':
-    Conductor.interactive()
+    SongCache.cache_all()
 
