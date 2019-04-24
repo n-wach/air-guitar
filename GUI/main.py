@@ -19,6 +19,7 @@ from kivy.uix.screenmanager import ScreenManager
 from kivy.lang import Builder
 from kivy.factory import Factory
 import kivy
+import GUI.settings
 
 from Pi.conductor import Conductor
 
@@ -26,13 +27,14 @@ _yes_these_are_important = ListSongButton, SongListViewer, IconButton, Piston, G
 
 kivy.require("1.10.1")
 
-Window.fullscreen = True
-Window.size = (1280, 720)
+# Window.fullscreen = True
+# Window.size = (1280, 720)
 
 Builder.load_file("mainj.kv")
 Factory.register("VariableHorizontalSpacingGridLayout", module="GUI.variable_horizontal_spacing_grid_layout")
 
-Conductor.get_guitar()
+if not GUI.settings.WILL_EMULATE:
+    Conductor.get_guitar()
 
 
 class MainApp(App):
