@@ -52,6 +52,9 @@ class LimitedSongSelectMenu(Screen):
             LimitedSongSelectMenu.get_weighted_random_songs(songs_to_maybe_be_displayed, 4))
         GUI.settings.apply(self)
 
+    def on_pre_enter(self):
+        self.change_mode("autonomous")
+
     @staticmethod
     def get_weighted_random_songs(song_list, num_randoms):
         try:
