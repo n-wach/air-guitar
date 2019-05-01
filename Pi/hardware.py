@@ -499,4 +499,5 @@ def time_states(guitar, t=0.25):
 
 if __name__ == "__main__":
     g = Guitar()
-    cycle_pistons(g)
+    while True:
+        cycle_pistons(g)
