@@ -1,6 +1,6 @@
 import os
-#os.environ["DISPLAY"] = ":0.0"
-#os.environ["KIVY_WINDOW"] = "sdl2"
+os.environ["DISPLAY"] = ":0.0"
+os.environ["KIVY_WINDOW"] = "pygame"
 os.system("xrandr --size 1280x720")
 os.system("xrandr -o 2")
 os.system("xinput set-prop 4 --type=float 'Coordinate Transformation Matrix' -1 0 1 0 -1 1 0 0 1")
@@ -32,7 +32,7 @@ Window.size = (1280, 720)
 Builder.load_file("mainj.kv")
 Factory.register("VariableHorizontalSpacingGridLayout", module="GUI.variable_horizontal_spacing_grid_layout")
 
-Conductor.get_guitar()
+Conductor.get_guitar(emulated=False)
 
 
 class MainApp(App):

@@ -30,7 +30,7 @@ class PathNode:
 
 
 class SongCache:
-    ENABLE_CACHE = True
+    ENABLE_CACHE = False
 
     CACHE_VERSION = "money"
     CACHE_PATH_PREFIX = "../Paths/"

@@ -22,7 +22,7 @@ class GuitarPlayingAnimation(FloatLayout):
         self.piston_widgets_list = []
         self.multiplier = 0
         self.has_been_opened_before = False
-        self.emulated = True
+        self.emulated = False
 
         for i in range(0, 24):
             self.piston_widgets_list.append(Piston())
