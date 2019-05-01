@@ -1,5 +1,7 @@
 # defining constants
 
+WILL_EMULATE = True
+
 mode = "DPEA"
 
 button_background_color = [1, 0, 0, 1]
