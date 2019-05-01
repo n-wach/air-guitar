@@ -199,17 +199,17 @@ class Guitar:
         """
 
         self.states = [
-            HardwareState(0, self, 1, 11226, 0, skip_row=2),
-            HardwareState(1, self, 2, 18037, 0, skip_row=1),
-            HardwareState(2, self, 3, 29872, 0, skip_row=1),
-            HardwareState(3, self, 3, 31666, 0, skip_row=2),
-            HardwareState(4, self, 3, 35153, 0, skip_row=0),
-            HardwareState(5, self, 4, 42642),
-            HardwareState(6, self, 5, 51275),
-            HardwareState(7, self, 6, 59705),
-            HardwareState(8, self, 7, 67887),
-            HardwareState(9, self, 8, 74917),
-            HardwareState(10, self, 9, 80851),
+            HardwareState(0, self, 1, 10726, 0, skip_row=2),
+            HardwareState(1, self, 2, 17537, 0, skip_row=1),
+            HardwareState(2, self, 3, 29372, 0, skip_row=1),
+            HardwareState(3, self, 3, 31166, 0, skip_row=2),
+            HardwareState(4, self, 3, 34653, 0, skip_row=0),
+            HardwareState(5, self, 4, 42142),
+            HardwareState(6, self, 5, 50775),
+            HardwareState(7, self, 6, 59205),
+            HardwareState(8, self, 7, 67387),
+            HardwareState(9, self, 8, 74417),
+            HardwareState(10, self, 9, 80351),
         ]
 
         self.notes = set()
