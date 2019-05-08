@@ -2,92 +2,391 @@
 	{
 		"file_name": "CountryRoads.mid",
 		"title": "Country Roads",
-		"is_autonomous": true,
 		"album_cover": "CountryRoads.jpg"
 	},
 	{
 		"file_name": "Despacito2.mid",
 		"title": "Despacito",
-		"is_autonomous": true,
 		"album_cover": "Despacito.jpg"
 	},
 	{
 		"file_name": "MissionImpossible.mid",
 		"title": "Mission Impossible",
-		"is_autonomous": true,
 		"album_cover": "MissionImpossible.jpg"
 	},
 	{
 		"file_name": "OdeToJoy.mid",
 		"title": "Ode To Joy",
-		"is_autonomous": true,
 		"album_cover": "OdeToJoy.jpg"
 	},
 	{
 		"file_name": "DragonMode.mid",
 		"title": "Through the Fire and Flames",
-		"is_autonomous": true,
 		"album_cover": "DragonMode.jpg"
 	},
 	{
 		"file_name": "JingleBellRock.mid",
 		"title": "Jingle Bell Rock",
-		"is_autonomous": true,
 		"album_cover": "JinglebellRock.jpg"
 	},
 	{
 		"file_name": "CaliforniaDreamin.mid",
 		"title": "California Dreamin",
-		"is_autonomous": true,
 		"album_cover": "CaliforniaDreamin.jpg"
 	},
 	{
 		"file_name": "EyeOfTheTiger.mid",
 		"title": "Eye Of The Tiger",
-		"is_autonomous": true,
 		"album_cover": "EyeOfTheTiger.jpg"
 	},
 	{
 		"file_name": "LoveStory.mid",
 		"title": "Love Story",
-		"is_autonomous": true,
-		"album_cover": "LoveStory.jpg"
+		"album_cover": "LoveStory.png"
 	},
 	{
 		"file_name": "Megalovania.mid",
 		"title": "Megalovania",
-		"is_autonomous": true,
 		"album_cover": "Megalovania.jpg"
 	},
 	{
-		"file_name": "PiratesOfTheCarribean.mid",
+		"file_name": "Pirates.mid",
 		"title": "Pirates Of The Carribean",
-		"is_autonomous": true,
 		"album_cover": "PiratesOfTheCarribean.jpg"
 	},
 	{
 		"file_name": "CanonD.mid",
 		"title": "Canon in D",
-		"is_autonomous": true,
 		"album_cover": "CanonD.jpg"
 	},
 	{
 		"file_name": "CantinaBand.mid",
 		"title": "Cantina Band",
-		"is_autonomous": true,
 		"album_cover": "CantinaBand.jpg"
 	},
 	{
 		"file_name": "CarryonWaywardSon.mid",
 		"title": "Carry On Wayward Son",
-		"is_autonomous": true,
 		"album_cover": "CarryonWaywardSon.jpg"
 	},
 	{
 		"file_name": "Snow.mid",
 		"title": "Snow",
-		"is_autonomous": true,
 		"album_cover": "Snow.jpg"
+	},
+	{
+		"file_name": "Africa.mid",
+		"title": "Africa",
+		"album_cover": "Africa.jpg"
+	},
+	{
+		"file_name": "AllStar.mid",
+		"title": "All Star",
+		"album_cover": "AllStar.jpg"
+	},
+	{
+		"file_name": "Pokemon.mid",
+		"title": "Pokemon",
+		"album_cover": "Pokemon.jpg"
+	},
+	{
+		"file_name": "HeartAndSoul.mid",
+		"title": "Heart And Soul",
+		"album_cover": "HeartAndSoul.jpg"
+	},
+	{
+		"file_name": "Mario.mid",
+		"title": "Super Mario Bros 2",
+		"album_cover": "Mario.jpg"
+	},
+	{
+		"file_name": "TwinkleTwinkle.mid",
+		"title": "Twinkle Twinkle",
+		"album_cover": "Twinkle.jpg"
+	},
+	{
+		"file_name": "Rise.mid",
+		"title": "Rise",
+		"album_cover": "Rise.jpg"
+	},
+	{
+		"file_name": "CruelAngelsThesis.mid",
+		"title": "A Cruel Angels Thesis",
+		"album_cover": "CruelAngelsThesis.jpg"
+	},
+	{
+		"file_name": "AutumnLeaves.mid",
+		"title": "Autumn Leaves",
+		"album_cover": "AutumnLeaves.jpg"
+	},
+	{
+		"file_name": "BombRush.mid",
+		"title": "Bomb Rush Blush",
+		"album_cover": "BombRush.png"
+	},
+	{
+		"file_name": "Careless.mid",
+		"title": "Careless Whisper",
+		"album_cover": "Careless.jpg"
+	},
+	{
+		"file_name": "Clocks.mid",
+		"title": "Clocks",
+		"album_cover": "Clocks.jpg"
+	},
+	{
+		"file_name": "Lifelight.mid",
+		"title": "Lifelight",
+		"album_cover": "Lifelight.jpg"
+	},
+	{
+		"file_name": "DejaVu.mid",
+		"title": "DejaVu",
+		"album_cover": "DejaVu.jpg"
+	},
+	{
+		"file_name": "DreamOn.mid",
+		"title": "Dream On",
+		"album_cover": "DreamOn.jpg"
+	},
+	{
+		"file_name": "Entertainer.mid",
+		"title": "Entertainer",
+		"album_cover": "Entertainer.jpg"
+	},
+	{
+		"file_name": "EpicSax.mid",
+		"title": "Epic Sax Man",
+		"album_cover": "EpicSax.png"
+	},
+	{
+		"file_name": "FinalCountdown.mid",
+		"title": "Final Countdown",
+		"album_cover": "FinalCountdown.jpg"
+	},
+	{
+		"file_name": "FinalDestination.mid",
+		"title": "Final Destination",
+		"album_cover": "FinalDestination.jpg"
+	},
+	{
+		"file_name": "Fireflies.mid",
+		"title": "Fireflies",
+		"album_cover": "Fireflies.jpg"
+	},
+	{
+		"file_name": "FlightBumblebee.mid",
+		"title": "Flight Of The Bumblebee",
+		"album_cover": "FlightBumblebee.jpg"
+	},
+	{
+		"file_name": "GangPlank.mid",
+		"title": "Gangplank Galleon",
+		"album_cover": "GangPlankGalleon.jpg"
+	},
+	{
+		"file_name": "HallOfTheMountainKing.mid",
+		"title": "In The Hall Of The Mountain King",
+		"album_cover": "HallOfTheMountainKing.jpg"
+	},
+	{
+		"file_name": "GerudoValley.mid",
+		"title": "Gerudo Valley",
+		"album_cover": "GerudoValley.jpg"
+	},
+	{
+		"file_name": "GodsPlan.mid",
+		"title": "Gods Plan",
+		"album_cover": "GodsPlan.jpg"
+	},
+	{
+		"file_name": "GourmetRace.mid",
+		"title": "Gourmet Race",
+		"album_cover": "GourmetRace.jpg"
+	},
+	{
+		"file_name": "Heartache.mid",
+		"title": "Heartache",
+		"album_cover": "Heartache.jpg"
+	},
+	{
+		"file_name": "HereComesTheSun.mid",
+		"title": "Here Comes The Sun",
+		"album_cover": "HereComesTheSun.jpg"
+	},
+	{
+		"file_name": "HotelCalifornia.mid",
+		"title": "Hotel California",
+		"album_cover": "HotelCalifornia.jpg"
+	},
+	{
+		"file_name": "Kass.mid",
+		"title": "Kass Theme",
+		"album_cover": "Kass.jpg"
+	},
+	{
+		"file_name": "KenVsRyu.mid",
+		"title": "Ken Vs Ryu",
+		"album_cover": "KenVsRyu.jpg"
+	},
+	{
+		"file_name": "Kids.mid",
+		"title": "Kids",
+		"album_cover": "Kids.jpg"
+	},
+	{
+		"file_name": "MapleLeaf.mid",
+		"title": "Maple Leaf Rag",
+		"album_cover": "MapleLeaf.png"
+	},
+	{
+		"file_name": "SuperMario.mid",
+		"title": "Super Mario Bros",
+		"album_cover": "SuperMario.jpg"
+	},
+	{
+		"file_name": "MiiChannel.mid",
+		"title": "Mii Channel",
+		"album_cover": "MiiChannel.jpg"
+	},
+	{
+		"file_name": "MonstersInc.mid",
+		"title": "Monsters Inc",
+		"album_cover": "MonstersInc.jpg"
+	},
+	{
+		"file_name": "MortalKombat.mid",
+		"title": "Mortal Kombat",
+		"album_cover": "MortalKombat.jpg"
+	},
+	{
+		"file_name": "MyHeart.mid",
+		"title": "My Heart Will Go On",
+		"album_cover": "MyHeart.jpg"
+	},
+	{
+		"file_name": "Numb.mid",
+		"title": "Numb",
+		"album_cover": "Numb.jpg"
+	},
+	{
+		"file_name": "OldTownRoad.mid",
+		"title": "Old Town Road",
+		"album_cover": "OldTownRoad.jpg"
+	},
+	{
+		"file_name": "OnceUpon.mid",
+		"title": "Once Upon A December",
+		"album_cover": "OnceUpon.jpg"
+	},
+	{
+		"file_name": "PillarMen.mid",
+		"title": "Pillar Men",
+		"album_cover": "PillarMen.png"
+	},
+	{
+		"file_name": "PlantsVsZombies.mid",
+		"title": "Plants Vs Zombies",
+		"album_cover": "PlantsVsZombies.png"
+	},
+	{
+		"file_name": "Resister.mid",
+		"title": "Resister",
+		"album_cover": "Resister.jpg"
+	},
+	{
+		"file_name": "RickRoll.mid",
+		"title": "Never Gonna Give You Up",
+		"album_cover": "NeverGonnaGiveYouUp.jpg"
+	},
+	{
+		"file_name": "Sail.mid",
+		"title": "Sail",
+		"album_cover": "Sail.jpg"
+	},
+	{
+		"file_name": "Secrets.mid",
+		"title": "Secrets",
+		"album_cover": "Secrets.jpg"
+	},
+	{
+		"file_name": "ShootingStars.mid",
+		"title": "Shooting Stars",
+		"album_cover": "ShootingStars.jpg"
+	},
+	{
+		"file_name": "SmellsLikeTeenSpirit.mid",
+		"title": "Smells Like Teen Spirit",
+		"album_cover": "SmellsLikeTeenSpirit.jpg"
+	},
+	{
+		"file_name": "SmoothCriminal.mid",
+		"title": "Smooth Criminal",
+		"album_cover": "SmoothCriminal.jpg"
+	},
+	{
+		"file_name": "SpearOfJustice.mid",
+		"title": "Spear Of Justice",
+		"album_cover": "SpearOfJustice.jpg"
+	},
+	{
+		"file_name": "SpiderDance.mid",
+		"title": "Spider Dance",
+		"album_cover": "SpiderDance.jpg"
+	},
+	{
+		"file_name": "StairwayToHeaven.mid",
+		"title": "Stairway To Heaven",
+		"album_cover": "StairwayToHeaven.jpg"
+	},
+	{
+		"file_name": "StarSpangledBanner.mid",
+		"title": "The Star Spangled Banner",
+		"album_cover": "StarSpangledBanner.jpg"
+	},
+	{
+		"file_name": "StarWars.mid",
+		"title": "Star Wars",
+		"album_cover": "StarWars.jpg"
+	},
+	{
+		"file_name": "StillDre.mid",
+		"title": "Still Dre",
+		"album_cover": "StillDre.jpg"
+	},
+	{
+		"file_name": "Tetris.mid",
+		"title": "Tetris",
+		"album_cover": "Tetris.jpg"
+	},
+	{
+		"file_name": "ThisGame.mid",
+		"title": "This Game",
+		"album_cover": "ThisGame.jpg"
+	},
+	{
+		"file_name": "TheDay.mid",
+		"title": "The Day",
+		"album_cover": "TheDay.jpg"
+	},
+	{
+		"file_name": "ToTheMoon.mid",
+		"title": "To The Moon",
+		"album_cover": "ToTheMoon.jpg"
+	},
+	{
+		"file_name": "Turkish.mid",
+		"title": "Turkish March",
+		"album_cover": "Turkish.jpg"
+	},
+	{
+		"file_name": "JumpUp.mid",
+		"title": "Jump Up Superstar",
+		"album_cover": "JumpUp.jpg"
+	},
+	{
+		"file_name": "BattleChampion.mid",
+		"title": "Battle Champion Pokemon",
+		"album_cover": "Pokemon.jpg"
 	}
-
 ]
