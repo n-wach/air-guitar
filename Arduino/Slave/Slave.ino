@@ -32,7 +32,7 @@ byte oldPistonPinMap[] =
 SoftwareSerial midiSerial(24, 23);
 
 void setup() {
-  serialSlave.open(115200, ADDRESS, 40);
+  serialSlave.open(9600, ADDRESS, 40);
   for(int i = 0; i < NUM_PISTONS; i++){
     pinMode(pistonPinMap[i], OUTPUT);
   }

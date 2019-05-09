@@ -5,6 +5,20 @@
 		"is_autonomous": true
 	},
 	{
+		"file_name": "KenVsRyu.mid",
+		"title": "A Ken Vs Ryu"
+	},
+	{
+		"file_name": "HeartAndSoul.mid",
+		"title": "A Heart and Soul",
+		"is_autonomous": true
+	},
+	{
+		"file_name": "DreamOn.mid",
+		"title": "Dream On",
+		"is_autonomous": true
+	},
+	{
 		"file_name": "TwinkleTwinkle.mid",
 		"title": "Twinkle Twinkle",
 		"is_autonomous": true

@@ -5,6 +5,7 @@ from threading import Thread
 from time import sleep, time
 
 import mido
+import pidev
 
 import Pi.composing
 import Pi.hardware
@@ -99,11 +100,11 @@ class Conductor:
 
     @staticmethod
     def should_continue_playing():
+        while Conductor.PAUSE_PLAYBACK and Conductor.CONTINUE_PLAYING:
+            sleep(0.1)
+
         if not Conductor.CONTINUE_PLAYING:
             return False
-
-        while Conductor.PAUSE_PLAYBACK:
-            sleep(0.1)
 
         return True
 
@@ -158,6 +159,8 @@ class Conductor:
 
         finally:
             print("End")
+            if midi_output:
+                midi_output.reset()
             Conductor.SONG_PLAYING = False
             on_complete_function()
             if hardware_output:
@@ -248,5 +251,5 @@ class Conductor:
 
 
 if __name__ == '__main__':
-    SongCache.cache_all()
+    Conductor.interactive(False)
 

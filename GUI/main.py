@@ -1,20 +1,12 @@
 import os
-os.environ["DISPLAY"] = ":0.0"
-os.environ["KIVY_WINDOW"] = "pygame"
-os.system("xrandr --size 1280x720")
-os.system("xrandr -o 2")
-os.system("xinput set-prop 4 --type=float 'Coordinate Transformation Matrix' -1 0 1 0 -1 1 0 0 1")
-os.system("xinput set-prop 6 --type=float 'Coordinate Transformation Matrix' -1 0 1 0 -1 1 0 0 1")
+os.environ["KIVY_WINDOW"] = "egl_rpi"
 
 from kivy.app import App
-from kivy.core.window import Window
-from GUI.all_song_select_menu import AllSongSelectMenu
-from GUI.autonomous_music_player import AutonomousMusicPlayer
-from GUI.song_list_viewer import SongListViewer, ListSongButton
+from GUI.all_songs_screen import AllSongsScreen, ScrollableSongList, ListSongButton
+from GUI.play_screen import PlayScreen, Piston, GuitarPlayingAnimation
 from GUI.icon_button import IconButton
-from GUI.piston import Piston
-from GUI.guitar_playing_animation import GuitarPlayingAnimation
-from GUI.limited_song_select_menu import LimitedSongSelectMenu
+from GUI.formatted_button import FormattedButton
+from GUI.best_songs_screen import BestSongsScreen
 from kivy.uix.screenmanager import ScreenManager
 from kivy.lang import Builder
 from kivy.factory import Factory
@@ -23,32 +15,28 @@ import GUI.settings
 
 from Pi.conductor import Conductor
 
-_yes_these_are_important = ListSongButton, SongListViewer, IconButton, Piston, GuitarPlayingAnimation
+_yes_these_are_important = ListSongButton, ScrollableSongList, IconButton, Piston, GuitarPlayingAnimation, FormattedButton
 
 kivy.require("1.10.1")
 
-Window.fullscreen = True
-Window.size = (1280, 720)
-
-Builder.load_file("mainj.kv")
+Builder.load_file("main_k.kv")
 Factory.register("VariableHorizontalSpacingGridLayout", module="GUI.variable_horizontal_spacing_grid_layout")
 
-if not GUI.settings.WILL_EMULATE:
-    Conductor.get_guitar()
+Conductor.get_guitar(emulated=GUI.settings.WILL_EMULATE)
 
 
 class MainApp(App):
 
     def __init__(self, **kwargs):
-        super(MainApp, self).__init__(*kwargs)
+        super(MainApp, self).__init__(**kwargs)
         self.sm = None
 
     def build(self):
         self.sm = ScreenManager()
-        self.sm.add_widget(AllSongSelectMenu(name="all song select menu"))
-        self.sm.add_widget(AutonomousMusicPlayer(name="autonomous music player"))
-        self.sm.add_widget(LimitedSongSelectMenu(name="limited song select menu"))
-        self.sm.current = "limited song select menu"
+        self.sm.add_widget(PlayScreen(name="play"))
+        self.sm.add_widget(AllSongsScreen(name="all songs"))
+        self.sm.add_widget(BestSongsScreen(name="best songs"))
+        self.sm.current = "best songs"
         return self.sm
 
     def on_stop(self):
@@ -56,5 +44,5 @@ class MainApp(App):
 
 
 if __name__ == "__main__":
-    guitar_menus = MainApp()
-    guitar_menus.run()
+    main_app = MainApp()
+    main_app.run()

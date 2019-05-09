@@ -8,15 +8,19 @@ from json import JSONDecodeError
 from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
+from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.screenmanager import Screen
+from kivy.uix.widget import Widget
+from kivy.vector import Vector
 
 import GUI.settings
+from GUI import settings
 from GUI.rating_popup import RatingPopup
-from Pi.conductor import Conductor
+from Pi.conductor import Conductor, ConductorException
 from Pi.hardware import MidiDevice
 
 
-class AutonomousMusicPlayer(Screen):
+class PlayScreen(Screen):
 
     guitar_animation = ObjectProperty(None)
     music_manager = ObjectProperty(None)
@@ -26,12 +30,12 @@ class AutonomousMusicPlayer(Screen):
     MIDI_FILES_DIR = "../MidiFiles/"
 
     def __init__(self, **kwargs):
-        super(AutonomousMusicPlayer, self).__init__(**kwargs)
+        super(PlayScreen, self).__init__(**kwargs)
         self.size = Window.size
         self.mode = "playing"
         # current song is path to the midi file that the song is made from
         self.current_song = "DragonMode.mid"
-        self.previous_song_select_menu = "limited song select menu"
+        self.previous_song_select_menu = "best songs"
         self.last_play_time = 0
         self.play_duration = 0
         self.rating = -1
@@ -41,7 +45,7 @@ class AutonomousMusicPlayer(Screen):
         self.rating = -1
         if GUI.settings.WILL_EMULATE:
             g = Conductor.get_guitar(emulated=True)
-            m = None
+            m = MidiDevice(g.arduino)
         else:
             g = Conductor.get_guitar(emulated=False)
             m = MidiDevice(g.arduino)
@@ -176,3 +180,71 @@ class AutonomousMusicPlayer(Screen):
             with open(new_file_path + "_" + appended_text + file_ending, "w+") as w:
                 file.seek(0)
                 w.write(file.read())
+
+
+class GuitarPlayingAnimation(FloatLayout):
+    # Paul told me to put the trues in there
+    fretboard_origin_multipliers = (.75 * (True + True * False), .55)
+    fretboard_vector_multipliers = (-.415, .012)
+    pistons_plate = ObjectProperty(None)
+    pistons = ObjectProperty(None)
+    move_button = ObjectProperty(None)
+
+    def __init__(self, **kwargs):
+        super(GuitarPlayingAnimation, self).__init__(**kwargs)
+        self.fretboard_origin = Vector(0, 0)
+        self.fretboard_vector = Vector(0, 0)
+        self.piston_widgets_list = []
+        self.multiplier = 0
+        self.has_been_opened_before = False
+        self.emulated = settings.WILL_EMULATE
+
+        for i in range(0, 24):
+            self.piston_widgets_list.append(Piston())
+
+    def start_tracking_pistons(self):
+        self.fretboard_origin = Vector(self.fretboard_origin_multipliers)
+        self.fretboard_vector = Vector(self.fretboard_vector_multipliers)
+
+        self.pistons_plate.pos_hint = {"center": self.fretboard_origin}
+
+        # add pistons to pistons_plate
+        if not self.has_been_opened_before:
+            for piston in self.piston_widgets_list:
+                self.pistons.add_widget(piston)
+            self.has_been_opened_before = True
+
+        self.multiplier = 0
+        Clock.schedule_interval(self.update_animation, 1 / 30)
+
+    def stop_tracking_pistons(self):
+        Clock.unschedule(self.update_animation)
+
+    def update_animation(self, delta_time):
+        try:
+            info = Conductor.get_active_guitar_info()
+        except ConductorException:
+            return
+
+        current_pos = info["motor_position"]
+        guitar = Conductor.get_guitar(emulated=self.emulated)
+        max_pos = max(guitar.states, key=lambda state: state.motor_position).motor_position
+        min_pos = min(guitar.states, key=lambda state: state.motor_position).motor_position
+        self.multiplier = (current_pos - min_pos) / max_pos
+        self.pistons_plate.pos_hint = {"center": self.fretboard_origin + self.fretboard_vector * self.multiplier}
+
+        # these are just graphical pistons so it doesn't matter that we retract all of them
+        for piston in self.piston_widgets_list:
+            piston.retract()
+        piston_array = info["last_values"]
+        for p in piston_array:
+            self.piston_widgets_list[p.row + p.string * 4].extend()
+
+
+class Piston(Widget):
+
+    def extend(self):
+        self.color = self.extended_color
+
+    def retract(self):
+        self.color = self.retracted_color

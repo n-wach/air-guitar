@@ -1,0 +1,118 @@
+#: kivy 1.10.1
+
+<PlayScreen>:
+
+    guitar_animation: GuitarAnimation
+    music_manager: MusicManager
+    song_title_label: SongTitleLabel
+    album_cover_image: AlbumCoverImage
+    background_color: 1, 1, 1, 1
+
+    canvas:
+        Color:
+            rgba: self.background_color
+        Rectangle:
+            size: root.size
+            pos: root.pos
+
+    GuitarPlayingAnimation:
+        id: GuitarAnimation
+        size_hint: 1, None
+        pos_hint: {"center_x": .5, "top": 1.05}
+
+    BoxLayout:
+        id: MusicManager
+        orientation: "horizontal"
+        spacing: 25
+        size_hint: .3, .2
+        pos_hint: {"center": (0.6, 0.25)}
+        toggle_play_button: TogglePlayButton
+
+        IconButton:
+            id: TogglePlayButton
+            source: "Images/PauseButton.png"
+            on_release: root.toggle_pause_play()
+
+        IconButton:
+            source: "Images/StopButton.png"
+            on_release: root.stop_and_exit()
+
+    Label:
+        id: SongTitleLabel
+        text: "Song"
+        bold: True
+        color: 0, 0, 0, 1
+        font_size: self.height * 0.8
+        size_hint: 0.7, 0.1
+        pos_hint: {"center": (0.5, 0.85)}
+
+    Image:
+        id: AlbumCoverImage
+        source: "../Album Covers/Originals/NoArt.jpg"
+        size_hint: .4, .45
+        pos_hint: {"pos": (.05, .05)}
+
+    FormattedButton:
+        text: "Rate This Song"
+        size_hint: .2, .1
+        pos_hint: {"right": .95, "y": .05}
+        on_release: root.get_user_rating()
+
+
+# kivy 1.10.1
+
+<GuitarPlayingAnimation>:
+
+    pistons_plate: PistonsPlate
+    pistons: Pistons
+
+    # giving GuitarAnimation the same aspect ratio as guitar image
+    height: self.width * 531/1070
+
+    Image:
+        pos_hint: {"center": (0.5, 0.5)}
+        source: "Images/GuitarNeck.png"
+        allow_stretch: True
+        size_hint: 1, 1
+
+
+    FloatLayout:
+        id: PistonsPlate
+
+        pos_hint: {"pos": (.5, .5)}
+
+        size_hint: .155, None
+
+        height: self.width * 1.5
+
+        canvas:
+            Color:
+                rgba: 1, 1, 1, .5
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [self.height * .025]
+
+        VariableHorizontalSpacingGridLayout:
+            id: Pistons
+            width: 4
+            initial_horizontal_spacing: .2
+            vertical_spacing: self.height * .03
+            spacing_function: lambda space: space * 2**(1/12)
+            size_hint: .875, .38
+            pos_hint: {"center": (.5, .5)}
+
+<Piston>:
+
+    color: 0, 0, 0, 1
+    extended_color: 1, 0, 0, 1
+    retracted_color: 0, 0, 0, 1
+
+    canvas:
+        Color:
+            rgba: self.color
+        Ellipse:
+            size: self.height, self.height
+            # ellipse is just centered in the piston widget
+            pos: self.x + self.width/2 - self.height/2, self.y # + self.height/2 - self.height/2
+

@@ -206,10 +206,10 @@ class Guitar:
             HardwareState(4, self, 3, 34653, 0, skip_row=0),
             HardwareState(5, self, 4, 42142),
             HardwareState(6, self, 5, 50775),
-            HardwareState(7, self, 6, 59205),
-            HardwareState(8, self, 7, 67387),
-            HardwareState(9, self, 8, 74417),
-            HardwareState(10, self, 9, 80351),
+            HardwareState(7, self, 6, 58205),
+            HardwareState(8, self, 7, 67087),
+            HardwareState(9, self, 8, 74217),
+            HardwareState(10, self, 9, 78251),
         ]
 
         self.notes = set()
