@@ -87,7 +87,7 @@ class StandardizedMidiSong:
         for msg in track:
             if hasattr(msg, "velocity"):
                 o_v = msg.velocity - min_vel
-                new_vel = int((o_v * desired_range / vel_range)) + desired_min
+                new_vel = desired_max if vel_range is 0 else (int((o_v * desired_range / vel_range)) + desired_min)
                 msg = msg.copy(velocity=new_vel)
 
             duration = tempo * msg.time / ticks_per_beat / 1000000  # to seconds

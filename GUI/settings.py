@@ -63,7 +63,7 @@ def get_weighted_random_songs(song_list, num_randoms):
     return random_songs
 
 
-WILL_EMULATE = True
+WILL_EMULATE = False
 
 mode = "DPEA"
 

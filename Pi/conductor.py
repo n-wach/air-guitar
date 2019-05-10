@@ -5,10 +5,11 @@ from threading import Thread
 from time import sleep, time
 
 import mido
-import pidev
 
 import Pi.composing
 import Pi.hardware
+
+# import pidev
 
 log = logging.Logger("Conductor", logging.DEBUG)
 
@@ -31,9 +32,9 @@ class PathNode:
 
 
 class SongCache:
-    ENABLE_CACHE = False
+    ENABLE_CACHE = True
 
-    CACHE_VERSION = "money"
+    CACHE_VERSION = "ery cool 2 pi"
     CACHE_PATH_PREFIX = "../Paths/"
     LASTEST_CACHE = CACHE_PATH_PREFIX + "v{}".format(CACHE_VERSION)
 
@@ -42,8 +43,8 @@ class SongCache:
         if SongCache.ENABLE_CACHE and not os.path.exists(SongCache.LASTEST_CACHE):
             os.makedirs(SongCache.LASTEST_CACHE)
 
-        song_name = midi_filename.split(".")[0]
-        print(song_name, midi_filename)
+        song_name = midi_filename.split("/")[-1].split(".")[-2]
+        print(song_name)
         cached_path = "../Paths/v{}/{}.path".format(version, song_name)
 
         if os.path.exists(cached_path) and SongCache.ENABLE_CACHE:
@@ -70,7 +71,6 @@ class SongCache:
     @staticmethod
     def generate_path(midi_filename, guitar):
         midi = Pi.composing.StandardizedMidiSong("../MidiFiles/" + midi_filename)
-        print(midi.num_tracks)
         frames = Pi.composing.Framer.generate_frames_from_midi(midi, guitar, midi.num_tracks == 1)
         song = Pi.composing.Song(frames)
         return song.get_path(guitar)
@@ -121,20 +121,20 @@ class Conductor:
             Conductor.PAUSE_PLAYBACK = False
             Conductor.ACTIVE_GUITAR = hardware_output
 
-            log.info("Fetching path...")
+            print("Fetching path...")
 
             # just emulate guitar if we aren't given an output
             if not hardware_output:
                 hardware_output = Conductor.get_guitar(emulated=True)
 
             path = SongCache.fetch_path(midi_filename, hardware_output)
-            log.info("Playing...")
+            print("Playing...")
             start_time = time()
             last_midi = time()
 
             for path_node in path:
                 if not Conductor.should_continue_playing():
-                    log.info("Stopped")
+                    print("Stopped")
                     return
 
                 # start moving immediately if nothing is being played
@@ -142,7 +142,7 @@ class Conductor:
                     print("preemptive move")
                     hardware_output.set_state(path_node.state, blocking=False)
 
-                log.info(path_node)
+                print(path_node)
 
                 move_time = time() - start_time
                 sleep(max(path_node.duration - move_time, 0))
@@ -169,13 +169,17 @@ class Conductor:
 
     @staticmethod
     def stop_song():
-        Conductor.CONTINUE_PLAYING = False
-        while Conductor.SONG_PLAYING:
-            sleep(0.1)
+        if Conductor.CONTINUE_PLAYING and Conductor.SONG_PLAYING:
+            print("Stopping...")
+            Conductor.CONTINUE_PLAYING = False
+            while Conductor.SONG_PLAYING:
+                print("Waiting for stop")
+                sleep(0.1)
 
     @staticmethod
     def pause():
-        Conductor.PAUSE_PLAYBACK = True
+        if Conductor.CONTINUE_PLAYING:
+            Conductor.PAUSE_PLAYBACK = True
 
     @staticmethod
     def resume():
@@ -252,5 +256,5 @@ class Conductor:
 
 
 if __name__ == '__main__':
-    Conductor.interactive(False)
+    SongCache.cache_all()
 

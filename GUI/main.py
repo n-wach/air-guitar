@@ -50,8 +50,10 @@ class MainApp(App):
         self.sm.current = "play"
 
     def stop_playing_song(self):
-        self.sm.transition.direction = "right"
-        self.sm.current = self.last_screen
+        Conductor.stop_song()
+        if self.sm.current == "play":
+            self.sm.transition.direction = "right"
+            self.sm.current = self.last_screen
 
 
 if __name__ == "__main__":

@@ -36,30 +36,29 @@ class PlayScreen(Screen):
         self.size = Window.size
         self.mode = "playing"
         # current song is path to the midi file that the song is made from
-        self.current_song = GUI.settings.songs[0]
+        self.current_song = None
         self.last_play_time = 0
         self.play_duration = 0
         self.rating = -1
         GUI.settings.apply(self)
 
     def on_pre_enter(self):
-        self.rating = -1
         if GUI.settings.WILL_EMULATE:
             m = MidiDevice(Arduino(SerialMaster(baud=115200), 16))
             g = Conductor.get_guitar(emulated=True, midi_device=m)
         else:
             g = Conductor.get_guitar(emulated=False)
             m = MidiDevice(g.arduino)
-        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song["file_name"], midi_output=m, hardware_output=g,
+        if self.current_song:
+            self.rating = -1
+            Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song["file_name"], midi_output=m, hardware_output=g,
                                   on_complete_function=lambda: Clock.schedule_once(lambda dt: self.stop_and_exit(), 2))
-        # use resume_song to set mode to "playing"
-        self.resume_song()
-        self.guitar_animation.start_tracking_pistons()
-        self.set_song_title_and_image()
+            # use resume_song to set mode to "playing"
+            self.resume_song()
+            self.guitar_animation.start_tracking_pistons()
+            self.set_song_title_and_image()
 
     def on_pre_leave(self):
-        Conductor.stop_song()
-        self.pause_song()
         self.guitar_animation.stop_tracking_pistons()
         self.record_statistics()
 
@@ -103,6 +102,8 @@ class PlayScreen(Screen):
         self.rating = popup.rating
 
     def record_statistics(self):
+        if not self.current_song:
+            return
         song_statistics_path = self.MIDI_FILES_DIR + "song_statistics.json"
         statistics_to_be_added = {"duration": self.play_duration, "rating": self.rating, "date_played": datetime.today().strftime("%d-%B-%Y %H:%M:%S")}
 
