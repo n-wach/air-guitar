@@ -388,5 +388,10 @@
 		"file_name": "BattleChampion.mid",
 		"title": "Battle Champion Pokemon",
 		"album_cover": "Pokemon.jpg"
+	},
+	{
+		"file_name": "FurElise.mid",
+		"title": "Fur Elise",
+		"album_cover": "FurElise.jpg"
 	}
 ]
