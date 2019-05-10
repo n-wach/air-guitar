@@ -2,7 +2,7 @@
 
 <BestSongsScreen>:
 
-    song_viewer: GridSongList
+    song_grid: GridSongList
     background_color: 0, 0, 0, 1
 
     canvas:
@@ -12,10 +12,13 @@
             size: self.size
             pos: self.pos
 
-    GridSongList:
+    GridLayout:
         id: GridSongList
         pos_hint: {"center_y": .65, "center_x": .5}
         size_hint: .9, .3
+        rows: 1
+        spacing: self.width * .01
+        size_hint: 1, .4
 
     Label:
         text: "Choose a song to play"
@@ -33,12 +36,6 @@
         pos_hint: {"center": (.5, .25)}
 
 
-<GridSongList>:
-    rows: 1
-    spacing: self.width * .01
-    size_hint: 1, .4
-
-
 <GridSongButton>:
     background_color: 1, 1, 1, 1
     down_color: 0, 0, 1, 1
@@ -50,7 +47,6 @@
         Rectangle:
             size: self.size
             pos: self.pos
-            #pos: self.x + self.width/2 - self.height/2, self.y + self.height/2 - self.height/2
 
     album_cover: AlbumImage
     song_info: SongInfo

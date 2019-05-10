@@ -5,6 +5,7 @@ import time
 from datetime import datetime
 from json import JSONDecodeError
 
+from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.properties import ObjectProperty
@@ -12,6 +13,7 @@ from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.screenmanager import Screen
 from kivy.uix.widget import Widget
 from kivy.vector import Vector
+from pidev import Arduino, SerialMaster
 
 import GUI.settings
 from GUI import settings
@@ -34,8 +36,7 @@ class PlayScreen(Screen):
         self.size = Window.size
         self.mode = "playing"
         # current song is path to the midi file that the song is made from
-        self.current_song = "DragonMode.mid"
-        self.previous_song_select_menu = "best songs"
+        self.current_song = GUI.settings.songs[0]
         self.last_play_time = 0
         self.play_duration = 0
         self.rating = -1
@@ -44,12 +45,12 @@ class PlayScreen(Screen):
     def on_pre_enter(self):
         self.rating = -1
         if GUI.settings.WILL_EMULATE:
-            g = Conductor.get_guitar(emulated=True)
-            m = MidiDevice(g.arduino)
+            m = MidiDevice(Arduino(SerialMaster(baud=115200), 16))
+            g = Conductor.get_guitar(emulated=True, midi_device=m)
         else:
             g = Conductor.get_guitar(emulated=False)
             m = MidiDevice(g.arduino)
-        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song, midi_output=m, hardware_output=g,
+        Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song["file_name"], midi_output=m, hardware_output=g,
                                   on_complete_function=lambda: Clock.schedule_once(lambda dt: self.stop_and_exit(), 2))
         # use resume_song to set mode to "playing"
         self.resume_song()
@@ -83,27 +84,15 @@ class PlayScreen(Screen):
         self.last_play_time = time.time()
 
     def stop_and_exit(self):
-        self.manager.current = self.previous_song_select_menu
-        self.manager.transition.direction = "right"
+        App.get_running_app().stop_playing_song()
 
     def set_song_title_and_image(self):
-        with open(self.MIDI_FILES_DIR + "songs.json", "r") as song_file:
-            songs = json.loads(song_file.read())
-        current_song_file_name_only = self.current_song[self.current_song.rfind('/')+1:]
-        song_info_from_file = list(filter(lambda x: x["file_name"] == current_song_file_name_only, songs))
-        if len(song_info_from_file) == 0:
-            if self.current_song == "Unknown":
-                self.song_title_label.text = "Unknown Song"
-                self.album_cover_image.source = "../Album Covers/NoArt.jpg"
-            else:
-                raise Exception("Tried to play " + current_song_file_name_only + ", a song not in songs.json")
-        else:
             try:
-                self.song_title_label.text = song_info_from_file[0]["title"]
+                self.song_title_label.text = self.current_song["title"]
             except KeyError:
-                self.song_title_label.text = current_song_file_name_only
+                self.song_title_label.text = "Untitled"
             try:
-                self.album_cover_image.source = "../Album Covers/Originals/" + song_info_from_file[0]["album_cover"]
+                self.album_cover_image.source = "../Album Covers/Originals/" + self.current_song["album_cover"]
             except KeyError:
                 self.album_cover_image.source = "../Album Art/Originals/NoArt.jpg"
 
@@ -130,21 +119,21 @@ class PlayScreen(Screen):
                     raise FileNotFoundError
         except FileNotFoundError:
             songs = {}
-        if self.current_song not in songs:
-            songs[self.current_song] = {"play_instances": [], "num_plays": 0, "avg_rating": None}
+        if self.current_song["file_name"] not in songs:
+            songs[self.current_song["file_name"]] = {"play_instances": [], "num_plays": 0, "avg_rating": None}
 
         try:
-            songs[self.current_song]["play_instances"].append(statistics_to_be_added)
+            songs[self.current_song["file_name"]]["play_instances"].append(statistics_to_be_added)
         except KeyError:
-            songs[self.current_song]["play_instances"] = [statistics_to_be_added]
+            songs[self.current_song["file_name"]]["play_instances"] = [statistics_to_be_added]
         try:
-            songs[self.current_song]["num_plays"] += 1
+            songs[self.current_song["file_name"]]["num_plays"] += 1
         except KeyError:
-            songs[self.current_song]["num_plays"] = 1
+            songs[self.current_song["file_name"]]["num_plays"] = 1
 
         total_rating = 0
         num_ratings = 0
-        for play_instance in songs[self.current_song]["play_instances"]:
+        for play_instance in songs[self.current_song["file_name"]]["play_instances"]:
             try:
                 if play_instance["rating"] != -1:
                     total_rating += play_instance["rating"]
@@ -152,9 +141,9 @@ class PlayScreen(Screen):
             except KeyError:
                 pass
         if num_ratings != 0:
-            songs[self.current_song]["avg_rating"] = total_rating / num_ratings
+            songs[self.current_song["file_name"]]["avg_rating"] = total_rating / num_ratings
         else:
-            songs[self.current_song]["avg_rating"] = None
+            songs[self.current_song["file_name"]]["avg_rating"] = None
 
         with open(self.MIDI_FILES_DIR + "song_statistics.json", "w+") as song_file:
             song_file.write(json.dumps(songs, indent=4, sort_keys=True))

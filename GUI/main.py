@@ -2,7 +2,7 @@ import os
 os.environ["KIVY_WINDOW"] = "egl_rpi"
 
 from kivy.app import App
-from GUI.all_songs_screen import AllSongsScreen, ScrollableSongList, ListSongButton
+from GUI.all_songs_screen import AllSongsScreen, ListSongButton
 from GUI.play_screen import PlayScreen, Piston, GuitarPlayingAnimation
 from GUI.icon_button import IconButton
 from GUI.formatted_button import FormattedButton
@@ -15,7 +15,7 @@ import GUI.settings
 
 from Pi.conductor import Conductor
 
-_yes_these_are_important = ListSongButton, ScrollableSongList, IconButton, Piston, GuitarPlayingAnimation, FormattedButton
+_yes_these_are_important = ListSongButton, IconButton, Piston, GuitarPlayingAnimation, FormattedButton
 
 kivy.require("1.10.1")
 
@@ -30,6 +30,7 @@ class MainApp(App):
     def __init__(self, **kwargs):
         super(MainApp, self).__init__(**kwargs)
         self.sm = None
+        self.last_screen = "best songs"
 
     def build(self):
         self.sm = ScreenManager()
@@ -41,6 +42,16 @@ class MainApp(App):
 
     def on_stop(self):
         Conductor.stop_song()
+
+    def play_song(self, song):
+        self.last_screen = self.sm.current
+        self.sm.get_screen("play").current_song = song
+        self.sm.transition.direction = "left"
+        self.sm.current = "play"
+
+    def stop_playing_song(self):
+        self.sm.transition.direction = "right"
+        self.sm.current = self.last_screen
 
 
 if __name__ == "__main__":

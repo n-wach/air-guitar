@@ -1,7 +1,9 @@
 import json
+import random
 import weakref
 
 import kivy
+from numpy.random.mtrand import choice
 
 import GUI
 
@@ -10,7 +12,58 @@ with open("../MidiFiles/songs.json") as song_file:
     songs = sorted(unsorted_songs, key=lambda kv: kv["title"])
 
 
-WILL_EMULATE = False
+jacks_secret_list_of_preferred_songs = ["LoveStory.mid", "EyeOfTheTiger.mid", "Snow.mid", "Despacito.mid",
+                                        "JingleBellRock.mid", "CanonD.mid"]
+
+
+def get_weighted_random_songs(song_list, num_randoms):
+    try:
+        with open("../MidiFiles/song_statistics.json") as song_file:
+            song_statistics = json.loads(song_file.read())
+    except (json.JSONDecodeError, FileNotFoundError):
+        song_statistics = {}
+
+    weight_list = []
+    for song in song_list:
+        try:
+            stats = song_statistics[song["file_name"]]
+            weight = (stats["num_plays"] + 1) * (stats["avg_rating"] + 1)
+            weight_list.append(weight)
+        except (KeyError, TypeError):
+            # TypeError will happen if avg_rating is None
+            weight_list.append(1)
+
+    weight_sum = 0
+    for w in weight_list:
+        weight_sum += w
+    weight_list = [w / weight_sum for w in weight_list]
+
+    random_songs = choice(song_list, 4, p=weight_list, replace=False).tolist()
+
+    add_jacks_song = True
+    for song in random_songs:
+        if song["file_name"] in jacks_secret_list_of_preferred_songs:
+            add_jacks_song = False
+
+    if add_jacks_song and random.randint(1, 100) <= 60:
+        # add jack's song to "random" songs
+        song_to_be_removed = random.choice(random_songs)
+        random_songs.remove(song_to_be_removed)
+        insert_index = random.randint(0, len(random_songs) - 1)
+        title_of_song_to_be_added = random.choice(jacks_secret_list_of_preferred_songs)
+        song_to_be_added = None
+        for song in song_list:
+            if song["file_name"] == title_of_song_to_be_added:
+                song_to_be_added = song
+        if song_to_be_added:
+            random_songs.insert(insert_index, song_to_be_added)
+        else:
+            random_songs.insert(insert_index, song_to_be_removed)
+
+    return random_songs
+
+
+WILL_EMULATE = True
 
 mode = "DPEA"
 
@@ -108,3 +161,6 @@ def apply(kivy_widget, monitor_widget=True):
 
     for child in kivy_widget.children:
         apply(child, monitor_widget=False)
+
+
+

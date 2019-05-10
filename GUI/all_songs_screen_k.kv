@@ -2,8 +2,7 @@
 
 <AllSongsScreen>:
 
-    song_viewer: ScrollableSongList
-    play_button: PlayButton
+    song_list: ScrollableSongList
     background_color: 0, 0, 0, 1
 
     canvas:
@@ -12,49 +11,33 @@
         Rectangle:
             size: self.size
 
-    ScrollableSongList:
+    ScrollView:
         id: ScrollableSongList
-        size_hint: .8, .6
+        size_hint: .9, .8
         pos_hint: {"center_x": .5, "top": .85}
-        
-    FormattedButton:
-        id: PlayButton
-        text: "Play"
-        on_release: root.manager.current = "play"
-        on_release: root.manager.transition.direction = 'left'
-        size_hint: .2, None
-        height: self.width / 2
-        pos_hint: {"center_x":0.5, "y":0.05}
-        always_release: False
+        GridLayout:
+            id: SongGrid
+            cols: 1
+            spacing: root.height * .007
+            height: self.minimum_height
+            row_default_height: root.height * .09
+            size_hint: 1, None
 
     IconButton:
         source: "Images/BackButton.png"
         on_release: root.manager.transition.direction = "right"
         on_release: root.manager.current = "best songs"
         size_hint: .075, .2
-        pos_hint: {"right": .9, "y": 0}
+        pos_hint: {"right": 0.075, "y": 0.8}
         # color: 0, 1, 0, 1
 
     Label:
-        text: "All Songs"
+        text: "Air Guitar"
         bold: True
         color: 0, 0, 0, 1
         font_size: self.height * 0.8
         size_hint: 0.7, 0.1
         pos_hint: {"center": (0.5, 0.925)}
-
-
-<ScrollableSongList>:
-
-    song_grid: SongGrid
-
-    GridLayout:
-        id: SongGrid
-        cols: 1
-        spacing: self.parent.height * .01
-        height: self.minimum_height
-        row_default_height: self.parent.height * .15
-        size_hint: 1, None
 
 <ListSongButton>:
     current_background_color: 1, 1, 1, 1
