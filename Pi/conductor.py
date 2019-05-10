@@ -60,6 +60,7 @@ class SongCache:
             path = []
             for tab in pathed_tabulations:
                 path.append(PathNode(tab))
+
             if SongCache.ENABLE_CACHE:
                 with open(cached_path, "wb+") as file:
                     pickle.dump(path, file)
