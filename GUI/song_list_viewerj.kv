@@ -24,6 +24,7 @@
 
     album_cover: AlbumImage
     song_info: SongInfo
+    rating_stars: RatingStars
 
     FloatLayout:
         pos: root.pos
@@ -35,8 +36,27 @@
 
         Label:
             id: SongInfo
-            pos_hint: {"center_x": .6, "center_y": .5}
-            size_hint: .6, .6
+            pos_hint: {"center_x": .5, "center_y": .5}
+            halign: "center"
+            valign: "center"
+            size_hint: .5, .6
             bold: True
+            text_size: self.size
             color: root.color
             font_size: self.height / 2
+
+
+        BoxLayout:
+            id: RatingStars
+            pos_hint: {"right": .95, "center_y": .5}
+            size_hint: .2, .9
+            Star:
+                rating_value: 1
+            Star:
+                rating_value: 2
+            Star:
+                rating_value: 3
+            Star:
+                rating_value: 4
+            Star:
+                rating_value: 5

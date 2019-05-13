@@ -29,6 +29,10 @@ class AllSongSelectMenu(Screen):
         self.song_viewer.deselect_buttons()
         self.return_scheduler = Clock.schedule_once(self.return_to_limited_song_select_menu, 300)
 
+    def on_enter(self):
+        # song_statistics is read too early if you use on_pre_enter instead of on_enter
+        self.song_viewer.update_ratings()
+
     def on_touch_down(self, touch):
         super(AllSongSelectMenu, self).on_touch_down(touch)
         Clock.unschedule(self.return_scheduler)

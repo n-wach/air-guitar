@@ -32,6 +32,7 @@ kivy.require("1.10.1")
 
 Builder.load_file("mainj.kv")
 Factory.register("VariableHorizontalSpacingGridLayout", module="GUI.variable_horizontal_spacing_grid_layout")
+Factory.register("Star", module="GUI.song_list_viewer")
 
 if not GUI.settings.WILL_EMULATE:
     Conductor.get_guitar()
