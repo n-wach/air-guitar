@@ -4,30 +4,37 @@ import os.path
 import time
 from datetime import datetime
 from json import JSONDecodeError
+from math import cos, sin, pi
 
 from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.window import Window
-from kivy.properties import ObjectProperty
+from kivy.graphics import Color, Mesh
+from kivy.properties import ObjectProperty, NumericProperty
+from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.screenmanager import Screen
+from kivy.uix.slider import Slider
 from kivy.uix.widget import Widget
 from kivy.vector import Vector
 from pidev import Arduino, SerialMaster
 
+import GUI
 import GUI.settings
 from GUI import settings
-from GUI.rating_popup import RatingPopup
-from Pi.conductor import Conductor, ConductorException
+from Pi.conductor import Conductor, ConductorException, SongCache
 from Pi.hardware import MidiDevice
 
 
 class PlayScreen(Screen):
-
+    toggle_synth = ObjectProperty(None)
+    toggle_play = ObjectProperty(None)
     guitar_animation = ObjectProperty(None)
-    music_manager = ObjectProperty(None)
     song_title_label = ObjectProperty(None)
     album_cover_image = ObjectProperty(None)
+    total_time = ObjectProperty(None)
+    current_time = ObjectProperty(None)
+    time_slider = ObjectProperty(None)
 
     MIDI_FILES_DIR = "../MidiFiles/"
 
@@ -35,32 +42,83 @@ class PlayScreen(Screen):
         super(PlayScreen, self).__init__(**kwargs)
         self.size = Window.size
         self.mode = "playing"
+        self.use_synth = True
+        self.enable_synth()
+        self.time_slider.bind(value=self.slider_change)
+
         # current song is path to the midi file that the song is made from
         self.current_song = None
         self.last_play_time = 0
         self.play_duration = 0
         self.rating = -1
-        GUI.settings.apply(self)
-
-    def on_pre_enter(self):
+        self.current_path = None
         if GUI.settings.WILL_EMULATE:
             m = MidiDevice(Arduino(SerialMaster(baud=115200), 16))
             g = Conductor.get_guitar(emulated=True, midi_device=m)
         else:
             g = Conductor.get_guitar(emulated=False)
             m = MidiDevice(g.arduino)
+        Conductor.ACTIVE_MIDI_OUT = m
+        Conductor.ACTIVE_GUITAR = g
+        Conductor.ON_COMPLETE = lambda: Clock.schedule_once(lambda dt: App.get_running_app().stop_playing_song(), 5)
+        Conductor.start_play_thread()
+        GUI.settings.apply(self)
+
+    def on_pre_enter(self):
         if self.current_song:
             self.rating = -1
-            Conductor.play_song_async(self.MIDI_FILES_DIR + self.current_song["file_name"], midi_output=m, hardware_output=g,
-                                  on_complete_function=lambda: Clock.schedule_once(lambda dt: self.stop_and_exit(), 2))
-            # use resume_song to set mode to "playing"
+            try:
+                self.song_title_label.text = self.current_song["title"]
+            except KeyError:
+                self.song_title_label.text = "Untitled"
+            try:
+                self.album_cover_image.source = "../Album Covers/Originals/" + self.current_song["album_cover"]
+            except KeyError:
+                self.album_cover_image.source = "../Album Art/Originals/NoArt.jpg"
+            self.current_path = SongCache.fetch_path(self.current_song["file_name"])
+            total_seconds = sum(node.duration for node in self.current_path) + sum(message.time for message in self.current_path[-1].midi_messages)
+            self.total_time.text = time.strftime('%M:%S', time.gmtime(int(total_seconds)))
+            self.time_slider.max = total_seconds
+            Conductor.play_song(self.current_path)
             self.resume_song()
-            self.guitar_animation.start_tracking_pistons()
-            self.set_song_title_and_image()
+            self.start_animating()
 
     def on_pre_leave(self):
-        self.guitar_animation.stop_tracking_pistons()
+        self.stop_animating()
         self.record_statistics()
+
+    def slider_change(self, instance, value):
+        if Conductor.IS_PAUSED.is_set():
+            print("Slider Change", value)
+            Conductor.seek_time(value)
+
+    def start_animating(self):
+        self.guitar_animation.start_tracking_pistons()
+        Clock.schedule_interval(self.do_animate, 1 / 30)
+
+    def stop_animating(self):
+        Clock.unschedule(self.do_animate)
+
+    def do_animate(self, *args):
+        self.current_time.text = time.strftime('%M:%S', time.gmtime(int(Conductor.SONG_TIME)))
+        self.time_slider.value = Conductor.SONG_TIME
+        self.guitar_animation.update_animation()
+
+    def toggle_synth_a(self):
+        if self.use_synth:
+            self.disable_synth()
+        else:
+            self.enable_synth()
+
+    def disable_synth(self):
+        self.toggle_synth.text = "Enable Synthesizer"
+        self.use_synth = False
+        Conductor.set_use_synth(False)
+
+    def enable_synth(self):
+        self.toggle_synth.text = "Disable Synthesizer"
+        self.use_synth = True
+        Conductor.set_use_synth(True)
 
     def toggle_pause_play(self):
         if self.mode == "playing":
@@ -71,32 +129,16 @@ class PlayScreen(Screen):
             raise Exception("bad mode:", self.mode)
 
     def pause_song(self):
-        self.music_manager.toggle_play_button.source = "Images/PlayButton.png"
+        self.toggle_play.source = "Images/PlayButton.png"
         Conductor.pause()
         self.mode = "paused"
         self.play_duration += time.time() - self.last_play_time
 
     def resume_song(self):
-        self.music_manager.toggle_play_button.source = "Images/PauseButton.png"
+        self.toggle_play.source = "Images/PauseButton.png"
         Conductor.resume()
         self.mode = "playing"
         self.last_play_time = time.time()
-
-    def stop_and_exit(self):
-        App.get_running_app().stop_playing_song()
-
-    def set_song_title_and_image(self):
-            try:
-                self.song_title_label.text = self.current_song["title"]
-            except KeyError:
-                self.song_title_label.text = "Untitled"
-            try:
-                self.album_cover_image.source = "../Album Covers/Originals/" + self.current_song["album_cover"]
-            except KeyError:
-                self.album_cover_image.source = "../Album Art/Originals/NoArt.jpg"
-
-    def get_user_rating(self):
-        RatingPopup(on_dismiss=self.update_rating_from_popup).open()
 
     def update_rating_from_popup(self, popup):
         self.rating = popup.rating
@@ -172,6 +214,24 @@ class PlayScreen(Screen):
                 w.write(file.read())
 
 
+class TimeSlider(Slider):
+    def __init__(self, **kwargs):
+        super(TimeSlider, self).__init__(**kwargs)
+
+    def on_touch_down(self, touch):
+        super(TimeSlider, self).on_touch_down(touch)
+        if self.collide_point(*touch.pos):
+            Conductor.pause()
+            return True
+
+    def on_touch_up(self, touch):
+        super(TimeSlider, self).on_touch_up(touch)
+        if self.parent.parent.mode == "playing" and Conductor.IS_PAUSED.is_set():
+            self.parent.parent.resume_song()
+            return True
+
+
+
 class GuitarPlayingAnimation(FloatLayout):
     # Paul told me to put the trues in there
     fretboard_origin_multipliers = (.75 * (True + True * False), .55)
@@ -205,12 +265,8 @@ class GuitarPlayingAnimation(FloatLayout):
             self.has_been_opened_before = True
 
         self.multiplier = 0
-        Clock.schedule_interval(self.update_animation, 1 / 30)
 
-    def stop_tracking_pistons(self):
-        Clock.unschedule(self.update_animation)
-
-    def update_animation(self, delta_time):
+    def update_animation(self):
         try:
             info = Conductor.get_active_guitar_info()
         except ConductorException:
@@ -238,3 +294,104 @@ class Piston(Widget):
 
     def retract(self):
         self.color = self.retracted_color
+
+
+class RatingWidget(Widget):
+    rating_stars = ObjectProperty(None)
+    rating = NumericProperty(0)
+
+    def __init__(self, **kwargs):
+        super(RatingWidget, self).__init__(**kwargs)
+        self.rating = -1
+        self.star_buttons = []
+        for i in range(5):
+            butt = StarButton(rating_value=i+1, on_press=self.set_rating)
+            #self.rating_stars.add_widget(butt)
+            self.star_buttons.append(butt)
+        self.set_rating(0)
+
+        GUI.settings.apply(self)
+
+    def set_rating(self, rater):
+        if isinstance(rater, StarButton):
+            new_rating = rater.rating_value
+        elif isinstance(rater, int):
+            new_rating = rater
+        else:
+            raise TypeError
+
+        if new_rating == self.rating:
+            return
+        elif new_rating == 0:
+            self.rating = -1
+        else:
+            self.rating = new_rating
+
+        self.deselect_stars()
+        for i in range(new_rating):
+            self.star_buttons[i].select()
+
+    def deselect_stars(self):
+        for star in self.star_buttons:
+            star.deselect()
+
+
+class StarButton(ButtonBehavior, Widget):
+
+    current_color = ObjectProperty((1, 1, 1, 1))
+    deselected_color = ObjectProperty((1, 1, 1, 1))
+    selected_color = ObjectProperty((1, 1, 0, 1))
+    down_color = ObjectProperty((1, 0, 0, 1))
+
+    def __init__(self, rating_value=None, **kwargs):
+        super(StarButton, self).__init__(**kwargs)
+
+        self.rating_value = rating_value
+        self.is_selected = False
+
+        self.bind(current_color=lambda obj, nv: self.update_star())
+        self.bind(pos=lambda obj, nv: self.update_star())
+        self.bind(size=lambda obj, nv: self.update_star())
+        self.bind(selected_color=lambda obj, nv: self.update_star())
+        self.bind(deselected_color=lambda obj, nv: self.update_star())
+
+        self.update_star()
+
+    def update_star(self):
+        self.canvas.clear()
+        self.canvas.add(Color(*self.current_color))
+        self.canvas.add(self.build_star())
+
+    def build_star(self):
+        vertices = [self.center_x, self.center_y, 0, 0]
+        indices = [0]
+        theta_step = pi / 5
+        theta_start = pi / 2
+        max_radius = min([self.height, self.width]) / 2
+        for i in range(10):
+            radius_multiplier = max_radius * (1 + ((i + 1) % 2)) / 2
+            x = self.center_x + radius_multiplier * cos(theta_start + i * theta_step)
+            y = self.center_y + radius_multiplier * sin(theta_start + i * theta_step)
+            vertices.extend([x, y, 0, 0])
+            indices.append(i + 1)
+        indices.append(1)
+
+        return Mesh(vertices=vertices, indices=indices, mode="triangle_fan")
+
+    def select(self):
+        self.is_selected = True
+        self.current_color = self.selected_color
+
+    def deselect(self):
+        self.is_selected = False
+        self.current_color = self.deselected_color
+
+    def on_press(self):
+        self.current_color = self.down_color
+
+    def on_touch_up(self, touch):
+        super(StarButton, self).on_touch_up(touch)
+        if self.is_selected is True:
+            self.current_color = self.selected_color
+        else:
+            self.current_color = self.deselected_color

@@ -1,11 +1,14 @@
 #: kivy 1.10.1
 
 <PlayScreen>:
-
+    toggle_synth: ToggleSynth
+    toggle_play: TogglePlay
     guitar_animation: GuitarAnimation
-    music_manager: MusicManager
     song_title_label: SongTitleLabel
     album_cover_image: AlbumCoverImage
+    total_time: TotalTime
+    current_time: CurrentTime
+    time_slider: TimeSlider
     background_color: 1, 1, 1, 1
 
     canvas:
@@ -20,46 +23,148 @@
         size_hint: 1, None
         pos_hint: {"center_x": .5, "top": 1.05}
 
-    BoxLayout:
+    Label:
+        text: "Rate This Song: "
+        size_hint: .2, .1
+        pos_hint: {"right": .95, "y": .85}
+        font_size: self.height * 0.5
+
+    RatingWidget:
+        size_hint: .2, .1
+        pos_hint: {"right": .95, "y": .85}
+
+    FormattedButton:
+        id: ToggleSynth
+        text: "Disable Synthesizer"
+        size_hint: .2, .1
+        pos_hint: {"right": .95, "y": .30}
+        on_release: root.toggle_synth_a()
+
+    IconButton:
+        source: "Images/BackButton.png"
+        on_release: app.stop_playing_song()
+        size_hint: .075, .2
+        pos_hint: {"right": 0.075, "y": 0.8}
+
+    FloatLayout:
         id: MusicManager
         orientation: "horizontal"
         spacing: 25
-        size_hint: .3, .2
-        pos_hint: {"center": (0.6, 0.25)}
-        toggle_play_button: TogglePlayButton
+        size_hint: None, None
+        height: root.height / 4
+        width: root.width
+        x: 0
+        y: root.y / 4
+
+        canvas.before:
+            Color:
+                rgba: (0.3, 0.3, 0.3, 1)
+            Rectangle:
+                size: self.size
+                pos: self.pos
+
+        Image:
+            id: AlbumCoverImage
+            source: "../Album Covers/Originals/NoArt.jpg"
+            size_hint: None, None
+            width: self.parent.height - 40
+            height: self.parent.height - 40
+            x: 20
+            y: 20
+            keep_ratio: True
+            allow_stretch: True
+            canvas.before:
+                Color:
+                    rgba: (1, 1, 1, 1)
+                Rectangle:
+                    size: self.size
+                    pos: self.pos
+
+        Label:
+            id: SongTitleLabel
+            text: "Song"
+            text_size: self.size
+            bold: True
+            y: self.parent.height / 2
+            x: self.parent.height
+            height: self.parent.height / 2
+            width: self.parent.width - self.parent.height * 2
+            size_hint: None, None
+            shorten: True
+            color: 0, 0, 0, 1
+            font_size: self.height * 0.5
 
         IconButton:
-            id: TogglePlayButton
+            id: TogglePlay
             source: "Images/PauseButton.png"
             on_release: root.toggle_pause_play()
+            size_hint: None, None
+            right: self.parent.right - 20
+            height: self.parent.height - 40
+            y: 20
 
-        IconButton:
-            source: "Images/StopButton.png"
-            on_release: root.stop_and_exit()
+        TimeSlider:
+            id: TimeSlider
+            y: 10
+            x: self.parent.height + 80
+            height: self.parent.height / 2
+            width: self.parent.width - self.parent.height * 2 - 160
+            size_hint: None, None
+            color: 0, 0, 0, 1
 
-    Label:
-        id: SongTitleLabel
-        text: "Song"
-        bold: True
-        color: 0, 0, 0, 1
-        font_size: self.height * 0.8
-        size_hint: 0.7, 0.1
-        pos_hint: {"center": (0.5, 0.85)}
+        Label:
+            id: CurrentTime
+            text: "0:00"
+            text_size: self.size
+            y: 35
+            x: self.parent.height
+            height: self.parent.height / 2
+            width: 80
+            size_hint: None, None
+            color: 0, 0, 0, 1
+            font_size: self.height * 0.33
 
-    Image:
-        id: AlbumCoverImage
-        source: "../Album Covers/Originals/NoArt.jpg"
-        size_hint: .4, .45
-        pos_hint: {"pos": (.05, .05)}
+        Label:
+            id: TotalTime
+            text: "4:20"
+            text_size: self.size
+            y: 35
+            x: self.parent.width - self.parent.height - 50
+            height: self.parent.height / 2
+            width: 80
+            size_hint: None, None
+            color: 0, 0, 0, 1
+            font_size: self.height * 0.33
 
-    FormattedButton:
-        text: "Rate This Song"
-        size_hint: .2, .1
-        pos_hint: {"right": .95, "y": .05}
-        on_release: root.get_user_rating()
+<TimeSlider>:
+    # foo
 
 
-# kivy 1.10.1
+<RatingWidget>:
+    rating_stars: RatingStars
+    rating: 1
+
+    background_color: .3, .3, .3, 1
+
+    canvas:
+        Color:
+            rgba: self.background_color
+        Rectangle:
+            size: self.size
+            pos: self.pos
+
+
+    FloatLayout:
+        size: self.parent.size
+        pos: self.parent.pos
+
+        BoxLayout:
+            id: RatingStars
+            orientation: "horizontal"
+            size_hint: .8, .4
+            pos_hint: {"center": (.5, .7)}
+            spacing: self.width / 50
+
 
 <GuitarPlayingAnimation>:
 

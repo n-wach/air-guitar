@@ -25,8 +25,7 @@
 
     IconButton:
         source: "Images/BackButton.png"
-        on_release: root.manager.transition.direction = "right"
-        on_release: root.manager.current = "best songs"
+        on_release: root.back()
         size_hint: .075, .2
         pos_hint: {"right": 0.075, "y": 0.8}
         # color: 0, 1, 0, 1

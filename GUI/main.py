@@ -1,4 +1,7 @@
 import os
+
+from kivy.cache import Cache
+
 os.environ["KIVY_WINDOW"] = "egl_rpi"
 
 from kivy.app import App
@@ -21,6 +24,7 @@ kivy.require("1.10.1")
 
 Builder.load_file("main_k.kv")
 Factory.register("VariableHorizontalSpacingGridLayout", module="GUI.variable_horizontal_spacing_grid_layout")
+Factory.register("RatingWidget", module="GUI.rating_popup")
 
 Conductor.get_guitar(emulated=GUI.settings.WILL_EMULATE)
 
@@ -51,6 +55,8 @@ class MainApp(App):
 
     def stop_playing_song(self):
         Conductor.stop_song()
+        Cache.remove("kv.image")
+        Cache.remove("kv.texture")
         if self.sm.current == "play":
             self.sm.transition.direction = "right"
             self.sm.current = self.last_screen

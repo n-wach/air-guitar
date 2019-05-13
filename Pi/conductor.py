@@ -1,7 +1,7 @@
 import logging
 import os
 import pickle
-from threading import Thread
+from threading import Thread, Event
 from time import sleep, time
 
 import mido
@@ -39,13 +39,16 @@ class SongCache:
     LASTEST_CACHE = CACHE_PATH_PREFIX + "v{}".format(CACHE_VERSION)
 
     @staticmethod
-    def fetch_path(midi_filename, guitar, version=CACHE_VERSION):
+    def fetch_path(midi_filename, guitar=None, version=CACHE_VERSION):
         if SongCache.ENABLE_CACHE and not os.path.exists(SongCache.LASTEST_CACHE):
             os.makedirs(SongCache.LASTEST_CACHE)
 
         song_name = midi_filename.split("/")[-1].split(".")[-2]
-        print(song_name)
+        print("Fetching path", song_name)
         cached_path = "../Paths/v{}/{}.path".format(version, song_name)
+
+        if guitar is None:
+            guitar = Conductor.ACTIVE_GUITAR
 
         if os.path.exists(cached_path) and SongCache.ENABLE_CACHE:
             # fetch from cache
@@ -90,105 +93,179 @@ class SongCache:
 
 
 class Conductor:
-    CONTINUE_PLAYING = True
-    PAUSE_PLAYBACK = False
-    SONG_PLAYING = False
-
     HARDWARE_GUITAR = None
     EMULATED_GUITAR = None
 
     ACTIVE_GUITAR = None
+    ACTIVE_MIDI_OUT = None
+
+    SHOULD_PAUSE = Event()
+    SHOULD_RESUME = Event()
+    IS_PAUSED = Event()
+    USE_SYNTH = True
+    CURRENT_PATH = None
+    CURRENT_NODE_INDEX = 0
+    CURRENT_MIDI_INDEX = 0
+    ON_COMPLETE = None
+
+    SONG_TIME = 0
+
+    START_TS = time()
+    LAST_MIDI_TS = time()
 
     @staticmethod
-    def should_continue_playing():
-        while Conductor.PAUSE_PLAYBACK and Conductor.CONTINUE_PLAYING:
-            sleep(0.1)
-
-        if not Conductor.CONTINUE_PLAYING:
-            return False
-
-        return True
+    def set_use_synth(use_synth):
+        if not use_synth and Conductor.USE_SYNTH:
+            if Conductor.IS_PAUSED.is_set():
+                Conductor.ACTIVE_MIDI_OUT.all_off()
+            else:
+                Conductor.pause()
+                Conductor.ACTIVE_MIDI_OUT.all_off()
+                Conductor.resume()
+        Conductor.USE_SYNTH = use_synth
 
     @staticmethod
-    def play_song(midi_filename, hardware_output=None, midi_output=None, on_complete_function=lambda: None):
-        try:
-            if midi_output:
-                midi_output.reset()
-
-            Conductor.stop_song()
-            Conductor.CONTINUE_PLAYING = True
-            Conductor.SONG_PLAYING = True
-            Conductor.PAUSE_PLAYBACK = False
-            Conductor.ACTIVE_GUITAR = hardware_output
-
-            print("Fetching path...")
-
-            # just emulate guitar if we aren't given an output
-            if not hardware_output:
-                hardware_output = Conductor.get_guitar(emulated=True)
-
-            path = SongCache.fetch_path(midi_filename, hardware_output)
-            print("Playing...")
-            start_time = time()
-            last_midi = time()
-
-            for path_node in path:
-                if not Conductor.should_continue_playing():
-                    print("Stopped")
-                    return
-
-                # start moving immediately if nothing is being played
-                if len(path_node.previous_notes) == 0 and hardware_output.current_state != path_node.state:
-                    print("preemptive move")
-                    hardware_output.set_state(path_node.state, blocking=False)
-
-                print(path_node)
-
-                move_time = time() - start_time
-                sleep(max(path_node.duration - move_time, 0))
-                start_time = time()
-
-                # play_node makes sure we have stopped moving
-                print("play node", path_node)
-                hardware_output.play_node(path_node)
-
-                if midi_output:
-                    print("midi out")
-                    midi_offset = time() - last_midi - path_node.msg_duration
-                    midi_output.send_timed(path_node.midi_messages, Conductor.should_continue_playing, starting_position=midi_offset)
-                    last_midi = time()
-
-        finally:
-            print("End")
-            if midi_output:
-                midi_output.reset()
-            Conductor.SONG_PLAYING = False
-            on_complete_function()
-            if hardware_output:
-                hardware_output.go_to_safe_state()
+    def play_song(path):
+        Conductor.pause()
+        Conductor.CURRENT_NODE_INDEX = 0
+        Conductor.CURRENT_PATH = path
+        Conductor.START_TS = time()
+        Conductor.LAST_MIDI_TS = time()
+        Conductor.SONG_TIME = 0
+        Conductor.resume()
 
     @staticmethod
     def stop_song():
-        if Conductor.CONTINUE_PLAYING and Conductor.SONG_PLAYING:
-            print("Stopping...")
-            Conductor.CONTINUE_PLAYING = False
-            while Conductor.SONG_PLAYING:
-                print("Waiting for stop")
-                sleep(0.1)
+        Conductor.pause()
+        Conductor.CURRENT_NODE_INDEX = 0
+        Conductor.CURRENT_PATH = None
 
     @staticmethod
     def pause():
-        if Conductor.CONTINUE_PLAYING:
-            Conductor.PAUSE_PLAYBACK = True
+        Conductor.SHOULD_RESUME.clear()
+        Conductor.SHOULD_PAUSE.set()
+        Conductor.IS_PAUSED.wait()
 
     @staticmethod
     def resume():
-        Conductor.PAUSE_PLAYBACK = False
+        Conductor.SHOULD_PAUSE.clear()
+        Conductor.SHOULD_RESUME.set()
 
     @staticmethod
-    def play_song_async(*args, **kwargs):
-        t = Thread(target=Conductor.play_song, args=args, kwargs=kwargs)
+    def seek_time(t):
+        if Conductor.CURRENT_PATH is None:
+            return
+        if not Conductor.IS_PAUSED.is_set():
+            return
+        node_index = 0
+        tot = 0
+        for i, node in enumerate(Conductor.CURRENT_PATH):
+            tot += node.duration
+            if tot < t:
+                node_index = i
+            else:
+                break
+
+        midi_index = 0
+        for i, message in enumerate(Conductor.CURRENT_PATH[node_index].midi_messages):
+            tot += message.time
+            if tot < t:
+                midi_index = i
+            else:
+                break
+        Conductor.SONG_TIME = tot
+        Conductor.CURRENT_NODE_INDEX = node_index
+        Conductor.CURRENT_MIDI_INDEX = midi_index
+
+    @staticmethod
+    def start_play_thread():
+        t = Thread(target=Conductor.play_thread)
         t.start()
+
+    @staticmethod
+    def play_thread():
+        try:
+            while True:
+                if Conductor.SHOULD_PAUSE.is_set():
+                    Conductor.ACTIVE_MIDI_OUT.all_off()
+                    Conductor.IS_PAUSED.set()
+                    Conductor.SHOULD_RESUME.wait()
+                    Conductor.IS_PAUSED.clear()
+
+                if Conductor.CURRENT_PATH is None:
+                    Conductor.ACTIVE_MIDI_OUT.reset()
+                    Conductor.ACTIVE_GUITAR.go_to_safe_state()
+                    Conductor.SHOULD_PAUSE.set()
+                    continue
+
+                if Conductor.CURRENT_NODE_INDEX == len(Conductor.CURRENT_PATH):
+                    print("End of Path")
+                    Conductor.ACTIVE_MIDI_OUT.reset()
+                    Conductor.ACTIVE_GUITAR.go_to_safe_state()
+                    Conductor.ON_COMPLETE()
+                    Conductor.SHOULD_PAUSE.set()
+                    continue
+
+                current_node = Conductor.CURRENT_PATH[Conductor.CURRENT_NODE_INDEX]
+
+                # start moving immediately if nothing is being played
+                if len(current_node.previous_notes) == 0 and Conductor.ACTIVE_GUITAR.current_state != current_node.state:
+                    print("Preemptive move to", current_node.state)
+                    Conductor.ACTIVE_GUITAR.set_state(current_node.state, blocking=False)
+
+                move_time = time() - Conductor.START_TS
+                sleep(max(current_node.duration - move_time, 0))
+                Conductor.START_TS = time()
+
+                Conductor.SONG_TIME += current_node.msg_duration
+
+                # play_node makes sure we have stopped moving
+                Conductor.ACTIVE_GUITAR.play_node(current_node)
+
+                if Conductor.ACTIVE_MIDI_OUT:
+                    midi_offset = time() - Conductor.LAST_MIDI_TS - current_node.msg_duration
+                    start = time()
+                    position = -midi_offset
+                    buffer = []
+
+                    for msg in current_node.midi_messages[Conductor.CURRENT_MIDI_INDEX:]:
+                        if Conductor.SHOULD_PAUSE.is_set():
+                            Conductor.CURRENT_MIDI_INDEX = 0
+                            pause_time = time()
+                            Conductor.ACTIVE_MIDI_OUT.all_off()
+                            Conductor.IS_PAUSED.set()
+                            Conductor.SHOULD_RESUME.wait()
+                            Conductor.IS_PAUSED.clear()
+                            pause_duration = time() - pause_time
+                            start += pause_duration
+                            break
+
+                        position += msg.time
+                        Conductor.SONG_TIME += msg.time
+
+                        delay = max(0, (start + position) - time())
+
+                        if delay > 0.02 and len(buffer) > 0:
+                            Conductor.ACTIVE_MIDI_OUT.send_multiple(buffer)
+                            # print(buffer)
+                            buffer = []
+
+                        sleep(delay)
+
+                        if not isinstance(msg, mido.MetaMessage) and Conductor.USE_SYNTH:
+                            buffer.append(msg)
+
+                    if len(buffer) > 0:
+                        Conductor.ACTIVE_MIDI_OUT.send_multiple(buffer)
+
+                    Conductor.LAST_MIDI_TS = time()
+
+                Conductor.CURRENT_NODE_INDEX += 1
+        finally:
+            Conductor.ACTIVE_MIDI_OUT.reset()
+            Conductor.ACTIVE_GUITAR.go_to_safe_state()
+            print("play_thread reset state")
+
 
     @staticmethod
     def get_guitar(emulated=False, midi_device=None):
@@ -217,7 +294,7 @@ class Conductor:
                 break
             else:
                 try:
-                    Conductor.play_song_async(midi_filename=name, hardware_output=g, midi_output=d)
+                    # Conductor.start_play_thread(midi_filename=name, hardware_output=g, midi_output=d)
                     input("Press enter to stop")
                     Conductor.stop_song()
                 finally:
@@ -237,7 +314,7 @@ class Conductor:
 
         for midi_file in midi_files:
             try:
-                Conductor.play_song(midi_filename=midi_file, hardware_output=g, midi_output=d)
+                # Conductor.play_thread(midi_filename=midi_file, hardware_output=g, midi_output=d)
                 # input("Press enter to continue to next song")
                 Conductor.stop_song()
             finally:

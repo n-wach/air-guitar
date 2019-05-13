@@ -40,6 +40,12 @@ class AllSongsScreen(Screen):
         self.manager.transition.direction = "right"
         self.manager.current = "best songs"
 
+    def back(self):
+        app = App.get_running_app()
+        if app.sm == "all songs":
+            app.sm.transition.direction = "right"
+            app.sm.current = "best songs"
+
 
 class ListSongButton(ButtonBehavior, Widget):
     album_art = ObjectProperty(None)

@@ -12,6 +12,10 @@ with open("../MidiFiles/songs.json") as song_file:
     songs = sorted(unsorted_songs, key=lambda kv: kv["title"])
 
 
+WILL_EMULATE = False
+
+mode = "DPEA"
+
 jacks_secret_list_of_preferred_songs = ["LoveStory.mid", "EyeOfTheTiger.mid", "Snow.mid", "Despacito.mid",
                                         "JingleBellRock.mid", "CanonD.mid"]
 
@@ -62,10 +66,6 @@ def get_weighted_random_songs(song_list, num_randoms):
 
     return random_songs
 
-
-WILL_EMULATE = False
-
-mode = "DPEA"
 
 button_background_color = [1, 0, 0, 1]
 button_selected_color = [1, 0, 0, 1]
@@ -141,7 +141,7 @@ def apply(kivy_widget, monitor_widget=True):
     elif isinstance(kivy_widget, GUI.all_songs_screen.ListSongButton):
         kivy_widget.color = button_font_color
         kivy_widget.selected_color = button_selected_color
-    elif isinstance(kivy_widget, GUI.rating_popup.StarButton):
+    elif isinstance(kivy_widget, GUI.play_screen.StarButton):
         kivy_widget.selected_color = rating_star_selected_color
         kivy_widget.deselected_color = rating_star_deselected_color
         kivy_widget.down_color = rating_star_down_color
@@ -156,7 +156,7 @@ def apply(kivy_widget, monitor_widget=True):
         for child in kivy_widget.children:
             if isinstance(child, kivy.uix.label.Label):
                 child.color = menu_title_color
-    elif isinstance(kivy_widget, GUI.rating_popup.RatingPopup):
+    elif isinstance(kivy_widget, GUI.play_screen.RatingWidget):
         kivy_widget.background_color = rating_popup_background_color
 
     for child in kivy_widget.children:

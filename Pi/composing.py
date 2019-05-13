@@ -424,6 +424,7 @@ class Song:
 
     def __init__(self, frames):
         self.frames = frames
+        self.total_length = sum(frame.duration for frame in frames)
         self.graph = networkx.DiGraph()
         self.first_node = "first_node"
         self.graph.add_node(self.first_node)

@@ -1,5 +1,6 @@
 import json
 from collections import namedtuple
+from threading import Lock
 from time import sleep, time
 
 import mido
@@ -18,15 +19,19 @@ class MidiDevice:
         Supports sending messages in chunks of raw data if device is Arduino to reduce packet count
         :param device:
         """
+        self.lock = Lock()
         self.device = device
 
     def send(self, msg):
+        self.lock.acquire()
         if hasattr(self.device, "forward_midi"):
             self.device.forward_midi(msg.bytes())
         else:
             self.device.send(msg)
+        self.lock.release()
 
     def send_multiple(self, msgs):
+        self.lock.acquire()
         # send midi data in batches if we are using an Arduino
         if hasattr(self.device, "forward_midi"):
             data = []
@@ -42,6 +47,7 @@ class MidiDevice:
         else:
             for m in msgs:
                 self.device.send(m)
+        self.lock.release()
 
     def send_timed(self, msgs, checker=None, starting_position=0):
         """
@@ -78,12 +84,25 @@ class MidiDevice:
             self.send_multiple(buffer)
 
     def reset(self):
+        self.lock.acquire()
         print("reset")
         if hasattr(self.device, "reset_midi"):
             self.device.serial.status = 1
             self.device.reset_midi()
         else:
             self.device.reset()
+        self.lock.release()
+
+    def all_off(self):
+        self.lock.acquire()
+        print("all_off")
+        if hasattr(self.device, "reset_midi"):
+            self.device.serial.status = 1
+            for message in mido.ports.panic_messages():
+                self.device.forward_midi(message.bytes())
+        else:
+            self.device.panic()
+        self.lock.release()
 
 
 Piston = namedtuple("Piston", ["row", "string"])
