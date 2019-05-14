@@ -75,7 +75,10 @@ class PlayScreen(Screen):
                 self.album_cover_image.source = "../Album Covers/Originals/" + self.current_song["album_cover"]
             except KeyError:
                 self.album_cover_image.source = "../Album Art/Originals/NoArt.jpg"
-            self.current_path = SongCache.fetch_path(self.current_song["file_name"])
+            try:
+                self.current_path = SongCache.fetch_path(self.current_song["file_name"])
+            except AttributeError:
+                self.current_path = None
             total_seconds = sum(node.duration for node in self.current_path) + sum(message.time for message in self.current_path[-1].midi_messages)
             self.total_time.text = time.strftime('%M:%S', time.gmtime(int(total_seconds)))
             self.time_slider.max = total_seconds
