@@ -24,7 +24,6 @@ kivy.require("1.10.1")
 
 Builder.load_file("main_k.kv")
 Factory.register("VariableHorizontalSpacingGridLayout", module="GUI.variable_horizontal_spacing_grid_layout")
-Factory.register("RatingWidget", module="GUI.rating_popup")
 Factory.register("Star", module="GUI.song_list_viewer")
 
 Conductor.get_guitar(emulated=GUI.settings.WILL_EMULATE)
