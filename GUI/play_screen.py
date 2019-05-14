@@ -17,7 +17,7 @@ from kivy.uix.screenmanager import Screen
 from kivy.uix.slider import Slider
 from kivy.uix.widget import Widget
 from kivy.vector import Vector
-from pidev import Arduino, SerialMaster
+# from pidev import Arduino, SerialMaster
 
 import GUI
 import GUI.settings
@@ -53,12 +53,12 @@ class PlayScreen(Screen):
         self.rating = -1
         self.current_path = None
         if GUI.settings.WILL_EMULATE:
-            m = MidiDevice(Arduino(SerialMaster(baud=115200), 16))
-            g = Conductor.get_guitar(emulated=True, midi_device=m)
+            #m = MidiDevice(Arduino(SerialMaster(baud=115200), 16))
+            g = Conductor.get_guitar(emulated=True)
         else:
             g = Conductor.get_guitar(emulated=False)
             m = MidiDevice(g.arduino)
-        Conductor.ACTIVE_MIDI_OUT = m
+        Conductor.ACTIVE_MIDI_OUT = None #m
         Conductor.ACTIVE_GUITAR = g
         Conductor.ON_COMPLETE = lambda: Clock.schedule_once(lambda dt: App.get_running_app().stop_playing_song(), 5)
         Conductor.start_play_thread()

@@ -115,7 +115,7 @@ class Conductor:
 
     @staticmethod
     def set_use_synth(use_synth):
-        if not use_synth and Conductor.USE_SYNTH:
+        if not use_synth and Conductor.USE_SYNTH and Conductor.ACTIVE_MIDI_OUT:
             if Conductor.IS_PAUSED.is_set():
                 Conductor.ACTIVE_MIDI_OUT.all_off()
             else:
@@ -187,20 +187,23 @@ class Conductor:
         try:
             while True:
                 if Conductor.SHOULD_PAUSE.is_set():
-                    Conductor.ACTIVE_MIDI_OUT.all_off()
+                    if Conductor.ACTIVE_MIDI_OUT:
+                        Conductor.ACTIVE_MIDI_OUT.all_off()
                     Conductor.IS_PAUSED.set()
                     Conductor.SHOULD_RESUME.wait()
                     Conductor.IS_PAUSED.clear()
 
                 if Conductor.CURRENT_PATH is None:
-                    Conductor.ACTIVE_MIDI_OUT.reset()
+                    if Conductor.ACTIVE_MIDI_OUT:
+                        Conductor.ACTIVE_MIDI_OUT.reset()
                     Conductor.ACTIVE_GUITAR.go_to_safe_state()
                     Conductor.SHOULD_PAUSE.set()
                     continue
 
                 if Conductor.CURRENT_NODE_INDEX == len(Conductor.CURRENT_PATH):
                     print("End of Path")
-                    Conductor.ACTIVE_MIDI_OUT.reset()
+                    if Conductor.ACTIVE_MIDI_OUT:
+                        Conductor.ACTIVE_MIDI_OUT.reset()
                     Conductor.ACTIVE_GUITAR.go_to_safe_state()
                     Conductor.ON_COMPLETE()
                     Conductor.SHOULD_PAUSE.set()
@@ -262,7 +265,8 @@ class Conductor:
 
                 Conductor.CURRENT_NODE_INDEX += 1
         finally:
-            Conductor.ACTIVE_MIDI_OUT.reset()
+            if Conductor.ACTIVE_MIDI_OUT:
+                Conductor.ACTIVE_MIDI_OUT.reset()
             Conductor.ACTIVE_GUITAR.go_to_safe_state()
             print("play_thread reset state")
 

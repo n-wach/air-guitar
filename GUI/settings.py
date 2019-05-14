@@ -12,7 +12,7 @@ with open("../MidiFiles/songs.json") as song_file:
     songs = sorted(unsorted_songs, key=lambda kv: kv["title"])
 
 
-WILL_EMULATE = False
+WILL_EMULATE = True
 
 mode = "DPEA"
 
