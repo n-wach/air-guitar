@@ -105,7 +105,8 @@ class ListSongButton(ButtonBehavior, Widget):
         if rating < 0 or rating > 6:
             raise ValueError("tried to set rating of " + str(self) + " to " + str(rating) +
                              "which is not an int between 0 and 5")
-        self.rating_stars.text = u"★" * rating + u"☆" * (5 - rating)
+        self.rating_stars.text = "[color=ffff00]" + ("*" * rating) + "[/color]" + \
+                                 "[color=aaaaaa]" + ("*" * (5 - rating)) + "[/color]"
 
 
 class Star(Widget):

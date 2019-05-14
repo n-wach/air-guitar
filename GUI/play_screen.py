@@ -236,7 +236,6 @@ class TimeSlider(Slider):
             return True
 
 
-
 class GuitarPlayingAnimation(FloatLayout):
     # Paul told me to put the trues in there
     fretboard_origin_multipliers = (.75 * (True + True * False), .55)
@@ -289,7 +288,7 @@ class GuitarPlayingAnimation(FloatLayout):
             piston.retract()
         piston_array = info["last_values"]
         for p in piston_array:
-            self.piston_widgets_list[p.row + p.string * 4].extend()
+            self.piston_widgets_list[3 - p.row + p.string * 4].extend()
 
 
 class Piston(Widget):
