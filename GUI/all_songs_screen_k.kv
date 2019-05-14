@@ -58,7 +58,7 @@
         Image:
             id: AlbumImage
             pos_hint: {"center_x": .1, "center_y": .5}
-            size_hint: .3, .8
+            size_hint: 0.1, 0.8
             keep_ratio: True
             allow_stretch: True
 
@@ -73,17 +73,10 @@
             color: root.color
             font_size: self.height / 2
 
-        BoxLayout:
+        Label:
             id: RatingStars
             pos_hint: {"right": .95, "center_y": .5}
-            size_hint: .2, .9
-            #Star:
-            #    rating_value: 1
-            #Star:
-            #    rating_value: 2
-            #Star:
-            #    rating_value: 3
-            #Star:
-            #    rating_value: 4
-            #Star:
-            #    rating_value: 5
+            size_hint: .1, .9
+            text_size: self.size
+            color: root.color
+            font_size: self.height * 0.8

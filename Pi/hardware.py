@@ -191,11 +191,11 @@ class Guitar:
     # recalculate odrive timings after editing any of these values!
     MOTOR_VEL_GAIN = 0.0005
     MOTOR_POS_GAIN = 30
-    MOTOR_VEL_LIMIT = 10 ** 5
+    MOTOR_VEL_LIMIT = 500000
     MOTOR_CURR_LIMIT = 12
     MOTOR_POS_TOLERANCE = 1000
 
-    MOTOR_HOME_VEL = 15000
+    MOTOR_HOME_VEL = 30000
     MOTOR_HOME_EXPECTED_DISTANCE = 83000
     MOTOR_HOME_DELAYS = 0.5
     MOTOR_HOME_TOLERANCE = 200

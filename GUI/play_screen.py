@@ -17,13 +17,15 @@ from kivy.uix.screenmanager import Screen
 from kivy.uix.slider import Slider
 from kivy.uix.widget import Widget
 from kivy.vector import Vector
-# from pidev import Arduino, SerialMaster
 
 import GUI
 import GUI.settings
 from GUI import settings
 from Pi.conductor import Conductor, ConductorException, SongCache
 from Pi.hardware import MidiDevice
+
+
+# from pidev import Arduino, SerialMaster
 
 
 class PlayScreen(Screen):
@@ -72,9 +74,9 @@ class PlayScreen(Screen):
             except KeyError:
                 self.song_title_label.text = "Untitled"
             try:
-                self.album_cover_image.source = "../Album Covers/Originals/" + self.current_song["album_cover"]
+                self.album_cover_image.source = "../Album Covers/Resized/" + self.current_song["album_cover"]
             except KeyError:
-                self.album_cover_image.source = "../Album Art/Originals/NoArt.jpg"
+                self.album_cover_image.source = "../Album Covers/Resized/NoArt.jpg"
             try:
                 self.current_path = SongCache.fetch_path(self.current_song["file_name"])
             except AttributeError:

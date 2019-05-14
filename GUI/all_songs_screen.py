@@ -55,15 +55,15 @@ class AllSongsScreen(Screen):
     def update_ratings(self):
         with open("../MidiFiles/song_statistics.json") as file:
             song_statistics = json.load(file)
-        # for butt in self.song_list.children[0].children:
-        #     try:
-        #         r = song_statistics[butt.song["file_name"]]["avg_rating"]
-        #         if isinstance(r, (int, float)):
-        #             butt.set_rating(int(r + .5))
-        #         else:
-        #             butt.set_rating(0)
-        #     except KeyError:
-        #         butt.set_rating(0)
+        for butt in self.song_list.children[0].children:
+             try:
+                 r = song_statistics[butt.song["file_name"]]["avg_rating"]
+                 if isinstance(r, (int, float)):
+                     butt.set_rating(int(r + .5))
+                 else:
+                     butt.set_rating(0)
+             except KeyError:
+                 butt.set_rating(0)
 
 
 with open("../MidiFiles/song_statistics.json") as file:
@@ -80,39 +80,32 @@ class ListSongButton(ButtonBehavior, Widget):
         self.song = song
         self.song_file = song["file_name"]
         try:
-            self.album_cover.source = "../Album Covers/Originals/" + song["album_cover"]
+            self.album_cover.source = "../Album Covers/MegaResized/" + song["album_cover"]
         except KeyError:
-            self.album_cover.source = "../Album Covers/Resized/NoArt.jpg"
+            self.album_cover.source = "../Album Covers/MegaResized/NoArt.jpg"
 
         self.song_info.text = song["title"]
         self.selected_color = (.2, .2, 1, 1)
         self.default_color = ()
-        # try:
-        #     r = song_statistics[song["file_name"]]["avg_rating"]
-        #     if isinstance(r, (int, float)):
-        #         self.set_rating(int(r + .5))
-        #     else:
-        #         self.set_rating(0)
-        # except KeyError:
-        #     self.set_rating(0)
+        try:
+            r = song_statistics[song["file_name"]]["avg_rating"]
+            if isinstance(r, (int, float)):
+                self.set_rating(int(r + .5))
+            else:
+                self.set_rating(0)
+        except KeyError:
+            self.set_rating(0)
 
     def on_release(self):
         App.get_running_app().play_song(self.song)
 
     def set_rating(self, rating):
-        if self.song_info.text == "All Star":
-            print("a")
-            pass
         if not isinstance(rating, int):
-            raise TypeError("tried to set rating of " + str(self) + " to " + rating + " of type " + type(rating))
-        if rating not in range(0, 6):
-            raise ValueError("tried to set rating of " + str(self) + " to " + rating +
+            raise TypeError("tried to set rating of " + str(self) + " to " + str(rating) + " of type " + type(rating))
+        if rating < 0 or rating > 6:
+            raise ValueError("tried to set rating of " + str(self) + " to " + str(rating) +
                              "which is not an int between 0 and 5")
-        for star in self.rating_stars.children:
-            if star.rating_value <= rating:
-                star.select()
-            else:
-                star.deselect()
+        self.rating_stars.text = u"★" * rating + u"☆" * (5 - rating)
 
 
 class Star(Widget):
