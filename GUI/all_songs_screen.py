@@ -32,6 +32,8 @@ class AllSongsScreen(Screen):
     def on_pre_enter(self):
         Cache.remove("kivy.image")
         self.return_scheduler = Clock.schedule_once(self.timeout, 60)
+
+    def on_enter(self):
         self.update_ratings()
 
     def on_touch_down(self, touch):
@@ -56,14 +58,14 @@ class AllSongsScreen(Screen):
         with open("../MidiFiles/song_statistics.json") as file:
             song_statistics = json.load(file)
         for butt in self.song_list.children[0].children:
-             try:
-                 r = song_statistics[butt.song["file_name"]]["avg_rating"]
-                 if isinstance(r, (int, float)):
-                     butt.set_rating(int(r + .5))
-                 else:
-                     butt.set_rating(0)
-             except KeyError:
-                 butt.set_rating(0)
+            try:
+                r = song_statistics[butt.song["file_name"]]["avg_rating"]
+                if isinstance(r, (int, float)):
+                    butt.set_rating(int(r + .5))
+                else:
+                    butt.set_rating(0)
+            except KeyError:
+                butt.set_rating(0)
 
 
 with open("../MidiFiles/song_statistics.json") as file:
@@ -100,6 +102,8 @@ class ListSongButton(ButtonBehavior, Widget):
         App.get_running_app().play_song(self.song)
 
     def set_rating(self, rating):
+        if self.song_info.text == "A Cruel Angel's Thesis":
+            print("a")
         if not isinstance(rating, int):
             raise TypeError("tried to set rating of " + str(self) + " to " + str(rating) + " of type " + type(rating))
         if rating < 0 or rating > 6:

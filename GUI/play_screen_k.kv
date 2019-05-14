@@ -25,16 +25,16 @@
         size_hint: 1, None
         pos_hint: {"center_x": .5, "top": 1.05}
 
-    Label:
-        text: "Rate This Song: "
-        size_hint: .2, .1
-        pos_hint: {"right": .95, "y": .85}
-        font_size: self.height * 0.5
-
-    RatingWidget:
-        id: Rater
-        size_hint: .2, .1
-        pos_hint: {"right": .95, "y": .85}
+    BoxLayout:
+        orientation: 'vertical'
+        size_hint: .2, .15
+        pos_hint: {"right": .95, "top": .95}
+        Label:
+            text: "Rate This Song: "
+            font_size: self.height * 0.5
+            bold: True
+        RatingWidget:
+            id: Rater
 
     FormattedButton:
         id: ToggleSynth
@@ -227,7 +227,6 @@
             pos_hint: {"center": (.5, .5)}
 
 <Piston>:
-
     color: 0, 0, 0, 1
     extended_color: 1, 0, 0, 1
     retracted_color: 0, 0, 0, 1
