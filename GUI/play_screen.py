@@ -37,6 +37,7 @@ class PlayScreen(Screen):
     total_time = ObjectProperty(None)
     current_time = ObjectProperty(None)
     time_slider = ObjectProperty(None)
+    rater = ObjectProperty(None)
 
     MIDI_FILES_DIR = "../MidiFiles/"
 
@@ -87,6 +88,8 @@ class PlayScreen(Screen):
             Conductor.play_song(self.current_path)
             self.resume_song()
             self.start_animating()
+        self.rater.deselect_stars()
+
 
     def on_pre_leave(self):
         self.stop_animating()
@@ -144,9 +147,6 @@ class PlayScreen(Screen):
         Conductor.resume()
         self.mode = "playing"
         self.last_play_time = time.time()
-
-    def update_rating_from_popup(self, popup):
-        self.rating = popup.rating
 
     def record_statistics(self):
         if not self.current_song:
@@ -308,11 +308,13 @@ class RatingWidget(Widget):
         super(RatingWidget, self).__init__(**kwargs)
         self.rating = -1
         self.star_buttons = []
-        for i in range(5):
-            butt = StarButton(rating_value=i+1, on_press=self.set_rating)
-            #self.rating_stars.add_widget(butt)
-            self.star_buttons.append(butt)
-        self.set_rating(0)
+
+        # def foo():
+        #     for i in range(5):
+        #         butt = StarButton(rating_value=i + 1, on_press=self.set_rating)
+        #         self.rating_stars.add_widget(butt)
+        #         self.star_buttons.append(butt)
+        #     self.set_rating(0)
 
         GUI.settings.apply(self)
 
@@ -331,13 +333,16 @@ class RatingWidget(Widget):
         else:
             self.rating = new_rating
 
-        self.deselect_stars()
-        for i in range(new_rating):
-            self.star_buttons[i].select()
+        for star in self.rating_stars.children:
+            if star.rating_value <= new_rating:
+                star.select()
+            else:
+                star.deselect()
 
     def deselect_stars(self):
-        for star in self.star_buttons:
+        for star in self.rating_stars.children:
             star.deselect()
+        self.rating = -1
 
 
 class StarButton(ButtonBehavior, Widget):

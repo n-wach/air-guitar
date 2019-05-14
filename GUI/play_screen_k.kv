@@ -10,6 +10,8 @@
     current_time: CurrentTime
     time_slider: TimeSlider
     background_color: 1, 1, 1, 1
+    rating: Rater.rating
+    rater: Rater
 
     canvas:
         Color:
@@ -30,6 +32,7 @@
         font_size: self.height * 0.5
 
     RatingWidget:
+        id: Rater
         size_hint: .2, .1
         pos_hint: {"right": .95, "y": .85}
 
@@ -161,9 +164,25 @@
         BoxLayout:
             id: RatingStars
             orientation: "horizontal"
-            size_hint: .8, .4
-            pos_hint: {"center": (.5, .7)}
+            size_hint: .9, .9
+            pos_hint: {"center": (.5, .5)}
             spacing: self.width / 50
+
+            StarButton:
+                rating_value: 1
+                on_press: root.set_rating(1)
+            StarButton:
+                rating_value: 2
+                on_press: root.set_rating(2)
+            StarButton:
+                rating_value: 3
+                on_press: root.set_rating(3)
+            StarButton:
+                rating_value: 4
+                on_press: root.set_rating(4)
+            StarButton:
+                rating_value: 5
+                on_press: root.set_rating(5)
 
 
 <GuitarPlayingAnimation>:

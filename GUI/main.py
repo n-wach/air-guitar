@@ -25,6 +25,7 @@ kivy.require("1.10.1")
 Builder.load_file("main_k.kv")
 Factory.register("VariableHorizontalSpacingGridLayout", module="GUI.variable_horizontal_spacing_grid_layout")
 Factory.register("Star", module="GUI.all_songs_screen")
+Factory.register("StarButton", module="GUI.play_screen")
 
 Conductor.get_guitar(emulated=GUI.settings.WILL_EMULATE)
 
