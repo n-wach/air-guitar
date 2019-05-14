@@ -42,7 +42,7 @@
 	{
 		"file_name": "LoveStory.mid",
 		"title": "Love Story",
-		"album_cover": "LoveStory.png"
+		"album_cover": "LoveStory.jpg"
 	},
 	{
 		"file_name": "Megalovania.mid",
@@ -122,7 +122,7 @@
 	{
 		"file_name": "BombRush.mid",
 		"title": "Bomb Rush Blush",
-		"album_cover": "BombRush.png"
+		"album_cover": "BombRush.jpg"
 	},
 	{
 		"file_name": "Careless.mid",
@@ -157,7 +157,7 @@
 	{
 		"file_name": "EpicSax.mid",
 		"title": "Epic Sax Guy",
-		"album_cover": "EpicSax.png"
+		"album_cover": "EpicSax.jpg"
 	},
 	{
 		"file_name": "FinalCountdown.mid",
@@ -282,12 +282,12 @@
 	{
 		"file_name": "PillarMen.mid",
 		"title": "Pillar Men",
-		"album_cover": "PillarMen.png"
+		"album_cover": "PillarMen.jpg"
 	},
 	{
 		"file_name": "PlantsVsZombies.mid",
 		"title": "Plants Vs Zombies",
-		"album_cover": "PlantsVsZombies.png"
+		"album_cover": "PlantsVsZombies.jpg"
 	},
 	{
 		"file_name": "Resister.mid",
