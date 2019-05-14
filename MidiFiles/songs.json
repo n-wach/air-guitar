@@ -156,7 +156,7 @@
 	},
 	{
 		"file_name": "EpicSax.mid",
-		"title": "Epic Sax Man",
+		"title": "Epic Sax Guy",
 		"album_cover": "EpicSax.png"
 	},
 	{
@@ -237,7 +237,7 @@
 	{
 		"file_name": "MapleLeaf.mid",
 		"title": "Maple Leaf Rag",
-		"album_cover": "MapleLeaf.png"
+		"album_cover": "MapleLeaf.jpg"
 	},
 	{
 		"file_name": "SuperMario.mid",
@@ -393,5 +393,15 @@
 		"file_name": "FurElise.mid",
 		"title": "Fur Elise",
 		"album_cover": "FurElise.jpg"
+	},
+	{
+		"file_name": "Up.mid",
+		"title": "Married Life",
+		"album_cover": "Up.jpg"
+	},
+	{
+		"file_name": "VivaLaVida.mid",
+		"title": "Viva La Vida",
+		"album_cover": "VivaLaVida.jpg"
 	}
 ]
