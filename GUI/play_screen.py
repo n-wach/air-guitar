@@ -80,16 +80,15 @@ class PlayScreen(Screen):
                 self.album_cover_image.source = "../Album Covers/Resized/NoArt.jpg"
             try:
                 self.current_path = SongCache.fetch_path(self.current_song["file_name"])
-            except AttributeError:
+            except (AttributeError, AssertionError):
                 self.current_path = None
             total_seconds = sum(node.duration for node in self.current_path) + sum(message.time for message in self.current_path[-1].midi_messages)
             self.total_time.text = time.strftime('%M:%S', time.gmtime(int(total_seconds)))
             self.time_slider.max = total_seconds
             Conductor.play_song(self.current_path)
-            self.resume_song()
+            self.play_song()
             self.start_animating()
         self.rater.deselect_stars()
-
 
     def on_pre_leave(self):
         self.stop_animating()
@@ -132,7 +131,7 @@ class PlayScreen(Screen):
         if self.mode == "playing":
             self.pause_song()
         elif self.mode == "paused":
-            self.resume_song()
+            self.play_song()
         else:
             raise Exception("bad mode:", self.mode)
 
@@ -142,7 +141,7 @@ class PlayScreen(Screen):
         self.mode = "paused"
         self.play_duration += time.time() - self.last_play_time
 
-    def resume_song(self):
+    def play_song(self):
         self.toggle_play.source = "Images/PauseButton.png"
         Conductor.resume()
         self.mode = "playing"
@@ -232,13 +231,13 @@ class TimeSlider(Slider):
     def on_touch_up(self, touch):
         super(TimeSlider, self).on_touch_up(touch)
         if self.parent.parent.mode == "playing" and Conductor.IS_PAUSED.is_set():
-            self.parent.parent.resume_song()
+            self.parent.parent.play_song()
             return True
 
 
 class GuitarPlayingAnimation(FloatLayout):
     # Paul told me to put the trues in there
-    fretboard_origin_multipliers = (.75 * (True + True * False), .55)
+    fretboard_origin_multipliers = (.749 * (True + True * False), .506)
     fretboard_vector_multipliers = (-.415, .012)
     pistons_plate = ObjectProperty(None)
     pistons = ObjectProperty(None)
