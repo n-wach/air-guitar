@@ -30,16 +30,6 @@
 		"album_cover": "JinglebellRock.jpg"
 	},
 	{
-		"file_name": "CaliforniaDreamin.mid",
-		"title": "California Dreamin",
-		"album_cover": "CaliforniaDreamin.jpg"
-	},
-	{
-		"file_name": "EyeOfTheTiger.mid",
-		"title": "Eye Of The Tiger",
-		"album_cover": "EyeOfTheTiger.jpg"
-	},
-	{
 		"file_name": "LoveStory.mid",
 		"title": "Love Story",
 		"album_cover": "LoveStory.jpg"
@@ -170,11 +160,6 @@
 		"album_cover": "FinalDestination.jpg"
 	},
 	{
-		"file_name": "Fireflies.mid",
-		"title": "Fireflies",
-		"album_cover": "Fireflies.jpg"
-	},
-	{
 		"file_name": "FlightBumblebee.mid",
 		"title": "Flight Of The Bumblebee",
 		"album_cover": "FlightBumblebee.jpg"
@@ -228,11 +213,6 @@
 		"file_name": "KenVsRyu.mid",
 		"title": "Ken Vs Ryu",
 		"album_cover": "KenVsRyu.jpg"
-	},
-	{
-		"file_name": "Kids.mid",
-		"title": "Kids",
-		"album_cover": "Kids.jpg"
 	},
 	{
 		"file_name": "MapleLeaf.mid",
@@ -370,7 +350,7 @@
 		"album_cover": "TheDay.jpg"
 	},
 	{
-		"file_name": "ToTheMoon.mid",
+		"file_name": "ToMoon.mid",
 		"title": "To The Moon",
 		"album_cover": "ToTheMoon.jpg"
 	},
