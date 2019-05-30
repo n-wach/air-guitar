@@ -57,19 +57,19 @@ class PassCodeScreen(Screen):
         Reset all of the colors
         :return: None
         """
-        self.ids.back.color = 0.019, 0.337, 1, 1
-        self.ids.one.color = 0.019, 0.337, 1, 1
-        self.ids.two.color = 0.019, 0.337, 1, 1
-        self.ids.three.color = 0.019, 0.337, 1, 1
-        self.ids.four.color = 0.019, 0.337, 1, 1
-        self.ids.five.color = 0.019, 0.337, 1, 1
-        self.ids.six.color = 0.019, 0.337, 1, 1
-        self.ids.seven.color = 0.019, 0.337, 1, 1
-        self.ids.eight.color = 0.019, 0.337, 1, 1
-        self.ids.nine.color = 0.019, 0.337, 1, 1
-        self.ids.zero.color = 0.019, 0.337, 1, 1
-        self.ids.backspace.color = 0.019, 0.337, 1, 1
-        self.ids.enter.color = 0.019, 0.337, 1, 1
+        self.ids.back.color = 1, 1, 1, 1
+        self.ids.one.color = 1, 1, 1, 1
+        self.ids.two.color = 1, 1, 1, 1
+        self.ids.three.color = 1, 1, 1, 1
+        self.ids.four.color = 1, 1, 1, 1
+        self.ids.five.color = 1, 1, 1, 1
+        self.ids.six.color = 1, 1, 1, 1
+        self.ids.seven.color = 1, 1, 1, 1
+        self.ids.eight.color = 1, 1, 1, 1
+        self.ids.nine.color = 1, 1, 1, 1
+        self.ids.zero.color = 1, 1, 1, 1
+        self.ids.backspace.color = 1, 1, 1, 1
+        self.ids.enter.color = 1, 1, 1, 1
 
     def back_button_down(self):
         """
