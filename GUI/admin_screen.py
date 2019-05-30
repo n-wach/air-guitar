@@ -1,4 +1,5 @@
 import os
+import sys
 
 from kivy.app import App
 from kivy.uix.screenmanager import Screen
@@ -10,7 +11,7 @@ class AdminScreen(Screen):
         App.get_running_app().sm.current = "best songs"
 
     def exit(self):
-        os._exit(1)
+        sys.exit(1)
 
     def shutdown(self):
         os.system("sudo shutdown now")
