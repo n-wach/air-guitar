@@ -56,7 +56,7 @@ class PlayScreen(Screen):
         self.rating = -1
         self.current_path = None
         if GUI.settings.WILL_EMULATE:
-            m = MidiDevice(Arduino(SerialMaster(baud=115200), 16))
+            m = None #MidiDevice(Arduino(SerialMaster(baud=115200), 16))
             g = Conductor.get_guitar(emulated=True)
         else:
             g = Conductor.get_guitar(emulated=False)
@@ -82,7 +82,10 @@ class PlayScreen(Screen):
                 self.current_path = SongCache.fetch_path(self.current_song["file_name"])
             except (AttributeError, AssertionError):
                 self.current_path = None
-            total_seconds = sum(node.duration for node in self.current_path) + sum(message.time for message in self.current_path[-1].midi_messages)
+            try:
+                total_seconds = sum(node.duration for node in self.current_path) + sum(message.time for message in self.current_path[-1].midi_messages)
+            except TypeError:
+                total_seconds = 100
             self.total_time.text = time.strftime('%M:%S', time.gmtime(int(total_seconds)))
             self.time_slider.max = total_seconds
             Conductor.play_song(self.current_path)
@@ -101,7 +104,7 @@ class PlayScreen(Screen):
 
     def start_animating(self):
         self.guitar_animation.start_tracking_pistons()
-        Clock.schedule_interval(self.do_animate, 1 / 30)
+        Clock.schedule_interval(self.do_animate, 1 / 5)
 
     def stop_animating(self):
         Clock.unschedule(self.do_animate)

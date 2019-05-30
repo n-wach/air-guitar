@@ -5,11 +5,10 @@ from threading import Thread, Event
 from time import sleep, time
 
 import mido
+import pidev
 
 import Pi.composing
 import Pi.hardware
-
-# import pidev
 
 log = logging.Logger("Conductor", logging.DEBUG)
 
@@ -288,22 +287,22 @@ class Conductor:
 
     @staticmethod
     def interactive(emulated=False):
-        midi_output_name = mido.get_output_names()[0]
-        print(midi_output_name)
-        d = Pi.hardware.MidiDevice(pidev.Arduino(pidev.SerialMaster(), 16))
-        g = Conductor.get_guitar(emulated=emulated, midi_device=d if emulated else None)
+        Conductor.ACTIVE_MIDI_OUT = Pi.hardware.MidiDevice(pidev.Arduino(pidev.SerialMaster(), 16))
+        Conductor.ACTIVE_GUITAR = Conductor.get_guitar(emulated=emulated, midi_device=d if emulated else None)
+        Conductor.start_play_thread()
+
         while True:
             name = input("Song? ")
             if name == "":
                 break
             else:
                 try:
-                    # Conductor.start_play_thread(midi_filename=name, hardware_output=g, midi_output=d)
+                    Conductor.play_song(SongCache.fetch_path(name))
                     input("Press enter to stop")
                     Conductor.stop_song()
                 finally:
-                    g.go_to_safe_state()
-                    d.reset()
+                    Conductor.ACTIVE_GUITAR.go_to_safe_state()
+                    Conductor.ACTIVE_MIDI_OUT.reset()
 
     @staticmethod
     def play_all(emulated=True):
@@ -337,5 +336,5 @@ class Conductor:
 
 
 if __name__ == '__main__':
-    SongCache.cache_all()
+    Conductor.interactive()
 

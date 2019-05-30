@@ -50,9 +50,8 @@ class AllSongsScreen(Screen):
 
     def back(self):
         app = App.get_running_app()
-        if app.sm == "all songs":
-            app.sm.transition.direction = "right"
-            app.sm.current = "best songs"
+        app.sm.transition.direction = "right"
+        app.sm.current = "best songs"
 
     def update_ratings(self):
         with open("../MidiFiles/song_statistics.json") as file:

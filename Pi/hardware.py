@@ -191,9 +191,9 @@ class Guitar:
     # recalculate odrive timings after editing any of these values!
     MOTOR_VEL_GAIN = 0.0005
     MOTOR_POS_GAIN = 30
-    MOTOR_VEL_LIMIT = 500000
+    MOTOR_VEL_LIMIT = 1000000
     MOTOR_CURR_LIMIT = 12
-    MOTOR_POS_TOLERANCE = 1200
+    MOTOR_POS_TOLERANCE = 1500
 
     MOTOR_HOME_VEL = 30000
     MOTOR_HOME_EXPECTED_DISTANCE = 83000
@@ -518,5 +518,4 @@ def time_states(guitar, t=0.25):
 
 if __name__ == "__main__":
     g = Guitar()
-    while True:
-        cycle_pistons(g)
+    time_states(g)

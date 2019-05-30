@@ -104,6 +104,7 @@ class ODriveAxis(object):
             return False
 
     def is_within(self, pos, tolerance):
+        print(self.get_pos(), pos, tolerance)
         return abs(self.get_pos() - pos) < tolerance
 
     def go_to(self, pos, tolerance, blocking=False):
