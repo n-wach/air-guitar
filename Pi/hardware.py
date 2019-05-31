@@ -17,12 +17,16 @@ class MidiDevice:
         """
         Wrapper class for MIDI output
         Supports sending messages in chunks of raw data if device is Arduino to reduce packet count
-        :param device:
+        :param device: can be pidev.Arduino with forward_midi and reset_midi callables or mido IO object
         """
-        self.lock = Lock()
+        self.lock = Lock()  # multithread support
         self.device = device
 
     def send(self, msg):
+        """
+        Send individual message
+        :param msg:
+        """
         self.lock.acquire()
         if hasattr(self.device, "forward_midi"):
             self.device.forward_midi(msg.bytes())
@@ -31,6 +35,10 @@ class MidiDevice:
         self.lock.release()
 
     def send_multiple(self, msgs):
+        """
+        Send list of messages ignoring timing data and batching as necessary to reduce packet count
+        :param msgs:
+        """
         self.lock.acquire()
         # send midi data in batches if we are using an Arduino
         if hasattr(self.device, "forward_midi"):
@@ -51,10 +59,10 @@ class MidiDevice:
 
     def send_timed(self, msgs, checker=None, starting_position=0):
         """
-        Send msgs respecting their timing info
+        Send msgs respecting their timing info and batching as necessary to reduce packet count
         :param starting_position: delay if we need to play catchup due to external delays between calls
         :param msgs: list of mido.Message to send
-        :param checker: optional function to call with every message
+        :param checker: optional function to call with every message.  send_timed exits if it returns False
         :return:
         """
         start = time()
@@ -68,15 +76,16 @@ class MidiDevice:
 
             position += msg.time
 
-            delay = max(0, (start + position) - time())
+            delay = max(0.0, (start + position) - time())
 
+            # we only really batch messages that have a time of 0, but we also don't want to get behind...
             if delay > 0.01:
                 self.send_multiple(buffer)
-                # print(buffer)
                 buffer = []
 
             sleep(delay)
 
+            # meta messages do nothing but cause problems
             if not isinstance(msg, mido.MetaMessage):
                 buffer.append(msg)
 
@@ -84,6 +93,9 @@ class MidiDevice:
             self.send_multiple(buffer)
 
     def reset(self):
+        """
+        Resets all channels and silences all notes
+        """
         self.lock.acquire()
         print("reset")
         if hasattr(self.device, "reset_midi"):
@@ -94,6 +106,10 @@ class MidiDevice:
         self.lock.release()
 
     def all_off(self):
+        """
+        Silences all notes (known as a "panic" in MIDI)
+        :return:
+        """
         self.lock.acquire()
         print("all_off")
         if hasattr(self.device, "reset_midi"):
@@ -114,9 +130,9 @@ class HardwareState:
     def __init__(self, id, guitar, first_row_fret, motor_position, weight=0, invalid_pistons=None, skip_row=1000):
         """
         AN IMPORTANT FACT ABOUT HARDWARE STATES ON THE AIR GUITAR PROJECT:
-            For all groups of 4 adjacent frets, a single MIDI notes can only be played one way.
+            For all groups of 4 adjacent frets, a group of MIDI notes can only be played one way.
             This means that we do not have to remember which specific pistons were used to play
-            a frame and can instead generate them at run time
+            a frame and can instead generate them at run time.  Very useful and important.
         TODO: We can have each piston in invalid_pistons specify a weight
             corresponding to how bad it is.  Then, we can make can_play_notes
             return a weight about how bad the notes will sound!
@@ -142,8 +158,8 @@ class HardwareState:
                     f -= 1
                 notes.append((guitar.REAR_STRING_NOTES[piston.string] + f))
                 piston_map.append(piston)
-        self.notes = tuple(notes)
-        self.piston_map = piston_map
+        self.notes = tuple(notes)  # list of possible notes
+        self.piston_map = piston_map  # list of pistons corresponding to each note
 
     def can_play_all_notes(self, notes):
         """
@@ -211,7 +227,7 @@ class Guitar:
         A Guitar can emulate its pistons, which can send played notes to a specified midi_device
 
         :param emulate_motor: Whether to emulate ODrive motor or not
-        :param emulate_pistons: Whether to emulate pistons and send commands to Arduino
+        :param emulate_pistons: Whether to emulate pistons or send commands to Arduino
         :param arduino_address: Address of piston Arduino on RS485
         :param midi_device: This may specify a MIDI device to send MIDI messages to (in parallel with pistons)
         :param emulate_hardware: If True, makes emulate_motor and emulate_pistons True
@@ -231,7 +247,7 @@ class Guitar:
             HardwareState(10, self, 9, 78251),
         ]
 
-        self.notes = set()
+        self.notes = set()  # all notes playable by guitar
         for state in self.states:
             for note in state.notes:
                 self.notes.add(note)
@@ -250,19 +266,19 @@ class Guitar:
         # positions != last_values to force retransmission
         self.last_out = None
         self.current_pistons = []
-        self.current_state = self.states[-1]
+        self.current_state = self.states[-1]  # hardware state
         self.desired_state = self.current_state
 
         self.emulate_pistons = emulate_pistons or emulate_hardware
         if self.emulate_pistons:
-            class EmulatedSerial(object):
+            class EmulatedSerial:
                 status = 0
 
-            class EmulatedArduino(object):
+            class EmulatedArduino:
                 def __init__(self, serial):
                     self.serial = serial
 
-                def set_pistons(self, pistons, format_out=3):
+                def set_pistons(self, pistons):
                     print("Emulated set_pistons", "".join(list(map(lambda i: bin(i)[2:].zfill(8), pistons))))
 
             self.arduino = EmulatedArduino(EmulatedSerial())
@@ -282,6 +298,7 @@ class Guitar:
 
         self.emulate_motor = emulate_motor or emulate_hardware
         if self.emulate_motor:
+            print("Using Emulated ODrive Axis")
             class EmulatedODriveAxis(object):
                 def __init__(self, guitar):
                     self.guitar = guitar
@@ -335,7 +352,6 @@ class Guitar:
                 self.motor.calibrate()
             print("Homing...")
 
-            # TODO repeat homing until within tolerance
             success = False
             while not success:
                 success = self.motor.home_with_vel(Guitar.MOTOR_HOME_VEL,
@@ -346,10 +362,10 @@ class Guitar:
             self.motor.set_curr_limit(Guitar.MOTOR_CURR_LIMIT)
 
         self.midi_device = midi_device
-        print(midi_device)
 
         self.go_to_safe_state()
-        sleep(1)
+        # putting unnecessary delays in your code is a great way to be able to improve performance in the future
+        sleep(0.5)
 
         print("Guitar Ready.")
 
@@ -469,6 +485,11 @@ class Guitar:
 
 
 def cycle_pistons(guitar, t=1.0):
+    """
+    Extends each piston on the guitar, one at a time
+    :param guitar:
+    :param t:
+    """
     pistons = [False] * Guitar.NUM_PISTONS
     for i in range(Guitar.NUM_PISTONS):
         pistons[i] = True
@@ -480,6 +501,12 @@ def cycle_pistons(guitar, t=1.0):
 
 
 def find_states(guitar, t=0.2):
+    """
+    Used to get motor positions for new HardwareStates.
+    Cycles pistons so you can hear which sound bad
+    :param guitar:
+    :param t:
+    """
     guitar.motor.set_current(0)
     while True:
         c = input()
@@ -493,12 +520,26 @@ def find_states(guitar, t=0.2):
 
 
 def cycle_states(guitar, t=0.2):
+    """
+    Cycle pistons on each state for testing
+    :param guitar:
+    :param t:
+    """
     for state in guitar.states:
         guitar.set_state(state, blocking=True)
         cycle_pistons(guitar, t)
 
 
 def time_states(guitar, t=0.25):
+    """
+    IMPORTANT!
+    Calculates how long it takes to move between each pair of HardwareStates
+    This information is saved to odrive_timing.json and is used to inform the pathfinding system and in emulation
+    Run this whenever you make a change to the motor settings, and be sure to download the new file from the pi.
+    :param guitar:
+    :param t:
+    :return:
+    """
     ids = list(state.id for state in guitar.states)
     timing_data = [[0 for _ in range(max(ids) + 1)] for _ in range(max(ids) + 1)]
     for from_state in guitar.states:

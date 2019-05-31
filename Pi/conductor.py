@@ -18,8 +18,10 @@ class ConductorException(RuntimeError):
 
 
 class PathNode:
-    """Simplification of Tabulation to avoid recursive objects for saving to disk"""
     def __init__(self, tabulation):
+        """
+        Simplification of Tabulation to avoid recursive objects for saving to disk
+        """
         frame = tabulation.frame
         self.notes = frame.all_notes
         self.midi_messages = frame.midi_messages
@@ -127,6 +129,7 @@ class Conductor:
     def play_song(path):
         Conductor.pause()
         Conductor.CURRENT_NODE_INDEX = 0
+        Conductor.CURRENT_MIDI_INDEX = 0
         Conductor.CURRENT_PATH = path
         Conductor.START_TS = time()
         Conductor.LAST_MIDI_TS = time()
@@ -137,6 +140,7 @@ class Conductor:
     def stop_song():
         Conductor.pause()
         Conductor.CURRENT_NODE_INDEX = 0
+        Conductor.CURRENT_MIDI_INDEX = 0
         Conductor.CURRENT_PATH = None
 
     @staticmethod
@@ -183,6 +187,9 @@ class Conductor:
 
     @staticmethod
     def play_thread():
+        """
+        Super crazy state system because everything is multithreaded but also needs to support seeking and stuff...
+        """
         try:
             while True:
                 if Conductor.SHOULD_PAUSE.is_set():
@@ -215,11 +222,11 @@ class Conductor:
                     print("Preemptive move to", current_node.state)
                     Conductor.ACTIVE_GUITAR.set_state(current_node.state, blocking=False)
 
+                Conductor.SONG_TIME += current_node.msg_duration
+
                 move_time = time() - Conductor.START_TS
                 sleep(max(current_node.duration - move_time, 0))
                 Conductor.START_TS = time()
-
-                Conductor.SONG_TIME += current_node.msg_duration
 
                 # play_node makes sure we have stopped moving
                 Conductor.ACTIVE_GUITAR.play_node(current_node)
@@ -245,7 +252,7 @@ class Conductor:
                         position += msg.time
                         Conductor.SONG_TIME += msg.time
 
-                        delay = max(0, (start + position) - time())
+                        delay = max(0.0, (start + position) - time())
 
                         if delay > 0.02 and len(buffer) > 0:
                             Conductor.ACTIVE_MIDI_OUT.send_multiple(buffer)
@@ -303,26 +310,6 @@ class Conductor:
                 finally:
                     Conductor.ACTIVE_GUITAR.go_to_safe_state()
                     Conductor.ACTIVE_MIDI_OUT.reset()
-
-    @staticmethod
-    def play_all(emulated=True):
-        midi_output_name = mido.get_output_names()[0]
-
-        files = os.listdir("../MidiFiles")
-        midi_files = sorted(filter(lambda file: file.endswith(".midi") or file.endswith(".mid"), files))
-
-        d = Pi.hardware.MidiDevice(pidev.Arduino(pidev.SerialMaster(), 16))
-        g = Conductor.get_guitar(emulated=emulated, midi_device=d)
-        SongCache.cache_all()
-
-        for midi_file in midi_files:
-            try:
-                # Conductor.play_thread(midi_filename=midi_file, hardware_output=g, midi_output=d)
-                # input("Press enter to continue to next song")
-                Conductor.stop_song()
-            finally:
-                g.go_to_safe_state()
-                d.reset()
 
     @staticmethod
     def get_active_guitar_info():
