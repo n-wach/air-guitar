@@ -2,6 +2,9 @@ import os
 
 from kivy.cache import Cache
 
+from GUI.admin_screen import AdminScreen
+from GUI.pass_code_screen import PassCodeScreen
+
 os.environ["KIVY_WINDOW"] = "egl_rpi"
 
 from kivy.app import App
@@ -39,6 +42,8 @@ class MainApp(App):
 
     def build(self):
         self.sm = ScreenManager()
+        self.sm.add_widget(AdminScreen(name="admin"))
+        self.sm.add_widget(PassCodeScreen(name="passcode"))
         self.sm.add_widget(PlayScreen(name="play"))
         self.sm.add_widget(AllSongsScreen(name="all songs"))
         self.sm.add_widget(BestSongsScreen(name="best songs"))

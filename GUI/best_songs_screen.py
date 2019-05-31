@@ -28,6 +28,9 @@ class BestSongsScreen(Screen):
     def on_pre_enter(self, *args):
         self.refresh_songs()
 
+    def admin_action(self):
+        App.get_running_app().sm.current = "passcode"
+
 
 class GridSongButton(ButtonBehavior, Widget):
     album_art = ObjectProperty(None)

@@ -35,6 +35,13 @@
         size_hint: .4, .2
         pos_hint: {"center": (.5, .25)}
 
+    Button:
+        size_hint: None,None
+        size: 10, 10
+        background_color: 0, 0, 0, 0
+        background_normal: ''
+        center: root.width - 5, 5
+        on_release: root.admin_action()
 
 <GridSongButton>:
     background_color: 1, 1, 1, 1
