@@ -1,5 +1,4 @@
 import itertools
-import logging
 
 import mido
 import networkx
@@ -8,15 +7,15 @@ from music21.pitch import Pitch
 
 import Pi.hardware
 
-log = logging.Logger("Composing", logging.DEBUG)
-
 
 class ComposingException(RuntimeError):
     pass
 
 
 class Note(int):
-    NOTES_IN_OCTAVE = 12
+    """
+    Just an integer with a fancy repr
+    """
     NOTES = [
         "C-1", "C#-1", "D-1", "D#-1", "E-1", "F-1", "F#-1", "G-1", "G#-1", "A-1", "A#-1", "B-1",
         "C0", "C#0", "D0", "D#0", "E0", "F0", "F#0", "G0", "G#0", "A0", "A#0", "B0",
@@ -36,14 +35,14 @@ class Note(int):
 
 
 class StandardizedMidiSong:
-    ON = 1
-    OFF = 0
-
     def __init__(self, file_name):
         """
-        This class turns MIDI files into a consistent format:
-         - Time is in seconds
-         - Command alone describes on/off behaviour
+        This class turns MIDI files into a consistent format
+
+        Time is in seconds
+        Velocity is adjusted to fall between 100 and 127
+        Command alone describes on/off behaviour
+        Removes silence at beginning of songs
         """
         self.file_name = file_name
         self.raw_midi = mido.MidiFile(self.file_name)
@@ -53,24 +52,23 @@ class StandardizedMidiSong:
         self.process()
 
     def process(self):
-        tempo = 500000  # default MIDI tempo
-        ticks_per_beat = self.raw_midi.ticks_per_beat
-
+        # combine tracks
         try:
             track = mido.merge_tracks(self.raw_midi.tracks)
         except TypeError as e:
-            track = self.raw_midi.tracks[-1]
             raise e
 
-        min_vel = 500
-        max_vel = -1
-
+        # get max and min velocity for rescaling
+        # get list of all programs (instruments) used in song
         print("Fetching velocities")
+        min_vel = 127
+        max_vel = 0
         for msg in track:
-            if hasattr(msg, "velocity"):
+            # sometimes note_off is written as note_on with velocity = 0
+            if msg.type == "note_on" and msg.velocity != 0:
                 min_vel = min(min_vel, msg.velocity)
                 max_vel = max(max_vel, msg.velocity)
-            if hasattr(msg, "program"):
+            if msg.type == "program_change":
                 self.programs.add(msg.program)
 
         vel_range = max_vel - min_vel
@@ -84,23 +82,21 @@ class StandardizedMidiSong:
         has_note = False
 
         print("Adjusting times and velocities")
+        tempo = 500000  # default MIDI tempo
+        ticks_per_beat = self.raw_midi.ticks_per_beat
         for msg in track:
-            if hasattr(msg, "velocity"):
-                o_v = msg.velocity - min_vel
-                new_vel = desired_max if vel_range is 0 else (int((o_v * desired_range / vel_range)) + desired_min)
-                msg = msg.copy(velocity=new_vel)
-
             duration = tempo * msg.time / ticks_per_beat / 1000000  # to seconds
-            duration = duration if has_note else 0
+            duration = duration if has_note else 0  # skip to first note
             if msg.type == "set_tempo":
                 tempo = msg.tempo
-            # sometimes midi files use note_on with velocity set to 0 to signal note_off...
+                # sometimes note_off is written as note_on with velocity = 0
             elif msg.type == "note_off" or (msg.type == "note_on" and msg.velocity == 0):
                 m = mido.Message("note_off", channel=msg.channel, note=msg.note, time=duration)
                 self.standard_messages.append(m)
-                has_note = True
             elif msg.type == "note_on":
-                m = mido.Message("note_on", channel=msg.channel, note=msg.note, velocity=msg.velocity, time=duration)
+                o_v = msg.velocity - min_vel
+                new_vel = desired_max if vel_range is 0 else (int((o_v * desired_range / vel_range)) + desired_min)
+                m = mido.Message("note_on", channel=msg.channel, note=msg.note, velocity=new_vel, time=duration)
                 self.standard_messages.append(m)
                 has_note = True
             else:
@@ -110,6 +106,12 @@ class StandardizedMidiSong:
 class Simplifier:
     @staticmethod
     def simplify_frame(frame):
+        """
+        Removes the "least important" note from a frame
+
+        :param frame: to simplify
+        :return: None
+        """
         chord_pitches = set(Pitch(midi=int(note)) for note in frame.all_notes)
 
         # removing top pitch
@@ -150,7 +152,7 @@ class Simplifier:
 
     @staticmethod
     def set_frame_notes(frame, pitches):
-        # in order to preserve the accuracy of the sustained_notes and rising_notes lists, we can only remove notes,
+        # in order to preserve the accuracy of the sustained_notes and rising_notes lists, we can only end notes,
         # not add them.
 
         new_notes = []
@@ -167,13 +169,9 @@ class Simplifier:
 
     @staticmethod
     def chords_are_equal(c1, c2):
-        # also requires order that pitches are in the same order in both chords
         if len(c1) != len(c2):
             return False
-        for i in range(0, len(c1.pitches)):
-            if c1.pitches[i] not in c2.pitches:
-                return False
-        return True
+        return all(pitch in c1.pitches for pitch in c2.pitches)
 
     @staticmethod
     def move_pitches_to_octave_above_bass(input_chord):
@@ -187,6 +185,7 @@ class Simplifier:
 
     @staticmethod
     def remove_funky_notes_from_chord(chord):
+        # removes notes that aren't recognized as part of the chord
         normal_notes = []
         for i in range(1, 8):
             normal_note = chord.getChordStep(i)
@@ -196,7 +195,7 @@ class Simplifier:
 
     @staticmethod
     def remove_least_important_note(chord):
-        chord_steps_in_order_of_increasing_importance = [6, 2, 4, 7, 3, 5, 1]
+        chord_steps_in_order_of_increasing_importance = [6, 2, 4, 7, 3, 5, 1]  # ain't that nifty?
         for c in chord_steps_in_order_of_increasing_importance:
             if chord.getChordStep(c) is not None:
                 chord.remove(chord.getChordStep(c))
@@ -205,8 +204,17 @@ class Simplifier:
 
 class Frame:
     def __init__(self, duration=0, msg_duration=0, guitar_channel=0, previous_frame=None):
+        """
+        Represents a specific configuration of the Guitar and a duration
+        It also holds a list of MIDI messages to play while the Guitar is holding this frame
+
+        :param duration:
+        :param msg_duration:
+        :param guitar_channel:
+        :param previous_frame:
+        """
         self.midi_messages = []
-        self.guitar_channel = guitar_channel
+        self.guitar_channel = guitar_channel  # important if we are emulating the frame
         self.duration = duration
         self.msg_duration = msg_duration
         self.previous_frame = previous_frame
@@ -235,6 +243,11 @@ class Frame:
             self.sustained_notes.remove(note)
 
     def end_note(self, note):
+        """
+        Remove a note recursively in this and all future frames until it turns off
+
+        :param note:
+        """
         if note in self.sustained_notes:
             self.sustained_notes.remove(note)
         else:
@@ -264,6 +277,7 @@ class Framer:
     def generate_frames_from_midi(standard_midi, guitar, play_everything=False):
         frames = [Frame()]
 
+        # determines which channels to play
         guitar_programs = []
         for p in Framer.GUITAR_PROGRAMS:
             if p in standard_midi.programs:
@@ -300,8 +314,8 @@ class Framer:
             frame_time += dt
             frames[-1].duration += dt
 
-        # Framer only cares about messages that pertain to notes we want to play
         for msg in standard_midi.standard_messages:
+            # Framer only cares about messages that pertain to notes we want to play
             if isinstance(msg, mido.MetaMessage) or not hasattr(msg, "channel"):
                 continue
 
@@ -351,13 +365,13 @@ class Framer:
 
 
 class Tabulation:
-    """
-    Represents a list of positions on a Fret that will play all Notes in a Frame
-    Used for pathfinding
-    """
     TAB_COUNT = itertools.count(0)
 
     def __init__(self, frame, state):
+        """
+        Represents a list of positions on a Fret that will play all Notes in a Frame
+        Used for pathfinding
+        """
         self.frame = frame
         self.state = state
         self.id = next(Tabulation.TAB_COUNT)
@@ -378,6 +392,9 @@ class Tabulator:
         """
         Given frame and guitar, returns a list of Tabulations
         that are capable of playing all of the notes in the frame
+
+        Uses simplifier to remove notes until possible
+
         :param frame:
         :param guitar:
         :return:
@@ -408,6 +425,7 @@ class Tabulator:
         if not state.can_play_all_notes(frame.all_notes):
             return False
 
+        # can't play two notes on the same string!
         pistons = state.get_pistons_for_notes(frame.all_notes)
         strings = [0] * Pi.hardware.Guitar.NUM_STRINGS
         for piston in pistons:
@@ -416,13 +434,12 @@ class Tabulator:
 
 
 class Song:
-    """
-    A list of Frames generated by the Framer
-    Uses Tabulator and Simplifier to become playable
-    Provides a list of positions and delays to be played to best play the Frames
-    """
-
     def __init__(self, frames):
+        """
+        A list of Frames generated by the Framer
+        Uses Tabulator and Simplifier to become playable
+        Provides a list of positions and delays to be played to best play the Frames
+        """
         self.frames = frames
         self.total_length = sum(frame.duration for frame in frames)
         self.graph = networkx.DiGraph()
@@ -432,6 +449,12 @@ class Song:
         self.graph.add_node(self.last_node)
 
     def get_path(self, guitar):
+        """
+        Determines the optimal tabulation for each frame to minimize time and bad pistons
+        :param guitar:
+        :return:
+        """
+        # TODO: This can be optimized significantly by breaking the pathing up into sections between frames with only one tab
         print("Adding tabs to graph")
         for frame in self.frames:
             frame.generate_tabs(guitar)
@@ -442,7 +465,9 @@ class Song:
                         travel_time = Pi.hardware.Guitar.TIMING_DATA[previous_tab.state.id][tab.state.id]
 
                         state_expense = tab.state.weight * Pi.hardware.HardwareState.WEIGHT_MULTIPLIER
+
                         total_weight = travel_time + state_expense
+
                         self.graph.add_edge(previous_tab, tab, weight=total_weight)
                 else:
                     self.graph.add_edge(self.first_node, tab)
