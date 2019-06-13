@@ -68,6 +68,7 @@ class PlayScreen(Screen):
         GUI.settings.apply(self)
 
     def on_pre_enter(self):
+        self.enable_synth()
         if self.current_song:
             self.rating = -1
             try:
@@ -121,12 +122,12 @@ class PlayScreen(Screen):
             self.enable_synth()
 
     def disable_synth(self):
-        self.toggle_synth.text = "Enable Synthesizer"
+        self.toggle_synth.text = "Enable Background Track"
         self.use_synth = False
         Conductor.set_use_synth(False)
 
     def enable_synth(self):
-        self.toggle_synth.text = "Disable Synthesizer"
+        self.toggle_synth.text = "Disable Background Track"
         self.use_synth = True
         Conductor.set_use_synth(True)
 

@@ -256,13 +256,14 @@ class Conductor:
 
                         if delay > 0.02 and len(buffer) > 0:
                             Conductor.ACTIVE_MIDI_OUT.send_multiple(buffer)
-                            # print(buffer)
                             buffer = []
 
                         sleep(delay)
 
-                        if not isinstance(msg, mido.MetaMessage) and Conductor.USE_SYNTH:
-                            buffer.append(msg)
+                        if not isinstance(msg, mido.MetaMessage):
+                            # send program_change and other messages regardless of synth status
+                            if Conductor.USE_SYNTH or msg.type not in ["note_on", "note_off"]:
+                                buffer.append(msg)
 
                     if len(buffer) > 0:
                         Conductor.ACTIVE_MIDI_OUT.send_multiple(buffer)
